@@ -5,6 +5,8 @@ argument-hint: task description or issue URL
 effort: high
 ---
 
+<!-- GENERATED FROM framework/core/commands/flowai-plan-exp-permanent-tasks/_atom.md via scripts/generate-skill-composites.ts — DO NOT EDIT BY HAND -->
+
 # Task Planning (committed-tasks variant)
 
 ## Overview
@@ -119,7 +121,8 @@ For **clarifying questions** in Step 2 (uncertainties → ask user before drafti
    - Do NOT ask the user which items to address — the triage IS the answer. Do NOT prompt with phrases like "which would you like addressed", "should I apply", "do you want me to incorporate".
    - Report the applied/discarded/deferred counts in chat so the user can override any classification on their next turn.
 8. **TOTAL STOP**
-   </step_by_step>
+
+</step_by_step>
 
 ## Output Format (GODS)
 
