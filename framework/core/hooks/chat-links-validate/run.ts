@@ -71,7 +71,8 @@ export type Decision = { block: boolean; reason?: string };
 const FENCE_OPEN_RE = /^(`{3,}|~{3,})/;
 const FENCE_CLOSE_RE = /^(`{3,}|~{3,})\s*$/;
 const INLINE_RUN_RE = /(`{3,})[^\n]*?(`{3,})/g;
-const MD_LINK_RE = /\[([^\]\n]*)\]\(([^)\s]+)\)/g;
+// A link target is either bare (no spaces) or, as CommonMark allows, wrapped in <...> (spaces allowed).
+const MD_LINK_RE = /\[([^\]\n]*)\]\((?:<([^<>\n]*)>|([^)\s]+))\)/g;
 const INLINE_CODE_RE = /`([^`\n]+)`/g;
 const LINE_SUFFIX_RE = /:\d+(?:-\d+)?(?::\d+)?$/;
 const TEMPLATE_RE = /[<>{}$*]|\.\.\./;
@@ -135,11 +136,14 @@ export function stripQuotedRegions(text: string): string {
   return out.join("\n");
 }
 
-/** Reduce a token to a path, or null when the token is not a path claim. */
-export function normalise(token: string): string | null {
+/**
+ * Reduce a token to a path, or null when the token is not a path claim.
+ * `spaced` is set for a link target written in <...>, the one form whose path may hold spaces.
+ */
+export function normalise(token: string, spaced = false): string | null {
   let t = token.trim();
   if (NON_PATH_PREFIXES.some((p) => t.startsWith(p))) return null;
-  if (t.includes("=") || /\s/.test(t)) return null;
+  if (t.includes("=") || (!spaced && /\s/.test(t))) return null;
   if (TEMPLATE_RE.test(t)) return null;
   const hash = t.indexOf("#");
   if (hash >= 0) t = t.slice(0, hash);
@@ -154,7 +158,7 @@ export function extractCandidates(text: string): Candidate[] {
   const stripped = stripQuotedRegions(text);
   const out: Candidate[] = [];
   for (const m of stripped.matchAll(MD_LINK_RE)) {
-    const path = normalise(m[2]);
+    const path = m[2] !== undefined ? normalise(m[2], true) : normalise(m[3]);
     if (path) out.push({ form: "link", raw: m[0], path });
   }
   const withoutLinks = stripped.replace(
