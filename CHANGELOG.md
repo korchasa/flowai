@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.16.4](https://github.com/korchasa/flowai/compare/v0.16.3...v0.16.4) (2026-11-28)
+
+
+### Bug Fixes
+
+* **core:** chat-links-validate checks link targets written in <...> ([277ae20](https://github.com/korchasa/flowai/commit/277ae206e17c3c8067c37d71ae0576b13dd1e552))
+
+
+### Agent Changes
+
+* note the load-guard failures and the pack choice rule ([1e89e6c](https://github.com/korchasa/flowai/commit/1e89e6c964bef83585d8da689eb98f7c6574c42d))
+
 ### [0.16.3](https://github.com/korchasa/flowai/compare/v0.16.2...v0.16.3) (2026-11-18)
 
 
