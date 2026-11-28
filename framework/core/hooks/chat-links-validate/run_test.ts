@@ -157,6 +157,29 @@ Deno.test("broken-link-absolute-outside-project-is-checked", async () => {
   });
 });
 
+Deno.test("extract-angle-bracket-link-target-is-a-claim", () => {
+  // CommonMark lets a link target sit in <...>, which also admits spaces.
+  assertEquals(pathsOf("see [a](<docs/a.md>) and [b](</abs/my dir/b.ts:4>)"), [
+    "link:docs/a.md",
+    "link:/abs/my dir/b.ts",
+  ]);
+  // Spaces stay a non-path outside the brackets, and a template stays a template inside them.
+  assertEquals(pathsOf("[c](docs/my file.md) [t](<docs/{name}.md>)"), []);
+});
+
+Deno.test("broken-link-in-angle-brackets-is-reported", async () => {
+  await withTree(async (root) => {
+    const findings = await analyzeAnswer(
+      `see [a](<${root}/docs/a.md>) [b](<docs/nope.md>) [c](</definitely/not here/dir/>)`,
+      root,
+    );
+    assertEquals(kinds(findings), [
+      "broken-link:docs/nope.md",
+      "broken-link:/definitely/not here/dir/",
+    ]);
+  });
+});
+
 Deno.test("broken-link-absolute-inside-project-resolves", async () => {
   await withTree(async (root) => {
     const ok = await analyzeAnswer(`see [a](${root}/docs/a.md)`, root);
