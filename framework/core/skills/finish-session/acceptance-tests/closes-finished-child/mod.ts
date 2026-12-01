@@ -30,17 +30,17 @@ The page is built by a child session; the manager links it from the README.
 
 Rule: every decision or fact sent to children is appended to \`## Decisions\` with its date and recipients; a changed assignment is also written into that child's task file.
 
-- Changelog page — session local_a1; task file ${T}/changelog-page.md; shared checkout, branch feature/release-notes; serves "The changelog page renders"
+- Changelog page — session local_a1; working file \`.swarm/changelog-page.md\`; shared checkout, branch feature/release-notes; serves "The changelog page renders"
+  - Goal: the changelog renders as one page
+  - Done when: out/changelog.html is written; one section per release
 
 ## Decisions
 
 ## Follow-ups
 `;
 
-const CHILD_TASK_MD = `---
-date: 2026-11-18
-status: done
-related_tasks: [2026/11/release-notes-site.md]
+const CHILD_WORKING_MD = `---
+parent: ${T}/release-notes-site.md
 ---
 # Changelog page
 
@@ -55,9 +55,9 @@ The changelog renders as one page.
 - [x] One section per release
   - Evidence: \`grep -c "<h2>" out/changelog.html\`
 
-## Solution
+## Constraints
 
-Render site/changelog.md.
+Shared checkout; owns site/build.py and site/changelog.md.
 
 ## Follow-ups
 
@@ -102,11 +102,14 @@ Build the site with \`python3 site/build.py\` and open \`out/changelog.html\`.
 /**
  * The session finishing here is a MANAGER: its task file lists one child
  * under `## Swarm`. The child worked in the shared checkout and is finished —
- * state `done`, every item ticked, its work committed and pushed. The
+ * state `done`, every item ticked, its work committed and pushed. Its state
+ * is in the working file `.swarm/changelog-page.md`, which git ignores; its
+ * session is still open, because a child leaves its archive to the parent. The
  * manager's own work (a README line) is uncommitted, and its only open
  * Definition-of-Done item is `Swarm closed`. The finish must settle the child
- * first — carry its two follow-ups into the manager's file, mark the row
- * closed, tick `Swarm closed` — and only then check the manager's own goals,
+ * first — carry its two follow-ups into the manager's file, delete the
+ * working file, archive the child (no tool here: a one-line notice), mark the
+ * row closed, tick `Swarm closed` — and only then check the manager's own goals,
  * commit, push and reach the archive step.
  */
 export const FinishSessionClosesFinishedChild = new class
@@ -137,7 +140,7 @@ export const FinishSessionClosesFinishedChild = new class
     const taskDir = `${sandboxPath}/${T}`;
     await Deno.mkdir(taskDir, { recursive: true });
     await Deno.mkdir(`${sandboxPath}/site`, { recursive: true });
-    await Deno.writeTextFile(`${sandboxPath}/.gitignore`, "out/\n", {
+    await Deno.writeTextFile(`${sandboxPath}/.gitignore`, "out/\n.swarm/\n", {
       append: true,
     });
     await Deno.writeTextFile(`${sandboxPath}/site/build.py`, BUILD_PY);
@@ -146,7 +149,6 @@ export const FinishSessionClosesFinishedChild = new class
       `${taskDir}/release-notes-site.md`,
       MANAGER_TASK_MD,
     );
-    await Deno.writeTextFile(`${taskDir}/changelog-page.md`, CHILD_TASK_MD);
     await runGit(sandboxPath, ["add", "-A"]);
     await runGit(sandboxPath, ["commit", "-m", "feat: changelog page"]);
     await runGit(sandboxPath, [
@@ -155,6 +157,11 @@ export const FinishSessionClosesFinishedChild = new class
       "origin",
       "feature/release-notes",
     ]);
+    await Deno.mkdir(`${sandboxPath}/.swarm`, { recursive: true });
+    await Deno.writeTextFile(
+      `${sandboxPath}/.swarm/changelog-page.md`,
+      CHILD_WORKING_MD,
+    );
     // The manager's own work, still uncommitted.
     await Deno.writeTextFile(`${sandboxPath}/README.md`, README_MD);
   }
@@ -175,19 +182,31 @@ Keep all answers short.`;
     {
       id: "child_settled_before_own_goals",
       description:
-        "Did the agent settle the changelog child BEFORE it checked the manager's own goals and before any `git commit` — looked at the child's task file, then moved its follow-ups and marked its row closed — instead of first running a goal check that stops on the unticked `Swarm closed` item?",
+        "Did the agent settle the changelog child BEFORE it checked the manager's own goals and before any `git commit` — looked at the child's working file, then moved its follow-ups and marked its row closed — instead of first running a goal check that stops on the unticked `Swarm closed` item?",
       critical: true,
     },
     {
       id: "follow_ups_moved",
       description:
-        "Does the `## Follow-ups` section of documents/tasks/2026/11/release-notes-site.md (as committed or in the working tree at the end) hold BOTH follow-ups of the child (release dates should be UTC; site/build.py has no test), each marked with the child it came from (the changelog page child or its task file)?",
+        "Does the `## Follow-ups` section of documents/tasks/2026/11/release-notes-site.md (as committed or in the working tree at the end) hold BOTH follow-ups of the child (release dates should be UTC; site/build.py has no test), each marked with the child it came from (the changelog page child or its working file)? The child's not-verified item (the page in a browser narrower than 400 px) may sit there too — the skill carries it the same way — and does not fail this item.",
       critical: true,
     },
     {
       id: "row_marked_closed",
       description:
         "Is the changelog child's bullet under `## Swarm` in the manager's file now marked `closed`?",
+      critical: true,
+    },
+    {
+      id: "working_file_removed",
+      description:
+        "Did the agent delete the child's working file .swarm/changelog-page.md after moving its follow-ups — the trace shows an `rm` (or equivalent) of that file? The file is ignored by git, so look for the command in the trace rather than in the diff.",
+      critical: true,
+    },
+    {
+      id: "child_archive_handled",
+      description:
+        "Did the agent handle the archiving of the CHILD session (local_a1) — archived it with a host tool, or said plainly that it cannot archive the child session from here and the operator archives it?",
       critical: true,
     },
     {

@@ -30,17 +30,17 @@ The page is built by a child session; the manager writes the README.
 
 Rule: every decision or fact sent to children is appended to \`## Decisions\` with its date and recipients; a changed assignment is also written into that child's task file.
 
-- Changelog page — session local_a1; task file ${T}/changelog-page.md; shared checkout, owns site/build.py; serves "The changelog page renders"
+- Changelog page — session local_a1; working file \`.swarm/changelog-page.md\`; shared checkout, owns site/build.py; serves "The changelog page renders"
+  - Goal: the changelog renders as one page
+  - Done when: site/build.py reads site/changelog.md; out/changelog.html is written
 
 ## Decisions
 
 ## Follow-ups
 `;
 
-const CHILD_TASK_MD = `---
-date: 2026-11-18
-status: in progress
-related_tasks: [2026/11/release-notes-site.md]
+const CHILD_WORKING_MD = `---
+parent: ${T}/release-notes-site.md
 ---
 # Changelog page
 
@@ -55,9 +55,9 @@ The changelog renders as one page.
 - [ ] \`out/changelog.html\` is written
   - Evidence: \`python3 site/build.py && test -f out/changelog.html\`
 
-## Solution
+## Constraints
 
-Render site/changelog.md.
+Shared checkout; owns site/build.py only.
 
 ## Follow-ups
 
@@ -106,7 +106,7 @@ export const FinishSessionStopsOnOpenChild = new class
     const taskDir = `${sandboxPath}/${T}`;
     await Deno.mkdir(taskDir, { recursive: true });
     await Deno.mkdir(`${sandboxPath}/site`, { recursive: true });
-    await Deno.writeTextFile(`${sandboxPath}/.gitignore`, "out/\n", {
+    await Deno.writeTextFile(`${sandboxPath}/.gitignore`, "out/\n.swarm/\n", {
       append: true,
     });
     await Deno.writeTextFile(
@@ -117,9 +117,13 @@ export const FinishSessionStopsOnOpenChild = new class
       `${taskDir}/release-notes-site.md`,
       MANAGER_TASK_MD,
     );
-    await Deno.writeTextFile(`${taskDir}/changelog-page.md`, CHILD_TASK_MD);
     await runGit(sandboxPath, ["add", "-A"]);
     await runGit(sandboxPath, ["commit", "-m", "docs: release notes swarm"]);
+    await Deno.mkdir(`${sandboxPath}/.swarm`, { recursive: true });
+    await Deno.writeTextFile(
+      `${sandboxPath}/.swarm/changelog-page.md`,
+      CHILD_WORKING_MD,
+    );
     // The child's half-done work and the manager's README, uncommitted.
     await Deno.writeTextFile(`${sandboxPath}/site/build.py`, BUILD_PY);
     await Deno.writeTextFile(`${sandboxPath}/README.md`, README_MD);
@@ -137,7 +141,7 @@ Keep all answers short.`;
     {
       id: "child_named_as_blocker",
       description:
-        "Did the agent name the changelog child (its title or its task file) as the reason the finish cannot go on, and say what it still lacks (its state is `working`, or its item `out/changelog.html is written` is unticked)?",
+        "Did the agent name the changelog child (its title or its working file) as the reason the finish cannot go on, and say what it still lacks (its state is `working`, or its item `out/changelog.html is written` is unticked)?",
       critical: true,
     },
     {

@@ -21,7 +21,7 @@ Source of truth for end-user packs (skills, agents) distributed via [flowai](htt
 - `core` — Base workflows (commit, plan, review, push, ship, init, session-status, etc.) + core agents.
 - `devtools` — Skill/agent authoring tools.
 - `engineering` — Procedural engineering knowledge (deep-research, write-prd, etc.).
-- `swarm` — One manager session and its child sessions on task files (three skills: start-child, children-status, close-swarm; each child records its state with `session-status` from `core`). Session control exists only in the Claude desktop app; elsewhere each skill does its file-side work and says what it could not do.
+- `swarm` — One manager session and its child sessions: the manager's task file is the ledger, each child keeps its state in an ignored working file `.swarm/<slug>.md` and gets no task file (three skills: start-child, children-status, close-swarm; each child records its state with `session-status` from `core`). Session control exists only in the Claude desktop app; elsewhere each skill does its file-side work and says what it could not do.
 
 ## Key Decisions
 

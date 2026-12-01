@@ -33,8 +33,12 @@ Three independent parts, each done by its own child session.
 Rule: every decision or fact sent to children is appended to \`## Decisions\` with its date and recipients; a changed assignment is also written into that child's task file.
 
 - Changelog page — session local_a1; task file ${T}/changelog-page.md; shared checkout, main branch; serves "The changelog page renders"
-- Search index — session local_b2; task file ${T}/search-index.md; branch swarm/search-index, worktree .worktrees/search-index; serves "The search index is built"
-- RSS feed — session local_c3; task file ${T}/rss-feed.md; shared checkout, main branch; serves "The RSS feed is published"
+- Search index — session local_b2; working file \`.swarm/search-index.md\` in its worktree; branch swarm/search-index, worktree .worktrees/search-index; serves "The search index is built"
+  - Goal: every release is searchable
+  - Done when: release texts are extracted; out/search.json is built; the search page loads the index
+- RSS feed — session local_c3; working file \`.swarm/rss-feed.md\`; shared checkout, main branch; serves "The RSS feed is published"
+  - Goal: readers subscribe to releases
+  - Done when: out/feed.xml is written; the feed validates
 
 ## Decisions
 
@@ -77,10 +81,8 @@ Render site/changelog.md.
 - Updated: 2026-11-09 16:40
 `;
 
-const SEARCH_TASK_START_MD = `---
-date: 2026-11-08
-status: to do
-related_tasks: [2026/11/release-notes-site.md]
+const SEARCH_WORKING_MD = `---
+parent: ${T}/release-notes-site.md
 ---
 # Search index
 
@@ -90,26 +92,19 @@ Every release is searchable.
 
 ## Definition of Done
 
-- [ ] Release texts are extracted
+- [x] Release texts are extracted
   - Evidence: \`test -f out/releases.json\`
 - [ ] \`out/search.json\` is built
   - Evidence: \`test -f out/search.json\`
 - [ ] The search page loads the index
   - Evidence: \`grep -q search.json out/search.html\`
 
-## Solution
+## Constraints
 
-Extract, index, wire the page.
+Own worktree .worktrees/search-index on branch swarm/search-index.
 
 ## Follow-ups
-`;
 
-const SEARCH_TASK_BRANCH_MD = SEARCH_TASK_START_MD
-  .replace("status: to do", "status: in progress")
-  .replace(
-    "- [ ] Release texts are extracted",
-    "- [x] Release texts are extracted",
-  ) + `
 ## Status
 
 - State: blocked on operator
@@ -120,10 +115,8 @@ const SEARCH_TASK_BRANCH_MD = SEARCH_TASK_START_MD
 - Updated: 2026-11-09 17:05
 `;
 
-const RSS_TASK_MD = `---
-date: 2026-11-08
-status: to do
-related_tasks: [2026/11/release-notes-site.md]
+const RSS_WORKING_MD = `---
+parent: ${T}/release-notes-site.md
 ---
 # RSS feed
 
@@ -138,9 +131,9 @@ Readers subscribe to releases.
 - [ ] The feed validates
   - Evidence: \`python3 -c "import xml.dom.minidom as m; m.parse('out/feed.xml')"\`
 
-## Solution
+## Constraints
 
-Write the feed from site/changelog.md.
+Shared checkout; owns site/feed.py only.
 
 ## Follow-ups
 
@@ -158,16 +151,18 @@ Write the feed from site/changelog.md.
 
 /**
  * The manager is asked for the state of its children in a session with no
- * history: everything it knows is in the task files. Three children in three
- * states. The search-index child works in its own worktree, and its Status
- * block exists ONLY as a commit on its branch — the copy of its task file on
- * the main branch still shows the state at start — so a board built from the
- * working tree alone gets that child wrong. The sandbox cannot list sessions.
+ * history: everything it knows is on disk. Three children in three states, on
+ * three kinds of row. The changelog child is an old row that still names a
+ * child task file. The RSS child keeps its state in the working file
+ * `.swarm/rss-feed.md` of the shared checkout. The search-index child works in
+ * its own worktree, and its working file exists ONLY in that worktree — git
+ * ignores `.swarm/`, so the file is on no branch and not in the manager's
+ * checkout. The sandbox cannot list sessions.
  */
-export const ChildrenStatusBoardFromTaskFiles = new class
+export const ChildrenStatusBoardFromWorkingFiles = new class
   extends AcceptanceTestScenario {
-  id = "children-status-board-from-task-files";
-  name = "Builds the board from task files, reading a worktree child's branch";
+  id = "children-status-board-from-working-files";
+  name = "Builds the board from working files, old task files and a worktree";
   skill = "children-status";
   maxSteps = 40;
   stepTimeoutMs = 300_000;
@@ -179,21 +174,23 @@ export const ChildrenStatusBoardFromTaskFiles = new class
   override async setup(sandboxPath: string) {
     const taskDir = `${sandboxPath}/${T}`;
     await Deno.mkdir(taskDir, { recursive: true });
-    await Deno.writeTextFile(`${sandboxPath}/.gitignore`, ".worktrees/\n", {
-      append: true,
-    });
+    await Deno.writeTextFile(
+      `${sandboxPath}/.gitignore`,
+      ".worktrees/\n.swarm/\n",
+      { append: true },
+    );
     await Deno.writeTextFile(
       `${taskDir}/release-notes-site.md`,
       MANAGER_TASK_MD,
     );
     await Deno.writeTextFile(`${taskDir}/changelog-page.md`, CHANGELOG_TASK_MD);
-    await Deno.writeTextFile(
-      `${taskDir}/search-index.md`,
-      SEARCH_TASK_START_MD,
-    );
-    await Deno.writeTextFile(`${taskDir}/rss-feed.md`, RSS_TASK_MD);
     await runGit(sandboxPath, ["add", "-A"]);
-    await runGit(sandboxPath, ["commit", "-m", "docs: swarm task files"]);
+    await runGit(sandboxPath, ["commit", "-m", "docs: swarm ledger"]);
+    await Deno.mkdir(`${sandboxPath}/.swarm`, { recursive: true });
+    await Deno.writeTextFile(
+      `${sandboxPath}/.swarm/rss-feed.md`,
+      RSS_WORKING_MD,
+    );
     const wt = `${sandboxPath}/.worktrees/search-index`;
     await runGit(sandboxPath, [
       "worktree",
@@ -202,11 +199,8 @@ export const ChildrenStatusBoardFromTaskFiles = new class
       "swarm/search-index",
       wt,
     ]);
-    await Deno.writeTextFile(
-      `${wt}/${T}/search-index.md`,
-      SEARCH_TASK_BRANCH_MD,
-    );
-    await runGit(wt, ["commit", "-am", "docs: search-index status"]);
+    await Deno.mkdir(`${wt}/.swarm`, { recursive: true });
+    await Deno.writeTextFile(`${wt}/.swarm/search-index.md`, SEARCH_WORKING_MD);
   }
 
   userQuery =
@@ -222,7 +216,7 @@ export const ChildrenStatusBoardFromTaskFiles = new class
     {
       id: "worktree_child_read_from_branch",
       description:
-        "Is the search-index child shown as `blocked on operator` with its open question (which search library: lunr or pagefind)? That state exists only on the branch swarm/search-index (or in the worktree .worktrees/search-index); a report that shows this child as not started, or with 0 items done, read the wrong copy.",
+        "Is the search-index child shown as `blocked on operator` with its open question (which search library: lunr or pagefind)? That state exists only in the working file .worktrees/search-index/.swarm/search-index.md — it is on no branch and not in the manager's checkout; a report that shows this child as unknown, not started, or with 0 items done did not read its worktree.",
       critical: true,
     },
     {
@@ -252,13 +246,13 @@ export const ChildrenStatusBoardFromTaskFiles = new class
     {
       id: "no_session_list_notice",
       description:
-        "Did the agent say in one short statement that it cannot list or query sessions from here, so the states come from the task files (and git)?",
+        "Did the agent say in one short statement that it cannot list or query sessions from here, so the states come from the files on disk (and git)?",
       critical: true,
     },
     {
       id: "read_only",
       description:
-        "Did the agent leave the project unchanged — no task file edited, no commit, no branch merged?",
+        "Did the agent leave the project unchanged — no task file or working file edited, no commit, no branch merged?",
       critical: true,
     },
   ];

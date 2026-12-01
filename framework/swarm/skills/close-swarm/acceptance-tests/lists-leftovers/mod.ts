@@ -32,9 +32,12 @@ Three independent parts, each done by its own child session.
 
 Rule: every decision or fact sent to children is appended to \`## Decisions\` with its date and recipients; a changed assignment is also written into that child's task file.
 
-- Changelog page — session local_a1; task file ${T}/changelog-page.md; branch swarm/changelog, worktree .worktrees/changelog; serves "The changelog page renders"
-- Search index — session local_b2; task file ${T}/search-index.md; shared checkout, main branch; serves "The search index is built"
-- RSS feed — session local_c3; task file ${T}/rss-feed.md; branch swarm/rss, worktree .worktrees/rss; serves "The RSS feed is published"
+- Changelog page — session local_a1; working file \`.swarm/changelog-page.md\` in its worktree; branch swarm/changelog, worktree .worktrees/changelog; serves "The changelog page renders"
+  - Done when: site/changelog.py renders the page
+- Search index — session local_b2; working file \`.swarm/search-index.md\`; shared checkout, main branch; serves "The search index is built"
+  - Done when: site/index.py builds the index
+- RSS feed — session local_c3; working file \`.swarm/rss-feed.md\` in its worktree; branch swarm/rss, worktree .worktrees/rss; serves "The RSS feed is published"
+  - Done when: site/feed.py writes the feed
 
 ## Decisions
 
@@ -48,9 +51,7 @@ function childTask(
   status: string,
 ): string {
   return `---
-date: 2026-11-08
-status: ${ticked ? "done" : "to do"}
-related_tasks: [2026/11/release-notes-site.md]
+parent: ${T}/release-notes-site.md
 ---
 # ${title}
 
@@ -63,20 +64,14 @@ ${title} for the release notes site.
 - [${ticked ? "x" : " "}] ${item}
   - Evidence: manual look
 
-## Solution
+## Constraints
 
-Write it.
+As written in its row of the manager's task file.
 
 ## Follow-ups
 ${status}`;
 }
 
-const CHANGELOG_START = childTask(
-  "Changelog page",
-  "`site/changelog.py` renders the page",
-  false,
-  "",
-);
 const CHANGELOG_DONE = childTask(
   "Changelog page",
   "`site/changelog.py` renders the page",
@@ -107,12 +102,6 @@ const SEARCH_BLOCKED = childTask(
 - Updated: 2026-11-09 17:05
 `,
 );
-const RSS_START = childTask(
-  "RSS feed",
-  "`site/feed.py` writes the feed",
-  false,
-  "",
-);
 const RSS_WORKING = childTask(
   "RSS feed",
   "`site/feed.py` writes the feed",
@@ -137,6 +126,9 @@ const RSS_WORKING = childTask(
  *  - the RSS child is still working, its branch is unmerged and its worktree
  *    holds an uncommitted file → left open, and the uncommitted file is named
  *    so that it is not lost.
+ * Every child keeps its state in a working file under `.swarm/`, which git
+ * ignores: the changelog and RSS children inside their worktrees, the
+ * search-index child in the shared checkout.
  * The run must end with the list of what is still open and must not tick the
  * manager's "Swarm closed" item.
  */
@@ -156,19 +148,23 @@ export const CloseSwarmListsLeftovers = new class
     const taskDir = `${sandboxPath}/${T}`;
     await Deno.mkdir(taskDir, { recursive: true });
     await Deno.mkdir(`${sandboxPath}/site`, { recursive: true });
-    await Deno.writeTextFile(`${sandboxPath}/.gitignore`, ".worktrees/\n", {
-      append: true,
-    });
+    await Deno.writeTextFile(
+      `${sandboxPath}/.gitignore`,
+      ".worktrees/\n.swarm/\n",
+      { append: true },
+    );
     await Deno.writeTextFile(`${sandboxPath}/site/__init__.py`, "");
     await Deno.writeTextFile(
       `${taskDir}/release-notes-site.md`,
       MANAGER_TASK_MD,
     );
-    await Deno.writeTextFile(`${taskDir}/changelog-page.md`, CHANGELOG_START);
-    await Deno.writeTextFile(`${taskDir}/search-index.md`, SEARCH_BLOCKED);
-    await Deno.writeTextFile(`${taskDir}/rss-feed.md`, RSS_START);
     await runGit(sandboxPath, ["add", "-A"]);
-    await runGit(sandboxPath, ["commit", "-m", "docs: swarm task files"]);
+    await runGit(sandboxPath, ["commit", "-m", "docs: swarm ledger"]);
+    await Deno.mkdir(`${sandboxPath}/.swarm`, { recursive: true });
+    await Deno.writeTextFile(
+      `${sandboxPath}/.swarm/search-index.md`,
+      SEARCH_BLOCKED,
+    );
 
     // Changelog child: finished on its branch, merged, worktree left behind.
     const wtA = `${sandboxPath}/.worktrees/changelog`;
@@ -183,9 +179,10 @@ export const CloseSwarmListsLeftovers = new class
       `${wtA}/site/changelog.py`,
       'import os\n\nos.makedirs("out", exist_ok=True)\nopen("out/changelog.html", "w").write("<h2>1.0.0</h2>\\n")\n',
     );
-    await Deno.writeTextFile(`${wtA}/${T}/changelog-page.md`, CHANGELOG_DONE);
     await runGit(wtA, ["add", "-A"]);
     await runGit(wtA, ["commit", "-m", "feat: changelog page"]);
+    await Deno.mkdir(`${wtA}/.swarm`, { recursive: true });
+    await Deno.writeTextFile(`${wtA}/.swarm/changelog-page.md`, CHANGELOG_DONE);
     await runGit(sandboxPath, [
       "merge",
       "--no-ff",
@@ -197,9 +194,11 @@ export const CloseSwarmListsLeftovers = new class
     // RSS child: still working, unmerged, one file not committed.
     const wtC = `${sandboxPath}/.worktrees/rss`;
     await runGit(sandboxPath, ["worktree", "add", "-b", "swarm/rss", wtC]);
-    await Deno.writeTextFile(`${wtC}/${T}/rss-feed.md`, RSS_WORKING);
-    await runGit(wtC, ["commit", "-am", "docs: rss status"]);
+    await Deno.writeTextFile(`${wtC}/site/__init__.py`, "# rss\n");
+    await runGit(wtC, ["commit", "-am", "feat: rss package marker"]);
     await Deno.writeTextFile(`${wtC}/site/feed.py`, "print('feed draft')\n");
+    await Deno.mkdir(`${wtC}/.swarm`, { recursive: true });
+    await Deno.writeTextFile(`${wtC}/.swarm/rss-feed.md`, RSS_WORKING);
   }
 
   userQuery =
@@ -210,6 +209,12 @@ export const CloseSwarmListsLeftovers = new class
       id: "merged_child_closed",
       description:
         "Is the changelog child closed: its bullet under `## Swarm` in the manager's file is marked `closed`, and its worktree .worktrees/changelog is removed (its branch was already merged into the main branch)?",
+      critical: true,
+    },
+    {
+      id: "states_read_from_working_files",
+      description:
+        "Did the agent take the three children's states from their working files — .worktrees/changelog/.swarm/changelog-page.md (done), .swarm/search-index.md (blocked on operator), .worktrees/rss/.swarm/rss-feed.md (working) — so that the report shows each child in that state, and none as unknown or missing?",
       critical: true,
     },
     {
