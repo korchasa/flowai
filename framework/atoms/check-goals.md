@@ -55,7 +55,7 @@ question and belongs to the reflect phase of the workflows that close a session.
    - Go through the user's messages in this session in order, the invocation message included. Each thing the user asked for is one goal. Write it in the user's own words, shortened only where nothing is lost.
    - A later instruction replaces an earlier one it contradicts. A goal the user cancelled is kept in the list with the status `withdrawn` and is not checked.
    - A message that only answers your question, approves a step or picks an option adds no goal of its own; it shapes the goal it belongs to.
-   - If the session worked on a task file (the `tasks` role from the project instructions), every item of its Definition of Done is a goal as well. Merge an item with the user's request it restates.
+   - If the session worked on a task file (the `tasks` role from the project instructions), every item of its Definition of Done is a goal as well. A child session of a swarm has a working file `.swarm/<slug>.md` instead — its Definition of Done counts the same way. Merge an item with the user's request it restates.
    - If you kept a task list in this session, an entry the user asked for and you never finished is a goal.
    - No goal found — the session held only questions and answers, or the conversation is not available to you → say so in one line and skip to the last step. Do NOT ask the user to dictate the goals.
 

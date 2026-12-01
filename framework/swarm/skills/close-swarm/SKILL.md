@@ -18,8 +18,14 @@ ends with the list of everything still open.
 <context>
 A swarm is one manager session and the child sessions it started. Its ledger
 is the manager's task file: `## Swarm` holds one bullet per child with the
-child's task file, branch and worktree; each child keeps a `## Status` section
-and its Definition-of-Done checkboxes in its own task file.
+child's working file, branch and worktree. A child has no task file: it keeps
+a `## Status` section and its Definition-of-Done checkboxes in a working file
+`.swarm/<slug>.md` that git ignores, at the root of its own checkout — the
+manager's checkout, or its worktree. A row written before working files
+existed names a child task file instead; read whatever file the row names.
+A working file is never committed, so it exists only on disk: `git worktree
+remove` deletes it with the worktree without a warning, and a child does not
+archive itself — the manager archives it after reading the file.
 
 Each session finishes ITSELF with `finish-session`: goal check, commit, push,
 a notice to its parent, archive. A child runs it as the last step of its
@@ -73,7 +79,7 @@ archived.
    - Find the main branch: `git symbolic-ref --short refs/remotes/origin/HEAD` when there is a remote, else the branch the manager's checkout is on.
 
 2. **Nothing-lost check — for every picked child, before anything is changed**
-   - Read the child's task file: from the working tree for a shared checkout, from its branch (`git show <branch>:<path>`) for a child with its own branch, and from its worktree when the file is modified there.
+   - Read the child's file: its working file `.swarm/<slug>.md` in this checkout for a shared-checkout child, `<worktree>/.swarm/<slug>.md` for a child with its own worktree; an old row's child task file from the working tree, from its branch (`git show <branch>:<path>`), or from its worktree when the file is modified there.
    - Collect, per child:
      - the state, and the unticked Definition-of-Done items;
      - uncommitted files: `git -C <worktree> status --porcelain` for its own worktree; in a shared checkout, uncommitted changes to the files the child owns;
@@ -90,10 +96,11 @@ archived.
    - Finished, and its branch is merged, or the operator has decided to drop or keep it, or it worked in the shared checkout with everything committed → close it, step 4.
 
 4. **Close a finished child**
-   - Move every bullet of the child's `## Follow-ups` into `## Follow-ups` of the manager's file, each marked with the child it came from: `- <follow-up> (from <child title>, <child task file>)`. Carry the child's `Not verified:` items the same way — they are open questions too.
+   - Move every bullet of the child's `## Follow-ups` into `## Follow-ups` of the manager's file, each marked with the child it came from: `- <follow-up> (from <child title>, <child file>)`. Carry the child's `Not verified:` items the same way — they are open questions too. Do this before anything below: the working file is the only copy.
+   - Delete the child's working file: `rm .swarm/<slug>.md` for a child in this checkout. A child's file inside its worktree goes with `git worktree remove`; when the worktree is kept by the operator's decision, delete the file there. An old row's child task file stays where it is.
    - Remove its worktree when it has one, the worktree is clean and the branch is merged or dropped by the operator's decision: `git worktree remove <path>`. Delete the branch only when it is merged (`git branch -d`), or dropped on the operator's word.
    - Mark the child's bullet under `## Swarm` with `closed` and the date.
-   - Archive the session: look at the tools of this session for one that archives another session (e.g. a session-archive tool in the Claude desktop app). It exists and the child's `finish-session` has not archived the session already → archive it. No such tool → say in one line that this host cannot archive a session from here and the operator archives it in the host's interface.
+   - Archive the session: look at the tools of this session for one that archives another session (e.g. a session-archive tool in the Claude desktop app). It exists → archive it; a child never archives itself. No such tool → say in one line that this host cannot archive a session from here and the operator archives it in the host's interface.
    - Commit the manager's task file alone: `git commit <manager task file> -m "docs(tasks): close child <title>"`.
 
 5. **Report what is still open**
@@ -115,7 +122,7 @@ archived.
 - [ ] The `Could be lost` list was printed before any child was closed.
 - [ ] No child was closed that is `blocked on operator`, unfinished, or has an unmerged branch without the operator's decision.
 - [ ] No worktree with uncommitted files was removed; no unmerged branch was deleted or merged by the manager.
-- [ ] Every closed child's follow-ups are in the manager's `## Follow-ups`, marked with the child.
+- [ ] Every closed child's follow-ups are in the manager's `## Follow-ups`, marked with the child, and its working file is deleted.
 - [ ] Every closed row is marked `closed`; the manager's file was committed by explicit path.
 - [ ] The session was archived with the host's tool, or the one-line notice was given.
 - [ ] The message ends with `Still open`, and `Swarm closed` is ticked only when that list is empty.

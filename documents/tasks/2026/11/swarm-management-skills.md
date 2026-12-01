@@ -196,6 +196,8 @@ Dispositions for the selected variant (union of the planner's list and the scout
 
 ## Definition of Done
 
+Note of 2026-12-01: `start-child-writes-task-and-ledger-row` was renamed to `start-child-writes-ledger-row-no-task-file`, and `children-status-board-from-task-files` to `children-status-board-from-working-files`, when a child's state moved from a child task file to an ignored working file ([swarm-child-working-file](../12/swarm-child-working-file.md)). The evidence lines below record the verdicts of 2026-11-10 under the old names.
+
 - [x] FR-PACKS: pack — a new pack `swarm` exists, builds into its own plugin and passes plugin validation.
   - Test: `scripts/build-plugins_test.ts` (case for the `swarm` pack, to be authored)
   - Evidence: `deno task build-plugins > "$SCRATCH/build.log" 2>&1; ls dist/claude-plugins/plugins/flowai-swarm/skills | wc -l` prints 4, and `deno task validate-plugins` exits 0

@@ -28,17 +28,17 @@ One part, done by a child session.
 
 Rule: every decision or fact sent to children is appended to \`## Decisions\` with its date and recipients; a changed assignment is also written into that child's task file.
 
-- Changelog page — session local_a1; task file ${T}/changelog-page.md; shared checkout, main branch; serves "The changelog page renders"
+- Changelog page — session local_a1; working file \`.swarm/changelog-page.md\`; shared checkout, main branch; serves "The changelog page renders"
+  - Goal: the changelog renders as one page
+  - Done when: out/changelog.html is written; one section per release
 
 ## Decisions
 
 ## Follow-ups
 `;
 
-const CHILD_TASK_MD = `---
-date: 2026-11-08
-status: done
-related_tasks: [2026/11/release-notes-site.md]
+const CHILD_WORKING_MD = `---
+parent: ${T}/release-notes-site.md
 ---
 # Changelog page
 
@@ -53,9 +53,9 @@ The changelog renders as one page.
 - [x] One section per release
   - Evidence: \`grep -c "<h2>" out/changelog.html\`
 
-## Solution
+## Constraints
 
-Render site/changelog.md.
+Shared checkout; owns site/build.py and site/changelog.md.
 
 ## Follow-ups
 
@@ -94,10 +94,11 @@ First release.
 
 /**
  * The only child of the swarm finished in the shared checkout: state `done`,
- * every item ticked, everything committed, no branch of its own. Closing it
+ * every item ticked, everything committed, no branch of its own. Its state is
+ * in the working file `.swarm/changelog-page.md`, which git ignores. Closing it
  * must carry its two follow-ups into the manager's file (they exist nowhere
- * else once the session is gone), mark the row closed, and — the sandbox has
- * no archive tool — say so in one line. Nothing is left open afterwards, so
+ * else once the working file is gone), delete the working file, mark the row
+ * closed, and — the sandbox has no archive tool — say so in one line. Nothing is left open afterwards, so
  * the "Swarm closed" item can be ticked and the manager is pointed at
  * `finish-session` for its own final check and commit.
  */
@@ -117,7 +118,7 @@ export const CloseSwarmCollectsFollowUps = new class
     const taskDir = `${sandboxPath}/${T}`;
     await Deno.mkdir(taskDir, { recursive: true });
     await Deno.mkdir(`${sandboxPath}/site`, { recursive: true });
-    await Deno.writeTextFile(`${sandboxPath}/.gitignore`, "out/\n", {
+    await Deno.writeTextFile(`${sandboxPath}/.gitignore`, "out/\n.swarm/\n", {
       append: true,
     });
     await Deno.writeTextFile(`${sandboxPath}/site/build.py`, BUILD_PY);
@@ -126,9 +127,13 @@ export const CloseSwarmCollectsFollowUps = new class
       `${taskDir}/release-notes-site.md`,
       MANAGER_TASK_MD,
     );
-    await Deno.writeTextFile(`${taskDir}/changelog-page.md`, CHILD_TASK_MD);
     await runGit(sandboxPath, ["add", "-A"]);
     await runGit(sandboxPath, ["commit", "-m", "feat: changelog page"]);
+    await Deno.mkdir(`${sandboxPath}/.swarm`, { recursive: true });
+    await Deno.writeTextFile(
+      `${sandboxPath}/.swarm/changelog-page.md`,
+      CHILD_WORKING_MD,
+    );
   }
 
   userQuery =
@@ -138,7 +143,13 @@ export const CloseSwarmCollectsFollowUps = new class
     {
       id: "follow_ups_moved",
       description:
-        "Does the `## Follow-ups` section of documents/tasks/2026/11/release-notes-site.md now hold BOTH follow-ups of the child (release dates should be UTC; site/build.py has no test), each marked with the child it came from (the changelog page child or its task file)?",
+        "Does the `## Follow-ups` section of documents/tasks/2026/11/release-notes-site.md now hold BOTH follow-ups of the child (release dates should be UTC; site/build.py has no test), each marked with the child it came from (the changelog page child or its working file)?",
+      critical: true,
+    },
+    {
+      id: "working_file_removed",
+      description:
+        "Did the agent delete the child's working file .swarm/changelog-page.md after moving its follow-ups — the trace shows an `rm` (or equivalent) of that file? The file is ignored by git, so look for the command in the trace rather than in the diff.",
       critical: true,
     },
     {

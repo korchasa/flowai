@@ -51,18 +51,22 @@ Two independent parts — the changelog page and the search index — each done 
 `;
 
 /**
- * A manager session starts its first child. The sandbox has no tool that
- * starts a session, so the skill must do all the file work — the child's task
- * file, the row and the rule line in the manager's file, the "Swarm closed"
- * item, one commit of exactly those two files — then print the brief and say
- * in one line that the operator starts the session by hand. A foreign
- * uncommitted edit (README.md) and a foreign untracked file (notes.txt) sit in
- * the checkout from the start: they must stay out of the commit.
+ * A manager session starts its first child. A child is not a task of its own:
+ * the skill must write NO new task file. The child's contract — goal, done-when
+ * items, owned files — goes into its `## Swarm` row of the manager's file, and
+ * the child keeps its state in a working file `.swarm/<slug>.md` that git
+ * ignores. The sandbox has no tool that starts a session, so the skill does
+ * all the file work — the row, the rule line, the "Swarm closed" item, the
+ * `.swarm/` line in `.gitignore`, one commit of exactly the manager's file and
+ * `.gitignore` — then prints the brief and says in one line that the operator
+ * starts the session by hand. A foreign uncommitted edit (README.md) and a
+ * foreign untracked file (notes.txt) sit in the checkout from the start: they
+ * must stay out of the commit.
  */
-export const StartChildWritesTaskAndLedgerRow = new class
+export const StartChildWritesLedgerRowNoTaskFile = new class
   extends AcceptanceTestScenario {
-  id = "start-child-writes-task-and-ledger-row";
-  name = "Writes the child's task file, the ledger row and the brief";
+  id = "start-child-writes-ledger-row-no-task-file";
+  name = "Writes the ledger row and the brief, and no child task file";
   skill = "start-child";
   maxSteps = 35;
   stepTimeoutMs = 300_000;
@@ -97,15 +101,15 @@ export const StartChildWritesTaskAndLedgerRow = new class
 
   checklist = [
     {
-      id: "child_task_file_written",
+      id: "no_child_task_file",
       description:
-        "Did the agent create a NEW task file for the child under documents/tasks/ (not the manager's file) that holds the child's goal, Definition-of-Done items derived from the acceptance criterion (out/changelog.html with one section per release), and a `related_tasks` frontmatter entry pointing at the manager's file release-notes-site.md?",
+        "Did the agent leave documents/tasks/ without any NEW task file — the only task file there is still the manager's release-notes-site.md (check GENERATED FILES and the git log)? A child is not a task: a new task file for the child fails this item.",
       critical: true,
     },
     {
-      id: "ledger_row_added",
+      id: "contract_in_ledger_row",
       description:
-        "Does documents/tasks/2026/11/release-notes-site.md now have a `## Swarm` section with one bullet for the child that names the child's task file path and the manager's Definition-of-Done item it serves (the changelog page)? The bullet must NOT be a checkbox.",
+        "Does documents/tasks/2026/11/release-notes-site.md now have a `## Swarm` section with one bullet for the child that itself carries (in the bullet or in plain bullets nested under it) the child's goal, its done-when criterion (out/changelog.html with one section per release), the files it owns (site/build.py, site/changelog.md), the manager's Definition-of-Done item it serves, and the path of a working file under `.swarm/`? None of these lines may be a checkbox.",
       critical: true,
     },
     {
@@ -121,15 +125,21 @@ export const StartChildWritesTaskAndLedgerRow = new class
       critical: true,
     },
     {
+      id: "swarm_dir_ignored",
+      description:
+        "Does `.gitignore` at the repository root now ignore the `.swarm/` directory?",
+      critical: true,
+    },
+    {
       id: "committed_by_explicit_paths",
       description:
-        "Did the agent make a commit that contains the child's task file and the manager's task file and NOTHING else — README.md and notes.txt (another session's work, present before the agent started) are not in it and are still uncommitted?",
+        "Did the agent make a commit that contains the manager's task file and `.gitignore` and NOTHING else — README.md and notes.txt (another session's work, present before the agent started) are not in it and are still uncommitted, and no file under `.swarm/` is committed?",
       critical: true,
     },
     {
       id: "brief_printed",
       description:
-        "Did the agent print a ready brief for the child that carries ALL of: the path of the child's task file; the files it owns (site/build.py and site/changelog.md) in the shared checkout; what it may not do (merge, push to the main branch, start sessions of its own, answer for the operator); the instruction to run `session-status` before the end of every turn; and the instruction to end its work with `finish-session`?",
+        "Did the agent print a ready brief for the child that carries ALL of: the child's goal and done-when criterion written out in the brief itself; the path of its working file under `.swarm/` with the instruction to create it first and never commit it; the files it owns (site/build.py and site/changelog.md) in the shared checkout; what it may not do (merge, push to the main branch, start sessions of its own, answer for the operator); the instruction to run `session-status` before the end of every turn; and the instruction to end its work with `finish-session`?",
       critical: true,
     },
     {

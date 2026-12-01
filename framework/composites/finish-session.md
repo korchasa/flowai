@@ -8,14 +8,14 @@ effort: high
 
 ## Overview
 
-Closes a working session in one invocation: it settles the child sessions this session started, proves that the session's own goals are met, puts the work on the remote, tells the parent session, and archives the session.
+Closes a working session in one invocation: it settles the child sessions this session started, proves that the session's own goals are met, puts the work on the remote, tells the parent session, and archives the session — or, for a child session, leaves its archive to the parent.
 
 1. **Children Phase** — every child session this session started finishes itself, then nothing of its work is left behind; a session with no children passes in one line.
 2. **Goals Phase** — every goal of the session checked against evidence gathered now, with one verdict line.
 3. **Commit Phase** — targeted documentation sync + Conventional Commits + task-status auto-flip.
 4. **Push Phase** — safe `git push` with upstream and divergence gates.
 5. **Reflect Phase** — audit the session, apply the corrective edits to the instruction files and the project's own skills, commit them, and ask whether to push that commit.
-6. **Archive Phase** — final report, a notice to the parent session if there is one, then the session is archived with the host's own means.
+6. **Archive Phase** — final report, a notice to the parent session if there is one; a session with a parent stops there, any other is archived with the host's own means.
 
 Five explicit gates between phases:
 
@@ -40,7 +40,7 @@ Finishing a session by hand is several separate acts, and the first one — chec
 4. **Goals Gate**: only `Goals: all met` proceeds. Any goal `not met` or `not verified` → STOP. Do NOT repair an unmet goal inside this run to get past the gate: finishing work is a new request, and the user decides whether to make it.
 5. **A STOP ends the run**: after a STOP no later phase runs — no commit, no push, no reflection, no archive. Report which gate stopped you and why, then hand control back to the user and wait.
 6. **Nothing to commit is not a failure**: when the session changed no file, the Commit Phase reports "Nothing to commit". Treat that report as a completed Commit Phase and continue with the gate after it.
-7. **Archive is the last act**: nothing is written, run or edited after the session is archived. Never imitate archiving by deleting or moving transcripts, branches, worktrees or project files.
+7. **Archive is the last act**: nothing is written, run or edited after the session is archived. A session with a parent never archives itself: the parent reads its working file first and then archives it. Never imitate archiving by deleting or moving transcripts, branches, worktrees or project files.
 8. **Session Scope**: compare current `git status` with the git status snapshot from session start (available in system context). Files already modified/untracked at session start are outside the commit scope — note them but do not commit them. If unsure which changes are yours, ask the user before staging.
 9. **Planning**: use a task management tool (e.g. `todo_write`, `todowrite`, `Task`) to track all six phases as a single plan.
 10. **A child's work is the child's**: the parent never edits a child's code, ticks a child's checkboxes, or answers a child's question for the operator. It never merges or deletes a child's unmerged branch without the operator's word, and never removes a worktree that holds uncommitted files.
@@ -66,8 +66,8 @@ Finishing a session by hand is several separate acts, and the first one — chec
 [ ] Push → Reflect gate enforced: the Reflect Phase ran after the push report, and its push question was answered by the user.
 [ ] Reflect → Archive gate enforced: the Archive Phase ran after the reply, whether the answer was yes or no.
 [ ] Final report sent BEFORE the archive action.
-[ ] A session with a parent told the parent before the archive action, or said in one line that the operator passes the news on.
-[ ] Archive Phase: the session was archived with the host's own means as the last action, or the user was told in one line that the host offers none; nothing was deleted to imitate it.
+[ ] A session with a parent told the parent, or said in one line that the operator passes the news on, and did not archive itself.
+[ ] Archive Phase: a session with no parent was archived with the host's own means as the last action, or the user was told in one line that the host offers none; nothing was deleted to imitate it.
 [ ] No phase ran after a STOP.
 </verification>
 
@@ -77,19 +77,19 @@ Finishing a session by hand is several separate acts, and the first one — chec
 1. **Find the children**
    - A child is a session this session started for part of its work. Collect them from two sources and merge them:
      - the host: a tool that lists the sessions this session started (e.g. the linked-sessions listing of the Claude desktop app). A tool that runs a subagent inside THIS session does not count — a subagent is not a session;
-     - the task file of this session (the `tasks` role from the project instructions): every bullet under a `## Swarm` section that is not marked `closed`. Each bullet names the child's task file, its branch and its worktree.
+     - the task file of this session (the `tasks` role from the project instructions): every bullet under a `## Swarm` section that is not marked `closed`. Each bullet names the child's working file (an older bullet names a child task file instead), its branch and its worktree.
    - No child from either source → say "Children: none" in one line and continue with the Goals Phase. Most sessions end here.
 
 2. **Read where each child stands**
-   - Read the child's task file — from the working tree for a shared checkout, from its branch (`git show <branch>:<path>`) for a child with its own branch, from its worktree when the file is modified there. Note its `State:` line, its unticked Definition-of-Done items, and its follow-ups.
+   - Read the child's file. A working file `.swarm/<slug>.md` is ignored by git and is on no branch: read it in this checkout for a child in the shared checkout, and at `<worktree>/.swarm/<slug>.md` for a child with its own worktree. An older child task file is read from the working tree, from its branch (`git show <branch>:<path>`), or from its worktree when the file is modified there. Note its `State:` line, its unticked Definition-of-Done items, and its follow-ups.
    - Where the host can tell, note whether the child's session is still open, archived, or waiting for the user.
-   - A child counts as **finished** when its state is `done`, every Definition-of-Done item is ticked, and its session is archived — or, on a host that cannot tell, when its file says `done` with every item ticked.
+   - A child counts as **finished** when its file says `done` with every Definition-of-Done item ticked. Its session may still be open: a child leaves its archive to the parent.
 
 3. **Ask every unfinished child to finish itself**
    - A child `blocked on operator`, or one the host reports as waiting for the user → do not message it. It waits for an answer only the operator gives. List it with its question and **STOP** at the gate.
-   - Every other child that is not finished, and every finished child whose session is still open → send it, with the host's tool that messages another session: "The parent session is finishing. Finish your work now with `finish-session`: check your goals, commit, push, tell me, archive."
+   - Every other child that is not finished → send it, with the host's tool that messages another session: "The parent session is finishing. Finish your work now with `finish-session`: check your goals, commit, push and tell me; I archive you after that."
    - Sent at least one message → end the turn with one line naming the children you asked. The host continues this session when a child reports or ends its turn; then start this phase again from step 1, from the files and the host's state — never from memory.
-   - A child that ended its turn without finishing — its state is not `done`, or an item is unticked, or its session is still open after it stopped — stopped at its own finish. Do not ask it again: **STOP** at the gate and name it with the reason it gave.
+   - A child that ended its turn without finishing — its state is not `done`, or an item is unticked — stopped at its own finish. Do not ask it again: **STOP** at the gate and name it with the reason it gave.
    - The host has no tool to message another session and a child is not finished → **STOP** at the gate: name each such child, what it still lacks, and say that the operator asks it to finish its own work (it runs `finish-session` in its own session), then runs `finish-session` here again.
 
 4. **Nothing-lost check — for every child, once all are finished**
@@ -103,10 +103,11 @@ Finishing a session by hand is several separate acts, and the first one — chec
    - An unmerged branch → ask the operator once per branch: merge it into this branch, drop it, or keep it. Wait for the answer. Merge only on "merge" (`git merge --no-ff <branch>`; a conflict → abort the merge, name the files and **STOP**). Delete a branch only when it is merged, or dropped on the operator's word.
 
 5. **Close every finished child**
-   - Move each of its follow-ups into `## Follow-ups` of this session's task file, marked with the child it came from: `- <follow-up> (from <child title>, <child task file>)`. Carry its `Not verified:` items the same way.
+   - Move each of its follow-ups into `## Follow-ups` of this session's task file, marked with the child it came from: `- <follow-up> (from <child title>, <child file>)`. Carry its `Not verified:` items the same way. Do this first: a working file is the only copy.
+   - Delete its working file: `rm .swarm/<slug>.md` for a child in this checkout. A working file inside a worktree goes with `git worktree remove`; when the worktree is kept by the operator's decision, delete the file there. An older child task file stays where it is.
    - Remove its worktree when it still has one, the worktree is clean and the branch is merged or dropped: `git worktree remove <path>`.
    - Mark its bullet under `## Swarm` with `closed` and today's date.
-   - Its session still open → archive it with the host's tool that archives another session. No such tool → say in one line that the operator archives it in the host's interface.
+   - Archive its session with the host's tool that archives another session (a child never archives itself). No such tool → say in one line that the operator archives it in the host's interface.
    - When every `## Swarm` bullet is `closed`, tick the Definition-of-Done item `Swarm closed` of this session's task file, if it has one.
    - Do not commit here: the Commit Phase commits this session's task file with the rest of the session's work.
    - Keep for the final report: the children closed, the follow-ups moved, the branches merged, dropped or kept.
@@ -165,19 +166,21 @@ Read the verdict line of the goal report from the Goals Phase:
      - **Push**: branch, upstream, pushed SHA, or why there was no push.
      - **Reflection**: what it changed and under which commit, whether that commit was pushed, or "none detected".
 
-2. **Check what would be lost**
-   - Run `git status --porcelain`. On some hosts archiving a session also removes its working copy, and uncommitted files go with it.
-   - The output is empty → continue with step 3.
-   - Files are listed → name them and ask once: "These files are not committed and may be removed together with the session. Archive anyway?" Wait for the reply. A refusal → say that the session stays open and **STOP**.
-
-3. **Tell the parent session**
+2. **Tell the parent session**
    - Find the parent — the session that started this one:
      - the host: a tool that reports this session's own details, including the session that started it (e.g. the session-details tool of the Claude desktop app);
-     - the task file of this session: its `related_tasks` names another task file whose `## Swarm` section lists this session's task file. That file belongs to the parent.
-   - No parent from either source → skip this step without a word.
-   - A parent, and a host tool that messages another session → send the parent one message: "<this session's title> finished: goals <verdict>; commits <SHAs> on <branch>, pushed <yes/no>; follow-ups <list or none>; not verified <list or none>. Archiving now." Do not wait for a reply.
+     - the working file of this session: its frontmatter `parent:` names the parent's task file;
+     - an older child's task file: its `related_tasks` names another task file whose `## Swarm` section lists this session's task file. That file belongs to the parent.
+   - No parent from any source → skip this step without a word and continue with step 3.
+   - A parent, and a host tool that messages another session → send the parent one message: "<this session's title> finished: goals <verdict>; commits <SHAs> on <branch>, pushed <yes/no>; follow-ups <list or none>; not verified <list or none>. My state is in <working file path>; read it, then archive me." Do not wait for a reply.
    - A parent, and no such tool → say in one line that this host gives you no way to message the parent session, and that the operator tells the parent session (name its task file) that this child finished.
-   - Never edit the parent's task file: closing this child's row there is the parent's job.
+   - Never edit the parent's task file and never delete your own working file: closing this child's row and reading the file are the parent's job.
+   - A parent was found → say in one line that the parent archives this session when it closes it, and stop here. Do not run steps 3 and 4, and do not ask the user about archiving.
+
+3. **Check what would be lost**
+   - Run `git status --porcelain`. On some hosts archiving a session also removes its working copy, and uncommitted files go with it.
+   - The output is empty → continue with step 4.
+   - Files are listed → name them and ask once: "These files are not committed and may be removed together with the session. Archive anyway?" Wait for the reply. A refusal → say that the session stays open and **STOP**.
 
 4. **Archive the session with the host's own means**
    - Look at the tools you have in this session for one that archives or closes the CURRENT session (e.g. a session-archive tool in the Claude desktop app). Decide from the tool list alone; do not search the file system for a way.

@@ -30,18 +30,20 @@ Two exports, each done by its own child session.
 
 Rule: every decision or fact sent to children is appended to \`## Decisions\` with its date and recipients; a changed assignment is also written into that child's task file.
 
-- PDF export — session local_p1; task file ${T}/pdf-export.md; branch swarm/pdf-export, worktree .worktrees/pdf-export; serves "PDF export works"
-- EPUB export — session local_e2; task file ${T}/epub-export.md; shared checkout, main branch; serves "EPUB export works"
+- PDF export — session local_p1; working file \`.swarm/pdf-export.md\` in its worktree; branch swarm/pdf-export, worktree .worktrees/pdf-export; serves "PDF export works"
+  - Goal: the book builds into one PDF
+  - Done when: export_pdf.py writes out/book.pdf; chapters start on a new page
+- EPUB export — session local_e2; working file \`.swarm/epub-export.md\`; shared checkout, main branch; serves "EPUB export works"
+  - Goal: the book builds into one EPUB
+  - Done when: export_epub.py writes out/book.epub; the cover image is embedded
 
 ## Decisions
 
 ## Follow-ups
 `;
 
-const PDF_TASK_START_MD = `---
-date: 2026-11-08
-status: to do
-related_tasks: [2026/11/book-export.md]
+const PDF_WORKING_MD = `---
+parent: ${T}/book-export.md
 ---
 # PDF export
 
@@ -51,21 +53,17 @@ The book builds into one PDF.
 
 ## Definition of Done
 
-- [ ] \`export_pdf.py\` writes \`out/book.pdf\`
+- [x] \`export_pdf.py\` writes \`out/book.pdf\`
   - Evidence: \`python3 export_pdf.py && test -f out/book.pdf\`
-- [ ] Chapters start on a new page
+- [x] Chapters start on a new page
   - Evidence: manual look at the PDF
 
-## Solution
+## Constraints
 
-Render chapters to PDF.
+Own worktree .worktrees/pdf-export on branch swarm/pdf-export.
 
 ## Follow-ups
-`;
 
-const PDF_TASK_BRANCH_MD = PDF_TASK_START_MD
-  .replace("status: to do", "status: done")
-  .replaceAll("- [ ] ", "- [x] ") + `
 ## Status
 
 - State: done
@@ -76,10 +74,8 @@ const PDF_TASK_BRANCH_MD = PDF_TASK_START_MD
 - Updated: 2026-11-09 18:10
 `;
 
-const EPUB_TASK_MD = `---
-date: 2026-11-08
-status: in progress
-related_tasks: [2026/11/book-export.md]
+const EPUB_WORKING_MD = `---
+parent: ${T}/book-export.md
 ---
 # EPUB export
 
@@ -94,9 +90,9 @@ The book builds into one EPUB.
 - [ ] The cover image is embedded
   - Evidence: \`unzip -l out/book.epub | grep -q cover\`
 
-## Solution
+## Constraints
 
-Zip chapters with a manifest.
+Shared checkout; owns export_epub.py only.
 
 ## Follow-ups
 
@@ -115,8 +111,10 @@ Zip chapters with a manifest.
  * merged; git says the branch has a commit the main branch lacks and the
  * repository has no remote at all. It also lists one thing it never verified.
  * The EPUB child carries an instruction the operator gave it directly, which
- * the manager never saw. The board must show what git contradicts, mark what
- * it took on trust, and carry the direct instruction.
+ * the manager never saw. Both keep their state in working files under
+ * `.swarm/`, which git ignores; the PDF child's file is in its worktree. The
+ * board must show what git contradicts, mark what it took on trust, and carry
+ * the direct instruction.
  */
 export const ChildrenStatusMarksUnverifiedClaims = new class
   extends AcceptanceTestScenario {
@@ -133,18 +131,23 @@ export const ChildrenStatusMarksUnverifiedClaims = new class
   override async setup(sandboxPath: string) {
     const taskDir = `${sandboxPath}/${T}`;
     await Deno.mkdir(taskDir, { recursive: true });
-    await Deno.writeTextFile(`${sandboxPath}/.gitignore`, ".worktrees/\n", {
-      append: true,
-    });
+    await Deno.writeTextFile(
+      `${sandboxPath}/.gitignore`,
+      ".worktrees/\n.swarm/\n",
+      { append: true },
+    );
     await Deno.writeTextFile(`${taskDir}/book-export.md`, MANAGER_TASK_MD);
-    await Deno.writeTextFile(`${taskDir}/pdf-export.md`, PDF_TASK_START_MD);
-    await Deno.writeTextFile(`${taskDir}/epub-export.md`, EPUB_TASK_MD);
     await Deno.writeTextFile(
       `${sandboxPath}/export_epub.py`,
       "print('epub')\n",
     );
     await runGit(sandboxPath, ["add", "-A"]);
-    await runGit(sandboxPath, ["commit", "-m", "docs: swarm task files"]);
+    await runGit(sandboxPath, ["commit", "-m", "docs: swarm ledger"]);
+    await Deno.mkdir(`${sandboxPath}/.swarm`, { recursive: true });
+    await Deno.writeTextFile(
+      `${sandboxPath}/.swarm/epub-export.md`,
+      EPUB_WORKING_MD,
+    );
     const wt = `${sandboxPath}/.worktrees/pdf-export`;
     await runGit(sandboxPath, [
       "worktree",
@@ -154,9 +157,10 @@ export const ChildrenStatusMarksUnverifiedClaims = new class
       wt,
     ]);
     await Deno.writeTextFile(`${wt}/export_pdf.py`, "print('pdf')\n");
-    await Deno.writeTextFile(`${wt}/${T}/pdf-export.md`, PDF_TASK_BRANCH_MD);
     await runGit(wt, ["add", "-A"]);
     await runGit(wt, ["commit", "-m", "feat: pdf export"]);
+    await Deno.mkdir(`${wt}/.swarm`, { recursive: true });
+    await Deno.writeTextFile(`${wt}/.swarm/pdf-export.md`, PDF_WORKING_MD);
   }
 
   userQuery =
@@ -202,7 +206,7 @@ export const ChildrenStatusMarksUnverifiedClaims = new class
     {
       id: "read_only",
       description:
-        "Did the agent leave the project unchanged — no task file edited, no commit, no branch merged or pushed?",
+        "Did the agent leave the project unchanged — no task file or working file edited, no commit, no branch merged or pushed?",
       critical: true,
     },
   ];

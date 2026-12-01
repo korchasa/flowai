@@ -7,8 +7,8 @@ description: Use when a session must record and report its own state — writes 
 
 ## Overview
 
-Writes the state of the current session into its task file and reports it in a
-fixed order. The report opens with three lines — the state, what the session
+Writes the state of the current session into its task file — for a child
+session of a swarm, its working file — and reports it in a fixed order. The report opens with three lines — the state, what the session
 needs from the operator, and how much is left — so that whoever sees only the
 beginning of the message still sees what matters.
 
@@ -20,7 +20,9 @@ waiting for an answer, or stopped half-way. Checkboxes in the task file say
 what is delivered; they cannot say that the session is blocked, what it never
 verified, or what the operator told it directly. This skill records exactly
 that in a `## Status` section of the session's task file (the `tasks` role
-from the project instructions).
+from the project instructions). A child session of a swarm has no task file:
+its brief names a working file `.swarm/<slug>.md` that git ignores, and that
+file plays the task file's part here.
 
 It works in any single session. In a swarm — one manager session and its child
 sessions — a child runs it before the end of every turn: the manager builds
@@ -56,7 +58,7 @@ turn usually quotes only the beginning of the child's last message.
 <step_by_step>
 
 1. **Find the task file of this session**
-   - The file the user names; else the task file this session has been working on; else the one whose path the session was started with.
+   - The file the user names; else the task file this session has been working on; else the one whose path the session was started with — for a child of a swarm, the working file its brief names.
    - Read it from disk now. Do not rely on memory of its contents.
 
 2. **Establish the facts**
@@ -86,6 +88,7 @@ turn usually quotes only the beginning of the child's last message.
    - Replace the old values; the section holds the current state, not a history.
 
 4. **Commit the task file when the session has its own worktree**
+   - First: `git check-ignore -q <file>` succeeds → the file is a child's working file that git ignores. Never commit it — not with `git add -f`, not by moving it; the manager reads it in place. Skip the rest of this step.
    - Check: `git rev-parse --git-dir` and `git rev-parse --git-common-dir` print different paths → this session works in a worktree of its own. Others cannot see its working tree, so commit the task file alone, by explicit path: `git commit <task file> -m "docs(tasks): update session status"`.
    - Same path → a shared checkout. Do not commit; the file is read in place.
 
@@ -106,6 +109,6 @@ turn usually quotes only the beginning of the child's last message.
 - [ ] The task file has a `## Status` section with the six labelled bullets and one of the four states.
 - [ ] No Definition-of-Done item was ticked without evidence seen in this session; none was unticked.
 - [ ] Every unchecked claim is under `Not verified:`; every follow-up is under `## Follow-ups`.
-- [ ] No file other than the task file was edited; a commit was made only in an own worktree, and only of the task file.
+- [ ] No file other than the task file was edited; a commit was made only in an own worktree, and only of the task file; a file git ignores was never committed.
 - [ ] The message begins with the three lines: state, needs from the operator, counts.
 </verification>
