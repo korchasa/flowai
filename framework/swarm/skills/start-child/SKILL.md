@@ -73,7 +73,7 @@ other's work unless each knows exactly which files are its own.
    - First child only — create `## Swarm` and open it with this rule line:
      `Rule: every decision or fact sent to children is appended to ## Decisions with its date and recipients; a changed assignment is also written into that child's task file.`
      Create empty `## Decisions` and `## Follow-ups` sections if they are missing.
-   - First child only — add an unticked Definition-of-Done item: `Swarm closed: every child row is marked closed and nothing is lost` with the evidence "no open row under `## Swarm`; the closing skill's nothing-lost list is empty". With it the manager session cannot be finished while a child is still open.
+   - First child only — add an unticked Definition-of-Done item: `Swarm closed: every child row is marked closed and nothing is lost` with the evidence "no open row under `## Swarm`; the closing skill's nothing-lost list is empty". The manager's `finish-session` settles every child before it checks this item, and ticks it once every row is closed.
    - Add one plain bullet (not a checkbox) for the child: title — session reference (`not started yet` for now); the child's task file path; `shared checkout` with the branch, or its own branch and worktree path; the manager's Definition-of-Done item it serves.
 
 4. **Commit both files, by explicit paths**
@@ -89,7 +89,7 @@ other's work unless each knows exactly which files are its own.
      - before the end of every turn run `session-status`, and begin the last message of the turn with its three opening lines;
      - in its own worktree: commit the task file by explicit path each time `session-status` updates it;
      - a decision or an instruction it gets directly from the operator is written into its task file under `Told directly by the operator`;
-     - when every Definition-of-Done item is ticked: write the state `done` and end the work with `finish-session` — it checks the goals against the task file, commits, pushes the child's branch and archives the session.
+     - when every Definition-of-Done item is ticked: write the state `done` and end the work with `finish-session` — it checks the goals against the task file, commits, pushes the child's branch, tells the manager session that the child finished, and archives the session. When the manager asks it to finish, it does the same.
 
 6. **Start the session**
    - Look at the tools of this session for one that starts another session (e.g. a start-session tool in the Claude desktop app). Decide from the tool list alone.

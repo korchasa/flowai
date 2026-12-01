@@ -131,6 +131,8 @@ composites:
     target: framework/core/skills/finish-session/SKILL.md
     wrapper: framework/composites/finish-session.md
     phases:
+      - title: Children Phase
+        inline: true
       - title: Goals Phase
         atom: check-goals
         params:
