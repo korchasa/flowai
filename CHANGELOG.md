@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.16.5](https://github.com/korchasa/flowai/compare/v0.16.4...v0.16.5) (2026-12-01)
+
+
+### Features
+
+* **core:** finish-session settles child sessions and notifies the parent ([1ac0381](https://github.com/korchasa/flowai/commit/1ac03813499d30a5ba02afed22f2a6ebf4b50858))
+* **swarm:** keep a child's state in an ignored working file, not a task file ([6737f6e](https://github.com/korchasa/flowai/commit/6737f6e75c560432fab4313faf4329abc5ab4b2d))
+
 ### [0.16.4](https://github.com/korchasa/flowai/compare/v0.16.3...v0.16.4) (2026-11-28)
 
 
