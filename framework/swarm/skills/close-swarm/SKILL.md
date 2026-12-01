@@ -22,11 +22,15 @@ child's task file, branch and worktree; each child keeps a `## Status` section
 and its Definition-of-Done checkboxes in its own task file.
 
 Each session finishes ITSELF with `finish-session`: goal check, commit, push,
-archive. A child runs it as the last step of its work; the manager runs it
-after the swarm is closed. This skill does not repeat that work. It does what
-no single session can do for itself: look across the children, make sure
-nothing is left on an unmerged branch, in an uncommitted file or in a report
-that disappears with the session, and keep the ledger true.
+a notice to its parent, archive. A child runs it as the last step of its
+work. The manager's `finish-session` settles the children first: it asks each
+open child to finish, then runs the same nothing-lost check and closing as
+this skill before its own goal check. This skill is for closing children
+while the manager keeps working — one child that is done, or the swarm before
+a new round. It does what no single session can do for itself: look across
+the children, make sure nothing is left on an unmerged branch, in an
+uncommitted file or in a report that disappears with the session, and keep
+the ledger true.
 
 What gets lost without it: follow-ups that live only in a child's last
 message, branches nobody merged, worktrees left on disk, sessions never
@@ -100,7 +104,7 @@ archived.
      - every item of `Could be lost` that still holds.
    - `Still open: nothing` only when all four are empty.
    - The manager's Definition-of-Done item `Swarm closed` is ticked only when `Still open` is empty — tick it and commit the manager's task file again, by explicit path. Otherwise leave it unticked.
-   - Last line: when nothing is open, say that the manager's own final check and commit is `finish-session` in this session — it checks the manager's Definition of Done and commits the ledger. When something is open, say that `finish-session` will stop on the `Swarm closed` item until it is settled.
+   - Last line: when nothing is open, say that the manager's own final check and commit is `finish-session` in this session — it checks the manager's Definition of Done and commits the ledger. When something is open, say that `finish-session` in this session will ask the open children to finish and stop on whatever only the operator can settle.
    - Do not run `finish-session` yourself from here; the operator asks for it.
 
 </step_by_step>
