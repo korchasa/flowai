@@ -1,0 +1,28 @@
+{
+  "tasks": {
+    "check": "deno fmt --check && deno lint && deno test -A",
+    "test": "deno test -A"
+  },
+  "fmt": {
+    "exclude": [
+      ".claude/",
+      ".codex/",
+      ".agents/",
+      "documents/",
+      "acceptance-tests/",
+      "*.md"
+    ]
+  },
+  "lint": {
+    "exclude": [
+      ".claude/",
+      ".codex/",
+      ".agents/",
+      "documents/",
+      "acceptance-tests/"
+    ]
+  },
+  "test": {
+    "exclude": [".claude/", ".codex/", ".agents/", "acceptance-tests/"]
+  }
+}
