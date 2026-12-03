@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.16.6](https://github.com/korchasa/flowai/compare/v0.16.5...v0.16.6) (2026-12-03)
+
+
+### Bug Fixes
+
+* **core:** block chat links the desktop app cannot open ([3ea62d2](https://github.com/korchasa/flowai/commit/3ea62d21ac15ca37758306959bbb2836397a8acd))
+
 ### [0.16.5](https://github.com/korchasa/flowai/compare/v0.16.4...v0.16.5) (2026-12-01)
 
 
