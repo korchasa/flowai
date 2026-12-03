@@ -1,12 +1,13 @@
 // Unit tests for the chat-links-validate Stop hook.
 // [REF:fr:chat-links.hook | FR-CHAT-LINKS.HOOK]
 import { assert, assertEquals, assertStringIncludes } from "@std/assert";
-import { dirname, fromFileUrl, join } from "@std/path";
+import { dirname, fromFileUrl, join, relative } from "@std/path";
 import {
   analyzeAnswer,
   decide,
   extractCandidates,
   type Finding,
+  grantedByApp,
   listTreeFiles,
 } from "./run.ts";
 
@@ -147,14 +148,99 @@ Deno.test("broken-link-lists-matches-found-deeper-in-the-tree", async () => {
   });
 });
 
-Deno.test("broken-link-absolute-outside-project-is-checked", async () => {
+Deno.test("unopenable-absolute-link-outside-the-session-missing-or-not", async () => {
   await withTree(async (root) => {
     const findings = await analyzeAnswer(
       "see [x](/definitely/not/here/file.md)",
       root,
     );
-    assertEquals(kinds(findings), ["broken-link:/definitely/not/here/file.md"]);
+    assertEquals(kinds(findings), ["unopenable:/definitely/not/here/file.md"]);
   });
+});
+
+// User's click check 2026-12-03: every outside form below fails to open in the desktop app, file present.
+Deno.test("only-links-the-app-opens-pass", async () => {
+  await withTree(async (root) => {
+    const outside = await Deno.makeTempDir({ prefix: "chat-links-out-" });
+    try {
+      await Deno.mkdir(join(outside, "notes"));
+      await Deno.writeTextFile(join(outside, "notes", "c.md"), "x\n");
+      await Deno.mkdir(join(root, "sub dir"));
+      await Deno.writeTextFile(join(root, "sub dir", "b.md"), "x\n");
+      const cases: [string, string, string[]][] = [
+        ["root-relative link inside", "[a](docs/a.md)", []],
+        ["absolute link inside", `[a](${root}/docs/a.md)`, []],
+        [
+          "angle-bracket link with a space inside",
+          `[b](<${root}/sub dir/b.md>)`,
+          [],
+        ],
+        ["absolute link outside", `[c](${outside}/notes/c.md)`, [
+          `unopenable:${outside}/notes/c.md`,
+        ]],
+        ["directory outside", `[n](${outside}/notes/)`, [
+          `unopenable:${outside}/notes/`,
+        ]],
+        ["angle-bracket link outside", `[c](<${outside}/notes/c.md>)`, [
+          `unopenable:${outside}/notes/c.md`,
+        ]],
+        ["file url, even into the session", `[a](file://${root}/docs/a.md)`, [
+          `unopenable:${root}/docs/a.md`,
+        ]],
+        ["tilde target", "[x](~/somewhere/x.md)", [
+          "unopenable:~/somewhere/x.md",
+        ]],
+        [
+          "relative link climbing out of the session",
+          `[c](${relative(root, outside)}/notes/c.md)`,
+          [
+            `unopenable:${relative(root, outside)}/notes/c.md`,
+          ],
+        ],
+        // Host and container addresses in backticks are not claims about local files.
+        ["absolute path outside in backticks", `\`${outside}/notes/c.md\``, []],
+        // The backticks are what the reason text asks for; demanding a link here would demand an unopenable one.
+        [
+          "existing relative path climbing out, in backticks",
+          `\`${relative(root, outside)}/notes/c.md\``,
+          [],
+        ],
+      ];
+      for (const [name, text, want] of cases) {
+        assertEquals(kinds(await analyzeAnswer(text, root)), want, name);
+      }
+    } finally {
+      await Deno.remove(outside, { recursive: true });
+    }
+  });
+});
+
+Deno.test("the-session-root-not-the-shell-directory-decides-what-opens", async () => {
+  await withTree(async (root) => {
+    const shell = join(root, "src", "area");
+    const findings = await analyzeAnswer(`[a](${root}/docs/a.md)`, shell, root);
+    assertEquals(kinds(findings), []);
+  });
+});
+
+Deno.test("folders-the-app-grants-every-session", () => {
+  const cases: [string, boolean][] = [
+    ["/private/tmp/claude-501/-Users-x-proj/0a1b/scratchpad/out.md", true],
+    ["/tmp/claude-501/-Users-x-proj/0a1b/scratchpad/out.md", true],
+    [
+      "/Users/x/Library/Application Support/Claude-work/side-session-notes/local_1/n.md",
+      true,
+    ],
+    [
+      "/Users/x/Library/Application Support/Claude/side-session-notes/local_1/n.md",
+      true,
+    ],
+    ["/private/tmp/claude-501/-Users-x-proj/0a1b/tasks/out.md", false],
+    ["/Users/x/www/draft/README.md", false],
+  ];
+  for (const [path, want] of cases) {
+    assertEquals(grantedByApp(path), want, path);
+  }
 });
 
 Deno.test("extract-angle-bracket-link-target-is-a-claim", () => {
@@ -175,7 +261,7 @@ Deno.test("broken-link-in-angle-brackets-is-reported", async () => {
     );
     assertEquals(kinds(findings), [
       "broken-link:docs/nope.md",
-      "broken-link:/definitely/not here/dir/",
+      "unopenable:/definitely/not here/dir/",
     ]);
   });
 });
@@ -315,9 +401,11 @@ Deno.test("decide-no-findings-lets-the-turn-end", () => {
   assertEquals(decide({}, []), { block: false });
 });
 
-async function runHook(payload: unknown): Promise<string> {
+/** Run the hook as Claude Code does; an empty `projectDir` stands for a host that sets no CLAUDE_PROJECT_DIR. */
+async function runHook(payload: unknown, projectDir = ""): Promise<string> {
   const child = new Deno.Command(Deno.execPath(), {
     args: ["run", "-A", RUN_TS],
+    env: { CLAUDE_PROJECT_DIR: projectDir },
     stdin: "piped",
     stdout: "piped",
     stderr: "piped",
@@ -329,6 +417,23 @@ async function runHook(payload: unknown): Promise<string> {
   assertEquals(out.code, 0);
   return new TextDecoder().decode(out.stdout).trim();
 }
+
+Deno.test("main-takes-the-session-root-from-the-host", async () => {
+  await withTree(async (root) => {
+    const stdout = await runHook({
+      cwd: join(root, "src", "area"),
+      last_assistant_message:
+        `See [a](${root}/docs/a.md) and [c](/definitely/not/here/c.md).`,
+    }, root);
+    const parsed = JSON.parse(stdout);
+    assertEquals(parsed.decision, "block");
+    assertStringIncludes(parsed.reason, "add its folder to the session");
+    assert(
+      !parsed.reason.includes("docs/a.md"),
+      `the link into the session root was reported:\n${parsed.reason}`,
+    );
+  });
+});
 
 Deno.test("main-blocks-on-a-broken-link", async () => {
   await withTree(async (root) => {

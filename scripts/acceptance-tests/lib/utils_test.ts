@@ -3,8 +3,91 @@ import { join } from "@std/path";
 import {
   copyFrameworkToIdeDir,
   installCodexAgents,
+  registerClaudeSandboxHooks,
   writeRunFile,
 } from "./utils.ts";
+
+/**
+ * A user who installs the plugin gets every pack hook registered; a sandbox
+ * that only copies the hook scripts measures the agent without them. On
+ * 2026-12-03 `agents-rules-file-links-outside` failed on a link the turn-end
+ * check blocks, because the check never ran in the sandbox.
+ */
+Deno.test("registerClaudeSandboxHooks registers every copied hook the way the plugin does", async () => {
+  const root = await Deno.makeTempDir({ prefix: "sandbox-hooks-" });
+  try {
+    const frameworkPath = await buildTestFrameworkTree(root);
+    const packDir = join(frameworkPath, "testpack");
+    for (
+      const [name, yaml] of [
+        ["turn-end-check", "event: Stop\ntimeout: 30\n"],
+        ["after-edit", 'event: PostToolUse\nmatcher: "Write|Edit"\n'],
+      ]
+    ) {
+      const hookDir = join(packDir, "hooks", name);
+      await Deno.mkdir(hookDir, { recursive: true });
+      await Deno.writeTextFile(join(hookDir, "hook.yaml"), yaml);
+      await Deno.writeTextFile(join(hookDir, "run.ts"), "");
+    }
+    const ideConfigDir = join(root, ".claude");
+    await copyFrameworkToIdeDir(frameworkPath, ideConfigDir, "claude", [
+      "testpack",
+    ]);
+
+    await registerClaudeSandboxHooks(ideConfigDir);
+
+    const settings = JSON.parse(
+      await Deno.readTextFile(join(ideConfigDir, "settings.json")),
+    );
+    assertEquals(settings, {
+      hooks: {
+        PostToolUse: [{
+          matcher: "Write|Edit",
+          hooks: [{
+            type: "command",
+            command:
+              'deno run -A "$CLAUDE_PROJECT_DIR/.claude/scripts/after-edit/run.ts"',
+          }],
+        }],
+        Stop: [{
+          matcher: "",
+          hooks: [{
+            type: "command",
+            command:
+              'deno run -A "$CLAUDE_PROJECT_DIR/.claude/scripts/turn-end-check/run.ts"',
+            timeout: 30,
+          }],
+        }],
+      },
+    });
+  } finally {
+    await Deno.remove(root, { recursive: true });
+  }
+});
+
+Deno.test("registerClaudeSandboxHooks writes nothing when no hook was copied", async () => {
+  const root = await Deno.makeTempDir({ prefix: "sandbox-nohooks-" });
+  try {
+    const frameworkPath = await buildTestFrameworkTree(root);
+    const ideConfigDir = join(root, ".claude");
+    await copyFrameworkToIdeDir(frameworkPath, ideConfigDir, "claude", [
+      "testpack",
+    ]);
+
+    await registerClaudeSandboxHooks(ideConfigDir);
+
+    let written = true;
+    try {
+      await Deno.stat(join(ideConfigDir, "settings.json"));
+    } catch (e) {
+      if (!(e instanceof Deno.errors.NotFound)) throw e;
+      written = false;
+    }
+    assertEquals(written, false);
+  } finally {
+    await Deno.remove(root, { recursive: true });
+  }
+});
 
 Deno.test("writeRunFile writes content and returns path", async () => {
   const dir = await Deno.makeTempDir();

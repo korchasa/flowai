@@ -21,6 +21,7 @@ import {
   copyFrameworkToIdeDir,
   copyRecursive,
   installCodexAgents,
+  registerClaudeSandboxHooks,
   runGit,
 } from "./utils.ts";
 import { AcpAgent } from "./acp/acp_agent.ts";
@@ -297,6 +298,12 @@ async function prepareSandboxFiles(
       );
     }
     console.warn(`  Warning: Failed to copy framework: ${e}`);
+  }
+  // The plugin registers every pack hook for its users; the sandbox does the
+  // same, so a scenario measures the agent the user meets. Outside the try
+  // above: a hook that cannot be registered must stop the run, not warn.
+  if (adapter.ide === "claude") {
+    await registerClaudeSandboxHooks(dotCursorPath);
   }
 
   // 1.7 Append sandbox permissions to .claude/CLAUDE.md so the agent

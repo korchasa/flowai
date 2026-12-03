@@ -1,4 +1,5 @@
 import { join } from "@std/path";
+import { parse as parseYaml } from "@std/yaml";
 import {
   agentToCodexToml,
   resolveSkillModel,
@@ -206,6 +207,70 @@ export async function copyFrameworkToIdeDir(
       }
     } catch { /* no hooks/ in pack */ }
   }
+}
+
+/**
+ * Registers every hook that `copyFrameworkToIdeDir` copied into
+ * `<ideConfigDir>/scripts/<name>/` in `<ideConfigDir>/settings.json`, in the
+ * shape the plugin build writes into `hooks/hooks.json`. A user who installs
+ * the plugin runs with these hooks, so a Claude sandbox without them measures
+ * an agent no user meets. The command reaches the script through
+ * `$CLAUDE_PROJECT_DIR`, which Claude Code sets for every hook. Writes nothing
+ * when no hook was copied; refuses to overwrite a settings file a fixture
+ * brought, since merging two hook sets silently would hide one of them.
+ */
+// implements [REF:fr:accept-isolation | FR-ACCEPT-ISOLATION]
+export async function registerClaudeSandboxHooks(
+  ideConfigDir: string,
+): Promise<void> {
+  const scriptsDir = join(ideConfigDir, "scripts");
+  const names: string[] = [];
+  try {
+    for await (const e of Deno.readDir(scriptsDir)) {
+      if (e.isDirectory) names.push(e.name);
+    }
+  } catch (e) {
+    if (e instanceof Deno.errors.NotFound) return;
+    throw e;
+  }
+  names.sort();
+
+  type HookSpec = { type: "command"; command: string; timeout?: number };
+  const events: Record<string, { matcher: string; hooks: HookSpec[] }[]> = {};
+  for (const name of names) {
+    const meta = parseYaml(
+      await Deno.readTextFile(join(scriptsDir, name, "hook.yaml")),
+    ) as Record<string, unknown>;
+    const event = typeof meta.event === "string" ? meta.event : "";
+    if (event === "") {
+      throw new Error(`hook ${name}: hook.yaml has no 'event'`);
+    }
+    const spec: HookSpec = {
+      type: "command",
+      command:
+        `deno run -A "$CLAUDE_PROJECT_DIR/.claude/scripts/${name}/run.ts"`,
+    };
+    if (typeof meta.timeout === "number") spec.timeout = meta.timeout;
+    const matcher = typeof meta.matcher === "string" ? meta.matcher : "";
+    (events[event] ??= []).push({ matcher, hooks: [spec] });
+  }
+  if (Object.keys(events).length === 0) return;
+
+  const sorted: typeof events = {};
+  for (const ev of Object.keys(events).sort()) sorted[ev] = events[ev];
+  const settingsPath = join(ideConfigDir, "settings.json");
+  try {
+    await Deno.stat(settingsPath);
+    throw new Error(
+      `${settingsPath} already exists; the sandbox hooks would overwrite it`,
+    );
+  } catch (e) {
+    if (!(e instanceof Deno.errors.NotFound)) throw e;
+  }
+  await Deno.writeTextFile(
+    settingsPath,
+    JSON.stringify({ hooks: sorted }, null, 2) + "\n",
+  );
 }
 
 /**

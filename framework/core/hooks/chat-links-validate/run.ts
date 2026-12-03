@@ -1,4 +1,4 @@
-#!/usr/bin/env -S deno run --allow-read --allow-run=git --allow-env=HOME
+#!/usr/bin/env -S deno run --allow-read --allow-run=git --allow-env=HOME,CLAUDE_PROJECT_DIR
 
 /**
  * chat-links-validate hook — turn-end (`Stop`) check of the file references in
@@ -11,10 +11,16 @@
  * presents as a path — a Markdown link target or an inline code span — and
  * checks each against the disk, relative to the session `cwd`:
  *
+ *   - unopenable   — a link the desktop app does not open: a target (absolute,
+ *                    or relative and climbing out with `..`) outside the
+ *                    session root (`CLAUDE_PROJECT_DIR`) and the folders the
+ *                    app grants every session, a `~` target, or a `file://`
+ *                    url. Reported whether the file exists or not.
  *   - broken-link  — a link whose target does not exist. Matches found deeper
  *                    in the tree are listed as a hint.
  *   - missing-link — an existing project path written in backticks instead of
- *                    a link.
+ *                    a link. A backtick path the app would not open as a link
+ *                    is left alone: backticks are where it belongs.
  *   - baseless     — a backtick path that does not resolve from the root but
  *                    exists deeper in the tree; the full paths are listed.
  *
@@ -46,9 +52,15 @@ export type Candidate = {
   raw: string;
   /** Normalised path: no line suffix, no `#anchor`. */
   path: string;
+  /** `file` for a `file://` link target, which the app does not open. */
+  scheme?: string;
 };
 
-export type FindingKind = "broken-link" | "missing-link" | "baseless";
+export type FindingKind =
+  | "unopenable"
+  | "broken-link"
+  | "missing-link"
+  | "baseless";
 
 export type Finding = Candidate & {
   kind: FindingKind;
@@ -86,6 +98,7 @@ const NON_PATH_PREFIXES = [
   "#",
 ];
 const MAX_LISTED_MATCHES = 3;
+const FILE_URL_PREFIX = "file://";
 
 /** Blank paired inline runs of 3+ backticks whose closer is at least as long as the opener. */
 function blankInlineRuns(line: string): string {
@@ -158,8 +171,17 @@ export function extractCandidates(text: string): Candidate[] {
   const stripped = stripQuotedRegions(text);
   const out: Candidate[] = [];
   for (const m of stripped.matchAll(MD_LINK_RE)) {
-    const path = m[2] !== undefined ? normalise(m[2], true) : normalise(m[3]);
-    if (path) out.push({ form: "link", raw: m[0], path });
+    const spaced = m[2] !== undefined;
+    let target = (spaced ? m[2] : m[3]).trim();
+    const isFileUrl = target.startsWith(FILE_URL_PREFIX);
+    if (isFileUrl) target = target.slice(FILE_URL_PREFIX.length);
+    const path = normalise(target, spaced);
+    if (!path) continue;
+    out.push(
+      isFileUrl
+        ? { form: "link", raw: m[0], path, scheme: "file" }
+        : { form: "link", raw: m[0], path },
+    );
   }
   const withoutLinks = stripped.replace(
     MD_LINK_RE,
@@ -266,10 +288,37 @@ function resolveCandidate(
   return { rel: path.endsWith("/") ? `${rel}/` : rel };
 }
 
-/** Check every claimed path in `text` against the tree rooted at `root`. */
+// Folders the desktop app opens in every session besides the session root: the scratchpad and the shared notes of side sessions.
+const GRANTED_FOLDER_RES = [
+  /^(\/private)?\/tmp\/claude-\d+\/[^/]+\/[^/]+\/scratchpad(\/|$)/,
+  /^\/.+\/Library\/Application Support\/Claude[^/]*\/side-session-notes\/[^/]+(\/|$)/,
+];
+
+/** True when the desktop app opens files under `path` in every session. */
+export function grantedByApp(path: string): boolean {
+  return GRANTED_FOLDER_RES.some((re) => re.test(path));
+}
+
+function within(path: string, root: string): boolean {
+  const rel = relative(root, path);
+  return rel === "" || (!rel.startsWith("..") && !isAbsolute(rel));
+}
+
+/** True when the desktop app will not open the link `c`, resolved from `root`, in a session rooted at `sessionRoot`. */
+function unopenable(c: Candidate, root: string, sessionRoot: string): boolean {
+  if (c.scheme !== undefined || c.path.startsWith("~")) return true;
+  const abs = isAbsolute(c.path) ? c.path : join(root, c.path);
+  return !within(abs, sessionRoot) && !grantedByApp(abs);
+}
+
+/**
+ * Check every claimed path in `text` against the tree rooted at `root` (the
+ * shell directory); `sessionRoot` decides which links the app opens.
+ */
 export async function analyzeAnswer(
   text: string,
   root: string,
+  sessionRoot: string = root,
 ): Promise<Finding[]> {
   let entries: string[] | null = null;
   const lookup = async (path: string): Promise<string[]> => {
@@ -291,6 +340,11 @@ export async function analyzeAnswer(
   };
 
   for (const c of extractCandidates(text)) {
+    if (unopenable(c, root, sessionRoot)) {
+      // A path the app would not open belongs in backticks: flag it as a link, never ask to link it.
+      if (c.form === "link") report(c, "unopenable", c.path, []);
+      continue;
+    }
     const resolved = resolveCandidate(c.path, root);
     if ("outside" in resolved) {
       // A file outside the project is checked only when the answer links it.
@@ -324,6 +378,12 @@ function listMatches(matches: string[]): string {
 
 function describe(f: Finding): string {
   switch (f.kind) {
+    case "unopenable":
+      return [
+        `Link the app does not open: ${f.raw}`,
+        "   The app opens only files inside the session folders.",
+        `   Ask the user to add its folder to the session, or write the path in backticks instead of a link: \`${f.path}\`.`,
+      ].join("\n");
     case "broken-link": {
       const lines = [
         `Broken link: ${f.raw}`,
@@ -356,7 +416,7 @@ function describe(f: Finding): string {
 const LINK_RULES = [
   "Link rules:",
   "- A file in this project: markdown link, target relative to the project root.",
-  "- A file outside the project: markdown link, absolute path in the target.",
+  "- A file outside the session folders does not open in the app, whatever the target form (absolute, `~`, `file://`): ask the user to add its folder to the session, or write the path in backticks.",
   "- Line number goes in the link TEXT, not the target: [run.ts:12](src/run.ts).",
   "- An address with no file behind it (a file you plan to create, a path on a server, a template): backticks, never a link.",
 ];
@@ -389,7 +449,12 @@ if (import.meta.main) {
     const message = input.last_assistant_message ?? "";
     if (input.stop_hook_active !== true && message.length > 0) {
       const root = input.cwd && input.cwd.length > 0 ? input.cwd : Deno.cwd();
-      const decision = decide(input, await analyzeAnswer(message, root));
+      // A host that sets no CLAUDE_PROJECT_DIR keeps the shell directory as the session root.
+      const sessionRoot = Deno.env.get("CLAUDE_PROJECT_DIR") || root;
+      const decision = decide(
+        input,
+        await analyzeAnswer(message, root, sessionRoot),
+      );
       if (decision.block) {
         console.log(
           JSON.stringify({ decision: "block", reason: decision.reason }),
