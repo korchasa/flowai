@@ -9,7 +9,7 @@ Reference for the Scan Phase in [SKILL.md](../SKILL.md). Every finding the audit
 
 ## Anti-inflation tie-breaker
 
-**When in doubt between two tiers, pick the lower one.** A wrong-too-low call is corrected by the user in the Resolution Phase; a wrong-too-high call inflates the Critical share and devalues the signal for the next sweep. The Verify Findings gate (SKILL.md Step 17.5) quotes the rubric anchor that justifies the chosen tier; if you cannot point at the anchor, drop one tier.
+**When in doubt between two tiers, pick the lower one.** A wrong-too-low call is corrected by the user in the Resolution Phase; a wrong-too-high call inflates the Critical share and devalues the signal for the next sweep. The Verify Findings gate (SKILL.md Step 3) quotes the rubric anchor that justifies the chosen tier; if you cannot point at the anchor, drop one tier.
 
 ## Cross-category meta-rules (apply BEFORE per-category mapping)
 

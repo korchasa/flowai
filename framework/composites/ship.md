@@ -18,7 +18,7 @@ Single user-invoked command that drives a task end-to-end and reaches the remote
 5. **Push Phase** — safe `git push` with upstream and divergence gates.
 6. **Reflect Phase** — audit the session, criticise the findings, apply the corrective edits to the instruction files, show them, commit them, and ask whether to push that commit.
 
-Four explicit gates between phases:
+Five explicit gates between phases:
 
 - **Plan → Implement** — user MUST have selected a variant. If not, STOP.
 - **Implement → Review** — project check MUST exit 0 AND `git status` MUST be non-empty.
@@ -35,7 +35,7 @@ ship is the terminal composite of the SDLC: by the time the agent exits, work ei
 ## Rules & Constraints
 
 <rules>
-1. **No skill re-entry**: All five phases are FULLY INLINED below. Execute the steps directly. Do NOT invoke any plan, implement, review, commit, or push skill via the Skill tool — they would re-enter without the composite's gate logic and the workflow would silently exit between phases. This forbids re-entering a phase through a skill, NOT the worker dispatch a phase prescribes: the Review Phase's Parallel Delegation subagents (e.g. `console-expert` via Task / Agent / `spawn_agent`) MUST still be dispatched exactly as that step says — the rule is about skills, not agents.
+1. **No skill re-entry**: All six phases are FULLY INLINED below. Execute the steps directly. Do NOT invoke any plan, implement, review, commit, or push skill via the Skill tool — they would re-enter without the composite's gate logic and the workflow would silently exit between phases. This forbids re-entering a phase through a skill, NOT the worker dispatch a phase prescribes: the Review Phase's Parallel Delegation subagents (e.g. `console-expert` via Task / Agent / `spawn_agent`) MUST still be dispatched exactly as that step says — the rule is about skills, not agents.
 2. **Six Phases, Strict Order**: Execute Plan fully, then Implement, then Review, then Commit, then Push, then Reflect. Never interleave; never skip a gate.
 3. **Plan → Implement Gate**: User MUST select a variant. Decline / abort → STOP.
 4. **Implement → Review Gate**: project check MUST exit 0 AND `git status` MUST be non-empty. Otherwise STOP.
@@ -43,7 +43,7 @@ ship is the terminal composite of the SDLC: by the time the agent exits, work ei
 6. **Commit → Push → Reflect Gates**: `git status --porcelain` MUST be empty before the push — untracked files count, and Session Scope does not exempt them. Push Phase's safety contract handles upstream + divergence + force decisions. The push report is not the end of the run — the Reflect Phase follows it.
 7. **No partial commit — and a STOP ends the run**: any earlier-phase failure (errors, crash, gate violation) STOPs the workflow. **STOP means the run is over.** No later phase runs after it — the Reflect Phase included. A stopped run is not a finished run, so nothing downstream of the stop is owed: do not audit the session, do not edit instruction files, do not commit, do not push. Report which gate stopped you and why, then hand control back to the user and wait.
 8. **Transparency**: each phase reports its artefact (Plan path, Implement test results, Review verdict, Commit SHAs, Push remote ref).
-9. **Planning**: use a task management tool (e.g. `todo_write`, `todowrite`, `Task`) to track all five phases as a single plan.
+9. **Planning**: use a task management tool (e.g. `todo_write`, `todowrite`, `Task`) to track all six phases as a single plan.
 10. **Session Scope**: for Review, Commit, and Push, exclude files already modified/untracked at session start (compare to git-status snapshot from system context). Files created during Implement Phase ARE in scope. If unsure, ask before staging.
 </rules>
 

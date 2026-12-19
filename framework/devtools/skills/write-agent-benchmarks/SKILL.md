@@ -203,11 +203,11 @@ Execution scenarios prove "when skill X runs, it works." They do NOT prove that 
 
 ### Scope and shape
 
-- **Applies to:** every skill under `framework/<pack>/skills/*`. Commands (`commands/`) carry `disable-model-invocation: true` and are out of scope.
+- **Applies to:** every skill under `framework/<pack>/skills/*`. Every workflow primitive is an agent-invocable skill, so none is out of scope.
 - **Per skill:** exactly 3 scenarios — 1 positive, 1 adjacent-negative, 1 false-use-negative.
 - **Layout:** sibling folders to existing scenarios:
   ```
-  framework/<pack>/skills/<skill-id>/benchmarks/
+  framework/<pack>/skills/<skill-id>/acceptance-tests/
     trigger-pos-1/mod.ts
     trigger-adj-1/mod.ts
     trigger-false-1/mod.ts

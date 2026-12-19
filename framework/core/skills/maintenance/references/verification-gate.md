@@ -1,6 +1,6 @@
 # Verification Gate — Per-Shape Checklist
 
-Reference for Step 17.5 of the maintenance skill. The Verify Findings gate
+Reference for Step 3 (Verify Findings + Severity) of the maintenance skill. The Verify Findings gate
 ground-truths every finding (especially subagent-supplied ones) before the
 summary. Use one targeted check per finding from the shape table below.
 

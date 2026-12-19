@@ -373,7 +373,7 @@ Checklist:
 
 ## Anti-Patterns
 
-- **Overly broad scope**: `general-helper` not `code-reviewer`
+- **Overly broad scope**: a catch-all `general-helper` instead of a focused `code-reviewer`
 - **Vague descriptions**: "Helps with code" vs "Reviews code for quality and best practices"
 - **Missing delegation triggers**: No "use proactively" or trigger terms
 - **Too many options**: Provide a preferred approach with escape hatch

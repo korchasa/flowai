@@ -131,8 +131,8 @@ No README.md, CHANGELOG.md, INSTALLATION_GUIDE.md, or other auxiliary docs. The 
 
 Three-level loading to manage context:
 
-1. **Metadata** (name + description) — always in context (~100 words)
-2. **SKILL.md body** — when skill triggers (<5k words)
+1. **Metadata** (name + description) — always in context (under 100 tokens — see Constraints)
+2. **SKILL.md body** — when skill triggers (under 10000 tokens — see Constraints)
 3. **Bundled resources** — as needed (unlimited)
 
 Keep SKILL.md under 500 lines. Split content into separate files when approaching this limit. Reference them clearly from SKILL.md with guidance on when to read them.
@@ -163,9 +163,9 @@ Description is critical for skill discovery. The agent uses it to decide when to
 | Field | Limit |
 |-------|-------|
 | `name` | Max 64 chars, `[a-z0-9-]` only, no leading/trailing/consecutive hyphens |
-| `description` | Max 1024 chars, no angle brackets `<>` |
-| `name + description` combined | **<100 tokens** (~400 chars; chars/4 approx) — the flowai validator `check-skills.ts` rejects over-budget catalog metadata. Agents load this tuple at session start for skill discovery; over-budget means the skill won't be visible. Aim for ~75 tokens to leave headroom. |
-| `SKILL.md` body | **<5000 tokens** (~20000 chars; chars/4 approx) — also enforced by `check-skills.ts`. **Plan the budget BEFORE editing**: run `wc -c <SKILL.md>`; if `(current + planned-additions) / 4 > 4000` tokens, put the bulk in `references/<topic>.md` from the start instead of inlining. The cap rejects late, so retry-and-compress cycles waste tool calls. Multiple skills in this repo (`maintenance`, `engineer-skill`, `write-agent-benchmarks`, etc.) already follow this pattern — check their `references/` for prior art. |
+| `description` | Max 1024 chars (`validate_skill.ts`), no angle brackets `<>`; inside flowai `check-skills.ts` caps it at 250 chars |
+| `name + description` combined | **<100 tokens** (chars/4 approx) — the flowai validator `check-skills.ts` rejects over-budget catalog metadata. Agents load this tuple at session start for skill discovery; over-budget means the skill won't be visible. Inside flowai the 250-character description cap binds first and keeps a skill near 70 tokens, so this cap states the spec ceiling, not a working target. |
+| `SKILL.md` (whole file) | **<10000 tokens** (~40000 chars; chars/4 approx) and under 700 lines — enforced by `check-skills.ts`; composite skills are exempt from the token cap. **Plan the budget BEFORE editing**: run `wc -c <SKILL.md>`; if `(current + planned-additions) / 4 > 8000` tokens, put the bulk in `references/<topic>.md` from the start instead of inlining. The cap rejects late, so retry-and-compress cycles waste tool calls. Multiple skills in this repo (`maintenance`, `engineer-skill`, `write-agent-benchmarks`, etc.) already follow this pattern — check their `references/` for prior art. |
 
 ## Common Patterns
 
