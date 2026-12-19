@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.16.7](https://github.com/korchasa/flowai/compare/v0.16.6...v0.16.7) (2026-12-19)
+
+
+### Features
+
+* **modes:** add the modes pack to switch the session's reply mode ([a353f91](https://github.com/korchasa/flowai/commit/a353f9181b3eda4978f2008f4d90183b05aa8ba7))
+
+
+### Continuous Integration
+
+* bump the pinned Deno version to 2.9.9 ([28d56f0](https://github.com/korchasa/flowai/commit/28d56f00840b7b84172d8c5a8151318d7b1c5d1c))
+
 ### [0.16.6](https://github.com/korchasa/flowai/compare/v0.16.5...v0.16.6) (2026-12-03)
 
 
