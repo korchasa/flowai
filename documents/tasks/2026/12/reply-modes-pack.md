@@ -78,4 +78,4 @@ Every mode skill: frontmatter with a WHAT and a WHEN in at most 250 characters; 
 
 ## Follow-ups
 
-- `concise-mode` passes its length limit 2 of 3 runs. A cap on the length of the whole answer (for example 5 sentences unless detail was asked for) is the next lever; it was not tried.
+- None. User decision, 2026-12-19: `concise-mode` gets no cap on the length of the whole answer, because the Claude Code concise style has none either; `concise-mode-answers-short` stays as it is and passes 2 of 3 runs.
