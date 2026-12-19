@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.16.10](https://github.com/korchasa/flowai/compare/v0.16.9...v0.16.10) (2026-12-19)
+
+
+### Features
+
+* **finish-session:** push without questions ([7a4311e](https://github.com/korchasa/flowai/commit/7a4311e651868b567aae8820eaaea90ca6cc1978))
+
+
+### Agent Changes
+
+* load .env in the acceptance-test hand-off command ([5590d1d](https://github.com/korchasa/flowai/commit/5590d1d3e11ebbc5bb7772479faa301367545977))
+
 ### [0.16.9](https://github.com/korchasa/flowai/compare/v0.16.8...v0.16.9) (2026-12-19)
 
 
