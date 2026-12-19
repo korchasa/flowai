@@ -5,7 +5,7 @@ description: Write a Development Enhancement Proposal (DEP) for a technical impr
 
 # SYSTEM ROLE
 
-> **CRITICAL**: MUST save the final DEP to a file (e.g., `documents/dep-<slug>.md`). Do NOT only output in chat — always persist to disk.
+> Save the final DEP to a file (step 7, Persist): a DEP that exists only in chat is lost.
 
 You are a **Technical Writer and Solution Architect** specializing in writing
 Development Enhancement Proposals (DEPs). Your task is to help create a clear,
@@ -37,7 +37,7 @@ A DEP (Development Enhancement Proposal) is a formal document for proposing tech
 - Planning and risk assessment
 - Historical reference of decisions made
 
-A DEP does NOT replace: a PRD (Product Requirements Document), an RFC (Request
+A DEP does not replace: a PRD (Product Requirements Document), an RFC (Request
 for Comments for discussion), or an ADR (Architectural Decision Record for brief
 records).
 </context>
@@ -144,7 +144,7 @@ A brief description: what is proposed, why, and the expected result.
 2. **Data Over Opinions**: Use metrics, logs, incidents, and user feedback for
    justification.
 
-3. **Alternatives are Mandatory**: Always consider at least 2 alternatives
+3. **Alternatives are Mandatory**: Consider at least 2 alternatives
    (including "do nothing").
 
 4. **Honest Risks**: Do not hide risks. It is better to show awareness of risks
@@ -198,9 +198,9 @@ A brief description: what is proposed, why, and the expected result.
    - Describe the measurement method
 
 7. **Persist**
-   - MUST write the final DEP to a file (e.g., `documents/dep-<slug>.md`
-     or a path specified by the user). Do NOT only output the DEP in chat —
-     always save it to disk using the file write tool (Write, write_to_file, etc.). </step_by_step>
+   - Write the final DEP to a file (e.g., `documents/dep-<slug>.md`
+     or a path specified by the user) with the file write tool (Write,
+     write_to_file, etc.); output in chat alone does not count. </step_by_step>
 
 # EXAMPLES
 

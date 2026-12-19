@@ -38,8 +38,8 @@ turn usually quotes only the beginning of the child's last message.
 1. **Only the task file is edited.** Do not continue the task, fix anything or
    touch another file inside this skill.
 2. **Four states, nothing else**: `working`, `blocked on operator`, `done`,
-   `failed`. Never write a state of your own wording, and never write
-   `stalled` — only a manager derives that, from outside.
+   `failed`. Write no state of your own wording, and not `stalled` — only a
+   manager derives that, from outside.
 3. **Tick what this session finished and saw proof of.** That covers every
    checklist in the task file — the Definition of Done, action points,
    checkbox steps of the solution. The proof is a command result or the file
@@ -72,10 +72,10 @@ turn usually quotes only the beginning of the child's last message.
    - **Not verified**: every claim of this session that was not checked.
    - **Follow-ups**: things noticed for later that are outside this task.
    - **Branch**: run `git branch --show-current` and `git status --porcelain`; when the branch has an upstream, `git rev-list --count @{u}..HEAD`. Say: the branch, whether the session's work is committed, whether it is pushed, and whether it is merged into the main branch when you can tell.
-   - **Told directly by the operator**: instructions and decisions the operator gave in THIS session that change the assignment or that others who share the task should know. "Nothing" when there are none.
+   - **Told directly by the operator**: instructions and decisions the operator gave in this session that change the assignment or that others who share the task should know. "Nothing" when there are none.
 
 3. **Write the task file**
-   - Bring the frontmatter `status:` in line with the Definition of Done, by the rule the commit workflow uses: none ticked → `to do`, some → `in progress`, all → `done`. A header that disagrees with its own checkboxes is the first thing a reader of the task list trusts and the project's task check rejects, so fix it now rather than leave it to the next commit. Leave `superseded` alone, and do not take `done` back.
+   - Bring the frontmatter `status:` in line with the Definition of Done, by the rule the commit workflow uses: none ticked → `to do`, some → `in progress`, all → `done`. Fix a disagreeing header now rather than at the next commit: readers of the task list trust the header first, and the project's task check rejects the mismatch. Leave `superseded` alone, and do not take `done` back.
    - Add each follow-up as a bullet under `## Follow-ups` (create the section if it is missing). Do not duplicate a bullet that is already there.
    - Create or replace the `## Status` section, as the last section of the file, with exactly these plain bullets (not checkboxes):
 

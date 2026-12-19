@@ -9,45 +9,44 @@ effort: medium
 
 ## Why this skill exists
 
-When a scenario fails, the natural reflex is to edit the primitive and re-run.
-That is guessing. A judged run leaves four artefacts behind — the judge's
-rendering, the raw transcript the agent's CLI wrote for itself, the snapshot of
-the primitive the agent read, and the scenario definition — and together they
-carry the actual chain of cause and effect: what the agent saw, what it did,
-what it emitted, what the judge measured. This skill enforces an evidence-first
-diagnosis so each iteration moves on facts, not hopes.
+When a scenario fails, the reflex is to edit the primitive and re-run — that is
+guessing. A judged run leaves four artefacts behind: the judge's rendering, the
+raw transcript the agent's CLI wrote for itself, the snapshot of the primitive
+the agent read, and the scenario definition. Together they carry the chain of
+cause and effect — what the agent saw, did and emitted, and what the judge
+measured — so a diagnosis built on them moves each iteration on facts.
 
 Harnesses differ. Names and paths in this file are examples; the four artefact
-kinds are the constant. Match by kind, never by file name.
+kinds are the constant. Match by kind, not by file name.
 
 ## Rules
 
 <rules>
-1. **Evidence before hypothesis**: you MUST read all four artefacts — the
-   judge's rendering, the raw agent transcript, the snapshot of the primitive
-   the failing agent read, and the scenario definition — BEFORE you state any
-   cause or propose any fix. If you propose a cause without quoting from these
-   files, the diagnosis is invalid.
-2. **No fixes**: this skill produces a *report*. It MUST NOT edit the
-   primitive, the scenario, or any other source file. Edits happen in the next
+1. **Evidence before hypothesis**: read all four artefacts — the judge's
+   rendering, the raw agent transcript, the snapshot of the primitive the
+   failing agent read, and the scenario definition — before you state any
+   cause or propose any fix. A cause proposed without quotes from these files
+   makes the diagnosis invalid.
+2. **No fixes**: this skill produces a *report*. It edits nothing — not the
+   primitive, not the scenario, no other source file. Edits happen in the next
    step, owned by whoever called this skill.
-3. **Quote, don't paraphrase**: every claim in the report must cite a quoted
-   line (or line-range) from one of the four artefacts, plus the file path. A
+3. **Quote, don't paraphrase**: every claim in the report cites a quoted line
+   (or line-range) from one of the four artefacts, plus the file path. A
    transcript citation is a quoted line of the transcript or a tool-call count
    produced by the command in step 3.
-4. **Fail closed on a missing KIND, not on a missing NAME**: an artefact that
+4. **Fail closed on a missing kind, not on a missing name**: an artefact that
    exists under a name you did not expect is not missing. Search for each kind
    before concluding anything. Only when a kind is genuinely absent do you
-   STOP and report the gap, naming every path you searched; do not proceed
+   stop and report the gap, naming every path you searched; do not proceed
    with partial data.
 5. **The transcript beats the judge's rendering**: the rendering is the judge's
-   summary of the session; the transcript is ground truth. Where the two
-   disagree, the transcript wins. A claim the failing agent made about its own
-   environment ("no subagent tool here", "parallel execution is unavailable",
-   "the file does not exist") is a hypothesis to test against the tool-call
-   histogram, never a finding: a tool the transcript shows invoked was
-   available, whatever the agent said afterwards. "Cannot" and "did not" are
-   different failures with different fixes.
+   summary of the session; the transcript is ground truth, and it wins where
+   the two disagree. A claim the failing agent made about its own environment
+   ("no subagent tool here", "parallel execution is unavailable", "the file
+   does not exist") is a hypothesis to test against the tool-call histogram,
+   not a finding: a tool the transcript shows invoked was available, whatever
+   the agent said afterwards. "Cannot" and "did not" are different failures
+   with different fixes.
 </rules>
 
 ## Inputs
@@ -93,7 +92,7 @@ kinds are the constant. Match by kind, never by file name.
      the transcript.
 
 3. **Read the raw agent transcript**
-   - Print the tool-call histogram BEFORE forming any hypothesis. Two common
+   - Print the tool-call histogram before forming any hypothesis. Two common
      CLI formats:
      - codex rollout: `jq -r 'select(.type=="response_item") | .payload | select(.type=="function_call" or .type=="custom_tool_call") | .name' <file> | sort | uniq -c | sort -rn`
        (arguments are in `.payload.arguments` / `.payload.input`; the agent's
@@ -107,8 +106,8 @@ kinds are the constant. Match by kind, never by file name.
    - Copy the histogram into the report verbatim. Then locate the decisive
      call — the invocation, or the absence of one, that the failing checklist
      item is about — and quote the agent's own text or reasoning around it:
-     that is where the agent explains its choice to itself, and that is what
-     the judge's rendering never shows.
+     there the agent explains its choice to itself, and the judge's rendering
+     never shows it.
    - Cross-check every capability claim in the session log against the
      histogram (rule 5). Record each as "claimed X; transcript shows Y".
 
@@ -118,20 +117,19 @@ kinds are the constant. Match by kind, never by file name.
    - Also extract whatever the harness lets a scenario stage before the run:
      its setup step, its template variables, whether the run was interactive.
 
-5. **Read the primitive — BOTH copies, side by side**
+5. **Read the primitive — both copies, side by side**
 
-   There are two different copies of the same primitive, in two different
-   locations. You MUST read both and compare them. Confusing them leads to the
-   wrong classification.
+   The same primitive exists in two locations, and confusing them leads to the
+   wrong classification. Read both and compare them.
 
    - **(a) The failing agent's view**: the snapshot inside the run's
      workspace. This is the static copy the failing agent read. Read it first.
    - **(b) The current source**: the file in the project tree that the next
      edit would change. It may differ from (a).
 
-   Do NOT read the project's own installed copy — the one the IDE loads for
-   your session — and call that the snapshot. It is the current source under
-   another path, and it tells you nothing about what the failing agent saw.
+   Do not take the project's own installed copy — the one the IDE loads for
+   your session — for the snapshot. It is the current source under another
+   path, and it tells you nothing about what the failing agent saw.
 
    After reading both, diff (a) vs (b):
    - Identical → the failure cannot be a stale-copy issue; eliminate
@@ -155,12 +153,12 @@ kinds are the constant. Match by kind, never by file name.
    list both; do not collapse them.
 
 8. **Decide whether an interview is the next evidence step**
-   - The transcript shows what the agent DID; only the agent can say which
+   - The transcript shows what the agent did; only the agent can say which
      words it justified the act with, and those are the words a fix would
      edit. So when the fix-direction you are about to propose is a change to
      the primitive's wording (a sentence to add, tighten, or remove), the
-     report MUST name resuming the failed session and asking it why as the
-     next evidence step, before any edit — and give the command for the run's
+     report names resuming the failed session and asking it why as the next
+     evidence step, before any edit — and gives the command for the run's
      CLI. The session's home directory and working directory are the ones the
      run used, both preserved in the run directory:
      - codex: `cd <run workspace> && CODEX_HOME=<run home>/.codex codex exec resume <uuid> "<question>"`
@@ -174,7 +172,7 @@ kinds are the constant. Match by kind, never by file name.
    - Draft the question neutrally: describe the situation without accusing;
      ask what made the chosen path better than the alternative, which phrase
      in the rule left room for it, and what the rule would have had to say.
-     Say it is to be asked of EVERY failed run of the scenario — agreement
+     Say it is to be asked of every failed run of the scenario — agreement
      across runs is what separates a defect in the text from one agent's
      rationalisation.
    - When the fix-direction is not a wording change (a harness defect, a stale
@@ -189,8 +187,8 @@ kinds are the constant. Match by kind, never by file name.
 
 A symptom-to-cause map. Use the *symptom* column to match what you observed;
 the *cause* column gives the most likely root cause; the *fix-direction*
-column points the next iteration at a real lever, not a guess. **Do not invent
-new modes** unless the evidence rules out every one listed.
+column points the next iteration at a real lever, not a guess. Do not invent
+new modes unless the evidence rules out every one listed.
 
 - **MD-PRIOR-BULLETS** (markdown-prior-wins-over-instruction)
   - Symptom: the primitive says options must be numbered (`1.`, `2.`, …); the
@@ -210,7 +208,7 @@ new modes** unless the evidence rules out every one listed.
   - Cause: the instruction was read but not internalised at format time; the
     agent reverts to its default for "labelled chunks of related content".
   - Fix-direction: add an explicit anti-pattern example showing that
-    `### Variant A` is wrong; demonstrate the correct shape with the EXACT
+    `### Variant A` is wrong; demonstrate the correct shape with the exact
     surface form expected.
 
 - **STALE-SKILL-IN-SANDBOX**
@@ -228,7 +226,7 @@ new modes** unless the evidence rules out every one listed.
   - Cause: the harness did not copy the primitive into the run's workspace
     config directory — most often the scenario names a primitive that does not
     exist, or the set the harness copied does not include it.
-  - Fix-direction: fix the harness or the scenario's primitive name, NOT the
+  - Fix-direction: fix the harness or the scenario's primitive name, not the
     primitive's text.
 
 - **COMPOSITE-DELEGATION-BYPASS**
@@ -248,7 +246,7 @@ new modes** unless the evidence rules out every one listed.
   - Cause: the persona was scripted for an older version of the primitive, or
     for a different question structure.
   - Fix-direction: align the persona with the primitive's current flow — but
-    ONLY after confirming the primitive itself is correct. Persona changes
+    only after confirming the primitive itself is correct. Persona changes
     that smuggle in the right answer ("test-fitting") are forbidden.
 
 - **TEST-FITTING-PERSONA**
@@ -271,7 +269,7 @@ new modes** unless the evidence rules out every one listed.
     clause in the primitive such as "if X is unavailable, proceed with Y".
   - Fix-direction: interview the failed runs first (step 8); then close the
     clause that licensed the fallback so "unavailable" means "the tool is not
-    in the tool list", not "the first attempt was inconvenient". Do NOT fix
+    in the tool list", not "the first attempt was inconvenient". Do not fix
     the harness: the capability was there.
 
 - **CROSS-PACK-REFERENCE-MISSING**

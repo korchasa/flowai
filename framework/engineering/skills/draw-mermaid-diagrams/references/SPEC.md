@@ -2,13 +2,11 @@
 
 What breaks a diagram, what fixes it, and what looks dangerous but is not.
 
-This file used to restate Mermaid's syntax — node shapes, arrow forms, the
-eight diagram types. That is knowledge the model already has, and it does not
-prevent the failure that actually happens: a diagram that reads correctly and
-refuses to render. Every line below was measured against the official Mermaid
-parser (`@mermaid-js/mermaid-cli`) on 2026-08-30 and 2026-08-31 over 43 probe
-files and 12 agent-written diagrams. Each "fatal" case was confirmed to fail
-and each remedy confirmed to pass.
+It does not restate Mermaid's syntax, which the model already knows; it
+covers the failure that actually happens — a diagram that reads correctly and
+refuses to render. Every line below was checked against the official Mermaid
+parser (`@mermaid-js/mermaid-cli`): each "fatal" case fails and each remedy
+passes.
 
 ## Fatal — quote the label text
 
@@ -60,8 +58,8 @@ Deployer->>Gateway: drain connections, then wait for idle
 
 ## Harmless — do not escape these
 
-Measured to render exactly as written. Escaping them is cargo cult and makes
-the source harder to read:
+These render exactly as written. Escaping them fixes nothing and makes the
+source harder to read:
 
 - `#` `&` `%` `<` `>` `?` `/` `-` in any label — `A[Coverage < 80%]`,
   `A[Notify #eng-alerts]`, `A[Roll back & page]`, `A[Tag v<major>.<minor>]`
@@ -69,7 +67,7 @@ the source harder to read:
 - Parentheses in state, ER, Gantt and class diagrams — the flowchart label
   rule does not extend to them: `Idle --> Busy: start (async)` renders
 - Emoji and non-Latin text — `A[Deploy 🚀 to prod]`, `A[Сборка проекта]`
-- Line breaks. **Both** a raw newline inside a label and `<br/>` parse, quoted
+- Line breaks. Both a raw newline inside a label and `<br/>` parse, quoted
   or not. A broken line is not what breaks the diagram.
 - `o` and `x` at the start of an edge — `A---oB` renders
 

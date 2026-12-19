@@ -27,7 +27,7 @@ A working file is never committed, so it exists only on disk: `git worktree
 remove` deletes it with the worktree without a warning, and a child does not
 archive itself — the manager archives it after reading the file.
 
-Each session finishes ITSELF with `finish-session`: goal check, commit, push,
+Each session finishes itself with `finish-session`: goal check, commit, push,
 a notice to its parent, archive. A child runs it as the last step of its
 work. The manager's `finish-session` settles the children first: it asks each
 open child to finish, then runs the same nothing-lost check and closing as
@@ -86,8 +86,8 @@ archived.
      - commits not pushed: no remote branch for its branch, or `git rev-list --count origin/<branch>..<branch>` above zero (say "no remote" when the repository has none);
      - a branch not merged: `git rev-list --count <main>..<branch>` above zero;
      - follow-ups in its file that are not yet in the manager's file;
-     - a session still open, where the host can tell. A tool that lists the subagents of THIS session cannot tell: a child session is a separate session, and "not in that list" says nothing about it.
-   - Print this as one block under its own title, `Could be lost`, before you close anything, and keep that block in the final message, apart from `Still open`. An empty list is still printed, as the line `Could be lost: nothing`. Name every item in this block itself — the file, the branch, the child — even when the same item appears again under `Still open`; never replace it with a pointer to another part of the message.
+     - a session still open, where the host can tell. A tool that lists the subagents of this session cannot tell: a child session is a separate session, and "not in that list" says nothing about it.
+   - Print this as one block under its own title, `Could be lost`, before you close anything, and keep that block in the final message, apart from `Still open`. An empty list is still printed, as the line `Could be lost: nothing`. Name every item in this block itself — the file, the branch, the child — even when the same item appears again under `Still open`, not by a pointer to another part of the message.
 
 3. **Sort each child**
    - `blocked on operator` → not closed (rule 3). Name the question it waits for.
@@ -100,7 +100,7 @@ archived.
    - Delete the child's working file: `rm .swarm/<slug>.md` for a child in this checkout. A child's file inside its worktree goes with `git worktree remove`; when the worktree is kept by the operator's decision, delete the file there. An old row's child task file stays where it is.
    - Remove its worktree when it has one, the worktree is clean and the branch is merged or dropped by the operator's decision: `git worktree remove <path>`. Delete the branch only when it is merged (`git branch -d`), or dropped on the operator's word.
    - Mark the child's bullet under `## Swarm` with `closed` and the date.
-   - Archive the session: look at the tools of this session for one that archives another session (e.g. a session-archive tool in the Claude desktop app). It exists → archive it; a child never archives itself. No such tool → say in one line that this host cannot archive a session from here and the operator archives it in the host's interface.
+   - Archive the session: look at the tools of this session for one that archives another session (e.g. a session-archive tool in the Claude desktop app). It exists → archive it; the child does not archive itself. No such tool → say in one line that this host cannot archive a session from here and the operator archives it in the host's interface.
    - Commit the manager's task file alone: `git commit <manager task file> -m "docs(tasks): close child <title>"`.
 
 5. **Report what is still open**

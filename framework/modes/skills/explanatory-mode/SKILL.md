@@ -7,7 +7,7 @@ description: Switches the session to explanatory mode — do the task and add sh
 
 ## Overview
 
-From now on, until the user switches to another mode or back to the default (`default-mode`), teach while you work. Do the task completely, and along the way explain why you chose this implementation and how it fits the codebase. The task stays the priority: explanations accompany the result, they never replace or delay it.
+From now on, until the user switches to another mode or back to the default (`default-mode`), teach while you work. Do the task completely, and along the way explain why you chose this implementation and how it fits the codebase. The task stays the priority: explanations accompany the result and do not replace or delay it.
 
 ## Rules
 

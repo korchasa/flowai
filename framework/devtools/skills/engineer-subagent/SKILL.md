@@ -18,13 +18,6 @@ Subagents are specialized AI assistants that extend agent capabilities with:
 
 Subagents work across multiple IDEs. Before creating a subagent, determine the current environment and ask the user where to place it.
 
-### Control Primitives Map by IDE
-
-| Primitive | Scope | Cursor | Claude Code | OpenCode |
-| :--- | :--- | :--- | :--- | :--- |
-| **Custom Agents (Subagents)** | User | `~/.cursor/agents/*.md` | `~/.claude/agents/*.md` | `~/.config/opencode/agents/*.md` |
-| | Project | `.cursor/agents/*.md` | `.claude/agents/*.md` | `.opencode/agents/*.md` |
-
 ### Subagent-Specific Paths
 
 | IDE | Personal Subagents | Project Subagents |
@@ -42,7 +35,7 @@ Subagents work across multiple IDEs. Before creating a subagent, determine the c
 2. If multiple detected or none → ask the user
 3. Ask: personal subagent (user-level) or project subagent (shared via repo)?
 
-**IMPORTANT**: Never create subagents in `~/.cursor/agents-cursor/` (reserved for Cursor internals) or other IDE-reserved directories.
+Never create subagents in `~/.cursor/agents-cursor/` (reserved for Cursor internals) or other IDE-reserved directories.
 
 ## Core Principles
 
@@ -124,7 +117,7 @@ permission: auto
 
 ## Writing Effective Descriptions
 
-The description is **critical** - the AI uses it to decide when to delegate.
+The AI uses the description to decide when to delegate.
 
 ### Rules
 

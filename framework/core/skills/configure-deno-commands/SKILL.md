@@ -15,7 +15,7 @@ This skill can be invoked:
 
 ## Standard Interface
 
-The project must support these commands in `deno.json`:
+The project supports these commands in `deno.json`:
 
 - `deno task check`: Comprehensive verification (build, lint, fmt, static analysis, tests).
 - `deno task test`: Run all tests or a specific test if a path is provided.
@@ -25,19 +25,22 @@ The project must support these commands in `deno.json`:
 ## Rules & Constraints
 
 1. **Idempotency**: Check existing `scripts/` and `deno.json` tasks before creating. Do not overwrite existing scripts unless user confirms.
-2. **Scripts Location**: All complex logic must reside in `.ts` files within the `scripts/` directory.
+2. **Scripts Location**: Complex logic resides in `.ts` files within the `scripts/` directory.
 3. **Task Definitions**: `deno.json` should point to these scripts.
-4. **Standard Interface Compliance**: The `check.ts` script must implement the full verification checklist.
-5. **Exit Codes**: Scripts must return non-zero exit codes on failure to break CI/CD and agent workflows.
-6. **No External Dependencies**: Generated scripts must only use Deno built-in APIs and `@std/` stdlib. No cliffy, no npm packages.
-7. **Parallel Execution**: Independent checks (fmt, lint, test, type-check) MUST run in parallel, not sequentially.
-8. **Sequential Prerequisites**: If the project has build/codegen steps whose output is needed by subsequent checks, those steps MUST complete before parallel checks start.
-9. **Buffered Output**: Each parallel command's stdout/stderr MUST be buffered (piped, not inherited) to prevent interleaving.
+4. **Standard Interface Compliance**: The `check.ts` script implements the full verification checklist.
+5. **Exit Codes**: Scripts return non-zero exit codes on failure, so CI/CD and agent workflows stop.
+6. **No External Dependencies**: Generated scripts use only Deno built-in APIs and `@std/` stdlib — no cliffy, no npm packages.
+
+Rules 7–12 shape how `check.ts` runs its checks; together they make it fast and keep every line of output readable:
+
+7. **Parallel Execution**: Independent checks (fmt, lint, test, type-check) run in parallel, not sequentially.
+8. **Sequential Prerequisites**: If the project has build/codegen steps whose output is needed by subsequent checks, those steps complete before parallel checks start.
+9. **Buffered Output**: Each parallel command's stdout/stderr is buffered (piped, not inherited) to prevent interleaving.
 10. **Real-Time Progress**: Print a status line when each command starts and when it finishes (pass/fail).
-11. **Output Ordering**: After all checks complete, print buffered output of passed checks first, then ALL failed checks at the end — for easy debugging.
-12. **No Output Loss**: ALL stdout and stderr from every check MUST be printed regardless of success/failure. Print buffered output with `console.log` or `await Deno.stdout.write(...)` — an unawaited `Deno.stdout.write` followed by `Deno.exit(1)` can exit before the bytes are flushed, and the failing check's output is exactly the part that is lost (2026-09-06: a generated `check.ts` did this and failed the no-output-loss item).
-13. **Subprocess Spawn Safety (fork-loop prevention)**: Any `.ts` file under `scripts/` that calls `Deno.Command`, `Deno.run`, or otherwise spawns a subprocess at module top level MUST wrap the spawn in `if (import.meta.main) { … }`. Reason: `deno test -A scripts/` walks the directory and **imports every file** to discover `Deno.test(…)` calls. Importing a file with an unguarded top-level `Deno.Command("deno", ["test", "-A", …])` immediately spawns another `deno test`, which imports the same file again — recursive fork-bomb that exhausts the host within seconds. This pattern crashed the dev host on 2026-05-09 (multiple WindowServer kernel panics).
-14. **Prefer inline `deno.json` tasks over wrapper scripts**: If a task is a single command (`deno test -A`, `deno run --watch -A src/main.ts`), declare it directly in `deno.json` `"tasks"`. Generate a `scripts/<name>.ts` file ONLY for orchestration that needs Deno-script logic (e.g. parallel runs, conditional sequencing, output buffering). `scripts/check.ts` qualifies; `scripts/test.ts` and `scripts/dev.ts` do not — they should be inline tasks. When the user explicitly asks for a `scripts/test.ts` wrapper, apply rule 13 AND require an explicit path argument (do NOT call `deno test -A` without a path from inside `scripts/` — that triggers the recursion above).
+11. **Output Ordering**: After all checks complete, print buffered output of passed checks first, then all failed checks at the end, for easy debugging.
+12. **No Output Loss**: Print all stdout and stderr from every check, regardless of success/failure. Print buffered output with `console.log` or `await Deno.stdout.write(...)`: an unawaited `Deno.stdout.write` followed by `Deno.exit(1)` can exit before the bytes are flushed, losing exactly the failing check's output.
+13. **Subprocess Spawn Safety (fork-loop prevention)**: Any `.ts` file under `scripts/` that calls `Deno.Command`, `Deno.run`, or otherwise spawns a subprocess at module top level wraps the spawn in `if (import.meta.main) { … }`. Reason: `deno test -A scripts/` walks the directory and imports every file to discover `Deno.test(…)` calls, so an unguarded top-level `Deno.Command("deno", ["test", "-A", …])` spawns another `deno test`, which imports the same file again — a recursive fork-bomb that exhausts the host within seconds.
+14. **Prefer inline `deno.json` tasks over wrapper scripts**: If a task is a single command (`deno test -A`, `deno run --watch -A src/main.ts`), declare it directly in `deno.json` `"tasks"`. Generate a `scripts/<name>.ts` file only for orchestration that needs Deno-script logic (e.g. parallel runs, conditional sequencing, output buffering): `scripts/check.ts` qualifies; `scripts/test.ts` and `scripts/dev.ts` do not and stay inline tasks. When the user explicitly asks for a `scripts/test.ts` wrapper, apply rule 13 and require an explicit path argument: `deno test -A` without a path from inside `scripts/` triggers the recursion above.
 
 ## Workflow
 

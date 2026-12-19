@@ -109,9 +109,8 @@ For implementation work, create files in this order:
 - Never edit generated `dist/` payloads by hand.
 - Never publish from an unvalidated local tree.
 - Never overwrite user-disabled plugin state during local reinstall.
-- Never require manual config edits when the host supports native plugin wiring;
-  if a manual edit is unavoidable, label it as a host limitation.
-- Never treat hook trust prompts as implementation noise; they are product
-  behavior.
-- Never package Codex agents/subagents unless current Codex plugin docs define
-  that component. Represent worker behavior as skills when in doubt.
+- Do not require manual config edits when the host supports native plugin
+  wiring; if a manual edit is unavoidable, label it as a host limitation.
+- Treat hook trust prompts as product behavior, not implementation noise.
+- Package Codex agents/subagents only when current Codex plugin docs define
+  that component; when in doubt, represent worker behavior as skills.

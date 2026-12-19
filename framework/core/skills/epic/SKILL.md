@@ -28,17 +28,17 @@ documentation, web) to understand the problem before asking the user.
 ## Rules & Constraints
 
 <rules>
-1. **Pure Specification**: MUST NOT write code. Allowed-to-write artifacts:
-   - (a) The epic file under the resolved `tasks` role. If the parent directories do not exist, CREATE them (use `mkdir -p`).
-   - (b) The resolved `SRS` role — **surgical-edit only**. May insert/extend a single line `- **Tasks:** [epic-<name>](tasks/<relative-epic-path>.md)[, ...]` directly under the existing `**Description:**` bullet of each FR section listed in `implements:` (FR-DOC-TASK-LINK). All other SRS lines MUST remain byte-identical. See step 7a.
-2. **Planning**: The agent MUST use a task management tool (e.g., `todo_write`, `todowrite`, `Task`) to track execution steps.
-3. **Chat-First Reasoning**: Phase decomposition MUST be presented in CHAT first, not in the file.
+1. **Pure Specification**: Write no code. The only artifacts you write:
+   - (a) The epic file under the resolved `tasks` role. If the parent directories do not exist, create them (use `mkdir -p`).
+   - (b) The resolved `SRS` role — **surgical-edit only**. May insert/extend a single line `- **Tasks:** [epic-<name>](tasks/<relative-epic-path>.md)[, ...]` directly under the existing `**Description:**` bullet of each FR section listed in `implements:` (FR-DOC-TASK-LINK). All other SRS lines stay byte-identical. See step 7a.
+2. **Planning**: Use a task management tool (e.g., `todo_write`, `todowrite`, `Task`) to track execution steps.
+3. **Chat-First Reasoning**: Present the phase decomposition in chat first, not in the file.
 4. **No SwitchMode**: Do not call SwitchMode tool.
 5. **Proactive Resolution**: Follow `Proactive Resolution` rule from `## Planning Rules` in AGENTS.md.
 6. **Stop-Analysis Protocol**: Follow Stop-Analysis rules from `# YOU MUST` in AGENTS.md.
 7. **AGENTS.md Planning Rules**: Follow all rules from `## Planning Rules` section in AGENTS.md.
-8. **Living Document**: Per-phase Status (`not-started` → `in-progress` → `done`) is updated during implementation. Top-level frontmatter `status` is auto-derived from epic-wide `## Definition of Done` checkboxes by `commit` / `review-and-commit`; do NOT update it manually.
-9. **Phase Size Guard**: Each phase SHOULD contain ≤50 requirements and target ≤5 files per task. If exceeded → split.
+8. **Living Document**: Per-phase Status (`not-started` → `in-progress` → `done`) is updated during implementation. Top-level frontmatter `status` is auto-derived from epic-wide `## Definition of Done` checkboxes by `commit` / `review-and-commit`; do not update it manually.
+9. **Phase Size Guard**: Each phase contains ≤50 requirements and targets ≤5 files per task; split it when it exceeds either.
 10. **Implementation Hints Only in Notes**: Epic describes WHAT and WHY. HOW — only in Notes section as implementation hints (patterns, gotchas, references), not as code.
 11. **Traceability**: If task implements known FR-* requirements, add `implements:` YAML frontmatter with FR-* codes from the resolved `SRS`. Optional — omit if FR-* not yet defined.
 12. **Frontmatter Shape**: Required keys — `date: <YYYY-MM-DD>` (today's date as quoted ISO string), `status: to do` (initial value; auto-derived later), `tags: [...]` (may be empty `[]`), `related_tasks: [...]` (relative paths to other tasks under the resolved `tasks` role, may be empty). Optional: `implements: [FR-...]`.
@@ -46,15 +46,20 @@ documentation, web) to understand the problem before asking the user.
 
 ## Question Format (FR-UNIVERSAL.QA-FORMAT)
 
-Binds on EVERY question you ask — the research questions in Step 2 and the phase-approval question in Step 4 alike:
+Applies to every question you ask — the research questions in Step 2 and the phase-approval question in Step 4 alike:
 
 - **Numbered** — each question is a numbered list item (`1.`, `2.`, …), not a heading, a bold-only line, or a paragraph.
-- **Self-contained** — the question is answerable from itself and its options alone. Name what is being decided and what the answer changes, inside the question. "Which of the above?", a bare "Your choice?", and "Which variant do you prefer?" with nothing restated are defects: they send the reader back up the transcript to reconstruct the question.
-- **Each option stands on its own** — a reader often jumps straight to the options, so an option's title and the lines under it must be enough to choose without the text above the question or the earlier turns. The title is a short name after the option's letter or number, and the reader answers with that letter or number; the `**Essence:**` line under it says what would be done, to what, and what the reader gets. A short reply option with no analysis of its own (Apply / Skip / Edit) has no Essence line, and its title says it alone. **Inside an option, name things in words, never by a report's ids.** Every line of the option — title, Essence, Pros, Cons, Risks, Best for — is read without the report, and ids slip in most often in Pros, Cons and Risks. Write what the thing is instead of its label: "the checkout errand on the shop site", not `E4`; "the search box ignoring the first keystroke", not `N3`. A label in parentheses after a general phrase — "the two most expensive errands (E4, E3)" — is still a bare label: name each item. A number taken from a report keeps what it measures in the same sentence: a percentage names the whole it is a share of ("page text takes about 40% of the cost", not "a 40% share"), and a sum says whose cost it is. **Any phrase that stands for a group is a pointer**: a count ("the four slow pages", "the same three errands"), a category ("the anomalies", "the issues found"), a rank or superlative ("the costliest runs"), "these", "as above", "the current round" — and so is a partial list, a count followed by a few examples or a "such as". Replace it with every member of the group, named in words, in that option — even when the list is long, even when the report above already lists them; if the whole set does not fit, drop the group from the option. Test: with the report deleted, could the reader name every member from this option alone? A word coined in this session gets a short explanation in the option. An explanation elsewhere in the reply does not count — not in the report above the question, not in another option. Before sending, read each option alone, line by line, and list every label (letters plus digits such as `E4` or `N3`), number, group phrase (a count, a category, a superlative, "the same", "these") and coined term in it; replace each with words or remove it.
-- **No catch-all option** — never add an option whose only content is an invitation to answer freely ("Other", "Something else", "Your own variant", "Tell me what you need"). The user can always type a free-form reply instead of a letter or number, and an IDE's question tool (`AskUserQuestion` and the like) already offers a free-text answer of its own, so such an option adds a line and no choice. An option that names a concrete alternative is a real option, even when its title starts with "Other".
+- **Self-contained** — the question is answerable from itself and its options alone: name inside it what is being decided and what the answer changes. "Which of the above?", a bare "Your choice?", and "Which variant do you prefer?" with nothing restated are defects, because they send the reader back up the transcript.
+- **Each option stands on its own** — a reader often jumps straight to the options, so the option alone must be enough to choose by: a short title after its letter or number, which the reader answers with, and an `**Essence:**` line saying what would be done, to what, and what the reader gets. A short reply option with no analysis of its own (Apply / Skip / Edit) has no Essence line; its title says it alone.
+  - **Name things in words, never by a report's ids,** in every line of the option — title, Essence, Pros, Cons, Risks, Best for; ids slip in most often in Pros, Cons and Risks. Write "the checkout errand on the shop site", not `E4`; "the search box ignoring the first keystroke", not `N3`. A label in parentheses after a general phrase — "the two most expensive errands (E4, E3)" — is still a bare label: name each item.
+  - **A number keeps what it measures** in the same sentence: "page text takes about 40% of the cost", not "a 40% share"; a sum says whose cost it is.
+  - **A group phrase is a pointer**: a count ("the four slow pages", "the same three errands"), a category ("the anomalies", "the issues found"), a superlative ("the costliest runs"), "these", "as above", "the current round", or a partial list with "such as". Replace it with every member, named in words, in that option, even when the list is long or the report above already has it; if the set does not fit, drop the group. Test: with the report deleted, could the reader name every member from this option alone?
+  - **A word coined in this session** gets a short explanation inside the option; one elsewhere in the reply — in the report above or in another option — does not count.
+  - Before sending, read each option alone, line by line, and replace every label (letters plus digits such as `E4` or `N3`), number, group phrase ("the same", "these") and coined term with words, or remove it.
+- **No catch-all option** — add no option whose only content invites a free answer ("Other", "Something else", "Your own variant", "Tell me what you need"): the user can always type a free reply, and an IDE's question tool (`AskUserQuestion` and the like) already offers one. An option that names a concrete alternative is a real option, even when its title starts with "Other".
 - **`agent's choice`** — on a multi-select where the user delegates with `agent's choice` (or its language equivalent), pick the subset yourself, justify the pick in one line, and proceed without re-asking for confirmation.
 
-The phase breakdown itself stays ABOVE the question: the phases are a dependency-ordered sequence, not a set of alternatives, so they are not the question's options. That makes the self-containment rule do all the work — the approval question must restate what it is asking about. Critique-points selection (Step 7) is auto-classified by the agent and asks the user nothing.
+The phase breakdown itself stays above the question: the phases are a dependency-ordered sequence, not alternatives, so they are not the question's options. The approval question therefore restates what it is asking about. Critique-points selection (Step 7) is auto-classified by the agent and asks the user nothing.
 
 ## Instructions
 
@@ -68,7 +73,7 @@ The phase breakdown itself stays ABOVE the question: the phases are a dependency
    - Resolve `SRS` and `SDS` from AGENTS.md. If you don't know their current content — read the resolved files now.
    - Follow `Proactive Resolution` from AGENTS.md: analyze prompt, codebase, search for gaps.
    - Use search tools (e.g., `glob`, `grep`, `ripgrep`, `search`, `webfetch`) for unknowns.
-   - If uncertainties remain: ask user clarifying questions. STOP and wait.
+   - If uncertainties remain: ask user clarifying questions, then stop and wait.
 
 3. **Draft Spec Header**
    - Create the resolved epic file's parent directories (use `mkdir -p`).
@@ -80,14 +85,14 @@ The phase breakdown itself stays ABOVE the question: the phases are a dependency
      - Non-Goals (explicit exclusions — critical for AI agents)
      - Architecture & Boundaries (three-tier: Always / Ask First / Never)
      - Definition of Done (measurable acceptance criteria)
-   - **CRITICAL**: Do NOT fill Phases yet.
+   - Leave Phases empty until step 5.
 
 4. **Decompose into Phases (Chat Only)**
    - Present phase breakdown in chat:
      - Each phase: goal, scope (files/components), dependencies, estimated task count
      - Phases ordered by dependency (foundations first)
      - Target: ≤30-50 requirements per phase (within ~150-200 instruction limit)
-   - Then ask ONE numbered question that stands on its own: name the epic and the number of phases being approved, and list the reply options — approve the split as presented, or say which phase to split, merge, or reorder. A bare "Approve?" or "Does this look right?" is a defect: it is unanswerable without scrolling back over the breakdown. STOP and wait for the answer.
+   - Then ask one numbered question that stands on its own: name the epic and the number of phases being approved, and list the reply options — approve the split as presented, or say which phase to split, merge, or reorder. A bare "Approve?" or "Does this look right?" is a defect, because it is unanswerable without scrolling back over the breakdown. Stop and wait for the answer.
 
 5. **Detail Phases**
    - Write approved phases into the resolved epic file. Each phase contains:
@@ -119,8 +124,8 @@ The phase breakdown itself stays ABOVE the question: the phases are a dependency
    - If the heading does not exist (new FR introduced by the epic), SKIP this FR and emit a chat note: "FR-XXX SRS section pending — task back-pointer deferred."
    - If the heading exists, find the section's `**Description:**` bullet. Look at the line(s) immediately following it.
      - If a `- **Tasks:** [...]` bullet already exists: append `, [epic-<name>](tasks/<YYYY>/<MM>/epic-<name>.md)` to the comma-separated list. Idempotent: skip if the exact link is already present.
-     - If no `**Tasks:**` bullet exists yet: insert a new line `- **Tasks:** [epic-<name>](tasks/<YYYY>/<MM>/epic-<name>.md)` immediately AFTER the `**Description:**` bullet.
-   - **Surgical edit only**: rest of the SRS file MUST remain byte-identical.
+     - If no `**Tasks:**` bullet exists yet: insert a new line `- **Tasks:** [epic-<name>](tasks/<YYYY>/<MM>/epic-<name>.md)` immediately after the `**Description:**` bullet.
+   - **Surgical edit only**: the rest of the SRS file stays byte-identical.
 
 8. **TOTAL STOP**
 

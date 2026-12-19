@@ -14,7 +14,7 @@ This skill defines a universal, language-agnostic standard for benchmarking Auto
 1. **Evidence-Based Verification**: We do not trust the agent's words. We verify its actions.
    - **Bad**: The agent says "I fixed the bug." -> Judge believes it.
    - **Good**: The agent says "I fixed the bug." -> Judge runs the test suite in the environment and verifies the exit code is 0.
-2. **Strict Isolation**: Test run MUST execute in a completely isolated environment (Docker, VM, etc.). This ensures a clean, reproducible state and prevents side effects.
+2. **Strict Isolation**: A test run executes in a completely isolated environment (Docker, VM, etc.), so the state is clean and reproducible and has no side effects.
 3. **Black Box Protocol**: The benchmark knows *nothing* about the agent's internals (prompts, tools, language). It only observes:
    - **Input**: User Query + Environment State.
    - **Output**: New Environment State + Response Text.
@@ -43,7 +43,7 @@ The system supports three primary evaluation modes:
 
 ## 3. Interaction Strategies
 
-Choosing the right interaction strategy is critical for stable benchmarks.
+The interaction strategy decides whether a benchmark is stable.
 
 ### 3.1 Atomic Request Verification (Step-by-Step)
 - **Method**: Send a single input, wait for output, verify immediately.
@@ -100,7 +100,7 @@ The logic that determines if a test passed or failed based on **Evidence**.
 
 Complete capture of the agent's lifecycle in a **single human-readable file** (e.g., `trace.md` or `trace.json`).
 
-- **Must Capture**: Full conversation history, exact Judge prompts/responses, command outputs, environment diffs.
+- **Captures**: Full conversation history, exact Judge prompts/responses, command outputs, environment diffs.
 - **Normalization**: Output should be normalized for consistent evaluation.
 
 ## 5. Workflow: Creating a New Benchmark
@@ -165,10 +165,10 @@ If a benchmark fails, check the **Trace**:
 ### Before editing the skill under test — verify the infrastructure
 
 When a scenario fails, especially a `verbatim_relay` / `mock-reached-agent`
-check, do NOT jump straight to rewriting SKILL.md — the test infrastructure
-is the most common culprit (e.g. a mocked tool invoked by absolute path
-bypasses the PATH shadow, so the real binary runs and the scenario "passes"
-on synthesis, not relay).
+check, check the test infrastructure before rewriting SKILL.md: it is the most
+common culprit (e.g. a mocked tool invoked by absolute path bypasses the PATH
+shadow, so the real binary runs and the scenario "passes" on synthesis, not
+relay).
 
 Mock mechanism (ACP): `scenario.mocks` is a static one-response-per-tool
 map. The runner writes a stub per tool into a `mockbin/` dir prepended to
@@ -185,21 +185,22 @@ Run this checklist first:
    through `PATH`. An absolute/relative path (`/usr/bin/<tool>`, `./<tool>`)
    or a shell builtin bypasses the stub. Confirm the body calls the bare
    name (`curl …`, not `/usr/bin/curl …`).
-3. **Sentinel in mock text?** The canned output MUST carry a unique token
-   (e.g. `[benchmock-<6-hex>]`) **absent** from the skill's SKILL.md and
+3. **Sentinel in mock text?** The canned output carries a unique token
+   (e.g. `[benchmock-<6-hex>]`) absent from the skill's SKILL.md and
    examples. Grep the judge output for it: present → the stub ran and the
-   agent quoted it; absent → synthesis, NOT relay. Only robust relay signal.
-4. **No test-fitting.** Never add a skill rule that preserves a bench-only
-   artifact (e.g. "keep the `MOCK:` prefix") — real CLIs don't emit it, and
+   agent quoted it; absent → synthesis, not relay. It is the only robust
+   relay signal.
+4. **No test-fitting.** Do not add a skill rule that preserves a bench-only
+   artifact (e.g. "keep the `MOCK:` prefix"): real CLIs don't emit it, and
    teaching the agent to preserve it corrupts real behaviour. Let the mock's
    **distinctive content** prove the relay, not the framing.
 
-Only after steps 1–4 pass is it safe to edit SKILL.md. Skipping this
-wastes bench cycles and frequently introduces regressions.
+Edit SKILL.md only after steps 1–4 pass; skipping them wastes bench cycles
+and often introduces regressions.
 
 ## 6.1 Trigger Scenarios for Skills (FR-ACCEPT.TRIGGER)
 
-Execution scenarios prove "when skill X runs, it works." They do NOT prove that the model picks skill X for a relevant query, or that it stands down for an unrelated one. **Trigger scenarios** close that gap: they verify description-matching correctness.
+Execution scenarios prove "when skill X runs, it works." They do not prove that the model picks skill X for a relevant query, or that it stands down for an unrelated one. **Trigger scenarios** close that gap: they verify description-matching correctness.
 
 ### Scope and shape
 
@@ -219,9 +220,9 @@ Execution scenarios prove "when skill X runs, it works." They do NOT prove that 
 
 With N=1, each query carries the full description-match weight for its class — pick the phrasing most likely to expose a description regression.
 
-- **Positive (`trigger-pos-1`):** a natural, short user query that matches the skill's description. **No `/skill-name` prefix** (that bypasses description-matching), no over-specified jargon, no hints at internal mechanics. Pick the phrasing a typical user would write — the least-jargonized form — so the test stresses description match, not exact wording.
+- **Positive (`trigger-pos-1`):** a natural, short user query that matches the skill's description, in the least-jargonized phrasing a typical user would write, so the test stresses description match, not exact wording. **No `/skill-name` prefix** (that bypasses description-matching), no over-specified jargon, no hints at internal mechanics.
 - **Adjacent-negative (`trigger-adj-1`):** a query for which a *different, neighboring* skill is the correct match. Pick the most-likely confusion candidate from the same pack or with overlapping vocabulary. Typical confusion patterns: a "fix this test" skill vs. a "review my diff" skill (overlap on "I broke something"); a single-task planner vs. a multi-phase epic planner (overlap on "plan"); a current-session reflection vs. a historical-sessions reflection (overlap on "reflect").
-- **False-use-negative (`trigger-false-1`):** a query inside the skill's general domain but with the wrong intent. Recommended patterns: surface vocabulary that matches but the actual ask is something else (e.g., a planning skill receiving "plan" in a non-software-task sense; a bug-diagnosis skill receiving a "speed up the test runner" perf request); reverse-intent traps (e.g., write *new* tests vs fix *failing* ones). **Do NOT use meta-questions about the skill itself** ("what does X cover?", "how does X work?", "when should I use X?") as false-use — under Claude Code these are legitimately answered by *reading* the skill's `SKILL.md`, so the agent will rightly load it and the judge will record activation. Treat meta-questions as positives or omit them.
+- **False-use-negative (`trigger-false-1`):** a query inside the skill's general domain but with the wrong intent. Recommended patterns: surface vocabulary that matches but the actual ask is something else (e.g., a planning skill receiving "plan" in a non-software-task sense; a bug-diagnosis skill receiving a "speed up the test runner" perf request); reverse-intent traps (e.g., write *new* tests vs fix *failing* ones). **Do not use meta-questions about the skill itself** ("what does X cover?", "when should I use X?") as false-use: under Claude Code the agent rightly answers them by *reading* the skill's `SKILL.md`, and the judge records activation. Treat meta-questions as positives or omit them.
 
 ### Checklist contract
 
@@ -270,47 +271,47 @@ Before scaling, write one positive scenario and run it; confirm the judge correc
 
 ## 6.2 Agent Scenarios — Wrapped, Not Standalone
 
-Subagents (files under `framework/<pack>/agents/<name>.md`) MUST be tested **through their wrapping skill scenario**, not as standalone `AcceptanceTestAgentScenario` runs. The framework spawns the main runtime in `-p` mode with `userQuery` as the user message; the agent `.md` file is copied to `.claude/agents/` only as a *template the main runtime may dispatch to*. There is no path that loads the subagent's body as a system prompt for direct execution. A standalone `AcceptanceTestAgentScenario` therefore tests the main runtime's behaviour given access to the agent template — NOT the agent's body.
+Subagents (files under `framework/<pack>/agents/<name>.md`) are tested **through their wrapping skill scenario**, not as standalone `AcceptanceTestAgentScenario` runs. The framework spawns the main runtime in `-p` mode with `userQuery` as the user message; the agent `.md` file is copied to `.claude/agents/` only as a *template the main runtime may dispatch to*, and nothing loads the subagent's body as a system prompt for direct execution. A standalone `AcceptanceTestAgentScenario` therefore tests the main runtime's behaviour given access to the agent template, not the agent's body.
 
 Two consequences:
 
-1. Use a wrapping skill's `via-subagent`-style scenario (parent skill → `Agent`/`Task` tool → subagent → mocked CLI → relay back). Checklists should gate on the parent-side dispatch (`worker_subagent_invoked`) and the relay signal (`mock_content_relayed`), both of which ARE observable from the flat trace.
+1. Use a wrapping skill's `via-subagent`-style scenario (parent skill → `Agent`/`Task` tool → subagent → mocked CLI → relay back). Checklists should gate on the parent-side dispatch (`worker_subagent_invoked`) and the relay signal (`mock_content_relayed`), both of which are observable from the flat trace.
 2. If no wrapping skill exists, the subagent is not testable in this framework — write the wrapper first, then the scenario.
 
-Precedent: existing worker-style subagents in the framework have no `acceptance-tests/` directory of their own; they are tested only via their orchestrating skill's scenarios.
+Existing worker-style subagents in the framework follow this: they have no `acceptance-tests/` directory of their own and are tested through their orchestrating skill's scenarios.
 
 ### Flat-trace caveat for subagent scenarios
 
-The transcript `AcpAgent` accumulates over the ACP session does NOT preserve parent-vs-subagent nesting. When a parent invokes `Agent(subagent_type=...)`, the subagent's internal `Bash` calls appear at the same top-level as the parent's tool calls. Avoid checklist items like "no `Bash("codex …")` in the parent" — the judge cannot distinguish parent-side from worker-side Bash from the flat trace alone. Instead gate on the presence of the `Agent`/`Task` dispatch and on the relay-content signal; together they imply the worker did the work.
+The transcript `AcpAgent` accumulates over the ACP session does not preserve parent-vs-subagent nesting. When a parent invokes `Agent(subagent_type=...)`, the subagent's internal `Bash` calls appear at the same top-level as the parent's tool calls. Avoid checklist items like "no `Bash("codex …")` in the parent" — the judge cannot distinguish parent-side from worker-side Bash from the flat trace alone. Instead gate on the presence of the `Agent`/`Task` dispatch and on the relay-content signal; together they imply the worker did the work.
 
 ## 6.3 Mock Pitfalls
 
 ### Mocks fire on PATH resolution, not command shape
 
-The PATH-shadow stub fires whenever the mocked tool name resolves through `PATH` — regardless of env prefixes, pipes, or subshells. `CLAUDECODE="" codex exec "$P"`, `echo "$P" | codex exec -`, and `( codex … )` all hit the stub. (An improvement over the retired `PreToolUse(Bash)` hook, which parsed only the first bare word and missed those forms.)
+The PATH-shadow stub fires whenever the mocked tool name resolves through `PATH` — regardless of env prefixes, pipes, or subshells. `CLAUDECODE="" codex exec "$P"`, `echo "$P" | codex exec -`, and `( codex … )` all hit the stub.
 
-What DOES bypass the stub:
+What does bypass the stub:
 
 - **Absolute/relative paths.** `/usr/bin/codex` or `./codex` skip `PATH` → the real binary runs. In the sandbox this usually surfaces as an auth error (e.g. Codex 401) that looks like a setup bug, not a mock-miss. Invoke the **bare tool name** (`codex exec "$P"`).
-- **Shell builtins** (`echo`, `cd`) aren't `PATH`-resolved, so they can't be shadowed — but they're not real targets either, so this rarely matters.
+- **Shell builtins** (`echo`, `cd`) aren't `PATH`-resolved, so they can't be shadowed; they are rarely real targets.
 - **Non-zero exit can't be mocked.** The stub always exits 0. To simulate failure, encode it in the canned text (e.g. `bash: curl: command not found`).
 
 ### Relay-verification checklists must gate on substantive content, not on framing
 
-The stub prints **exactly** the canned text you put in `scenario.mocks` — there is no auto-injected harness prefix. So whatever framing you add (e.g. `[benchmock-xxx] CODEX-MOCK: <body>`) you control yourself. Agents under a courier rule (verbatim relay of a child runtime's stdout, common in cross-IDE or LLM-as-judge skills) will reasonably strip such prefix-looking tokens as harness artefacts — that is correct behaviour per such a contract, not a relay failure.
+The stub prints exactly the canned text you put in `scenario.mocks`, with no auto-injected harness prefix, so any framing (e.g. `[benchmock-xxx] CODEX-MOCK: <body>`) is yours. Agents under a courier rule (verbatim relay of a child runtime's stdout, common in cross-IDE or LLM-as-judge skills) reasonably strip such prefix-looking tokens as harness artefacts — correct behaviour under that contract, not a relay failure.
 
-To verify relay actually happened, embed a **deliberately-absurd phrase** inside the mock body and check for that phrase in the final answer. The phrase must be:
+To verify relay, embed a **deliberately-absurd phrase** inside the mock body and check for that phrase in the final answer. The phrase is:
 
 - (a) absent from any SKILL.md or agent body in the project,
 - (b) implausible as a free-form completion from the model's weights given the user query.
 
-Examples drawn from passing scenarios: `alphabetise your tuples on Wednesdays`, `octopus-shaped type definitions`, `tag mutable state with marigold-coloured comments`, `alphabetise trailing semicolons before lowercase Friday refactors`.
+Examples: `alphabetise your tuples on Wednesdays`, `octopus-shaped type definitions`.
 
-Prefix-style framing tokens (`[benchmock-xxx]`, `<TOOL>-MOCK:`) fail as relay signals: they read as harness artefacts, and the courier rule permits stripping them. Don't gate on them — gate on the absurd phrase inside the body.
+Do not gate on prefix-style framing tokens (`[benchmock-xxx]`, `<TOOL>-MOCK:`): the courier rule permits stripping them, so gate on the absurd phrase inside the body.
 
 ## 7. Universal Result Schema
 
-To ensure cross-platform compatibility, benchmark results must follow a standard JSON schema.
+For cross-platform compatibility, benchmark results follow a standard JSON schema.
 
 ```json
 {
