@@ -367,9 +367,10 @@ export function parseStructuredReply(
       `claude judge reply: no JSON object in the reply: ${text.slice(0, 200)}`,
     );
   }
+  const raw = text.slice(start, end + 1);
   let value: unknown;
   try {
-    value = JSON.parse(text.slice(start, end + 1));
+    value = parseJsonWithLooseEscapes(raw);
   } catch (e) {
     throw new Error(
       `claude judge reply: invalid JSON (${
@@ -379,6 +380,37 @@ export function parseStructuredReply(
   }
   validate(value, schema, "");
   return value;
+}
+
+/** The characters JSON allows after a backslash. */
+const JSON_ESCAPES = new Set(['"', "\\", "/", "b", "f", "n", "r", "t", "u"]);
+
+/**
+ * `JSON.parse`, plus one repair when that fails: a backslash before a character
+ * JSON cannot escape is dropped. A model quoting Markdown in a string puts a
+ * backslash before a backtick, an asterisk or an underscore, the way Markdown
+ * escapes them; JSON forbids those escapes, and the backslash carries no meaning
+ * there, so the character it precedes is kept as written. The scan reads two
+ * backslashes as one pair, so an escaped backslash is never split. A reply that is valid JSON is parsed untouched, and one that is still
+ * invalid after the repair throws the original error.
+ */
+function parseJsonWithLooseEscapes(raw: string): unknown {
+  try {
+    return JSON.parse(raw);
+  } catch (e) {
+    // implements [FR-ACCEPT.JUDGE-ACP](../../../documents/requirements.md#fr-accept.judge-acp-a-claude-judge-runs-over-a-prewarmed-claude-acp-bridge-ancfraccept.judge-acp):
+    // an invalid escape in the judge's prompt-shaped JSON reply is repaired.
+    const repaired = raw.replace(
+      /\\([\s\S])/g,
+      (pair, c: string) => JSON_ESCAPES.has(c) ? pair : c,
+    );
+    if (repaired === raw) throw e;
+    try {
+      return JSON.parse(repaired);
+    } catch {
+      throw e;
+    }
+  }
 }
 
 function at(path: string, key: string): string {
