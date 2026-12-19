@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.16.9](https://github.com/korchasa/flowai/compare/v0.16.8...v0.16.9) (2026-12-19)
+
+
+### Features
+
+* **session-status:** tick every checklist and derive the task header ([a00cc3e](https://github.com/korchasa/flowai/commit/a00cc3ef9f58a957c10b12b8ab9fa75f70c8bb73))
+
 ### [0.16.8](https://github.com/korchasa/flowai/compare/v0.16.7...v0.16.8) (2026-12-19)
 
 
