@@ -22,6 +22,7 @@ Source of truth for end-user packs (skills, agents) distributed via [flowai](htt
 - `devtools` — Skill/agent authoring tools.
 - `engineering` — Procedural engineering knowledge (deep-research, write-prd, etc.).
 - `swarm` — One manager session and its child sessions: the manager's task file is the ledger, each child keeps its state in an ignored working file `.swarm/<slug>.md` and gets no task file (three skills: start-child, children-status, close-swarm; each child records its state with `session-status` from `core`). Session control exists only in the Claude desktop app; elsewhere each skill does its file-side work and says what it could not do.
+- `modes` — Reply modes for the current session (five skills: concise-mode, explanatory-mode, learning-mode, proactive-mode, default-mode). A mode is a standing instruction until another mode skill or `default-mode`; it never relaxes safety, confirmation or verification rules.
 
 ## Key Decisions
 

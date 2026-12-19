@@ -53,7 +53,7 @@ tracked in git). Detailed per-component descriptions live in §3.1 onwards.
 - composite `ship`: `framework/composites/ship.md` → `framework/core/skills/ship/SKILL.md` (atoms: plan, implement, review, commit, push, reflect-gate)
 - composite `ship-task`: `framework/composites/ship-task.md` → `framework/core/skills/ship-task/SKILL.md` (atoms: implement, review, commit, push, reflect-gate)
 
-#### Skills by pack (36)
+#### Skills by pack (41)
 
 There is one primitive kind: every workflow is an agent-invocable skill under `framework/<pack>/skills/` (FR-PACKS.AGENT-COMMIT).
 
@@ -93,6 +93,9 @@ There is one primitive kind: every workflow is an agent-invocable skill under `f
 **swarm (3):** `children-status`, `close-swarm`, `start-child` (see §3.26) —
 standalone
 
+**modes (5):** `concise-mode`, `default-mode`, `explanatory-mode`,
+`learning-mode`, `proactive-mode` (see §3.27) — standalone
+
 #### Agents by pack (12) — all standalone
 
 - `framework/core/agents/agent-adapter.md`
@@ -110,7 +113,7 @@ standalone
 
 #### Summary
 
-- Skills: 36 (6 atom-generated and 5 composite-generated, all in `core`; 25 standalone across 4 packs).
+- Skills: 41 (6 atom-generated and 5 composite-generated, all in `core`; 30 standalone across 5 packs).
 - Agents: 12 (all standalone — 11 in `core`, 1 in `engineering`).
 - Gitignored generated paths: 11 (6 atom targets + 5 composite targets).
 
@@ -138,7 +141,7 @@ standalone
     scripts/<name>         # utility scripts (optional)
     assets/                # shared templates (optional, e.g. AGENTS.md templates)
   ```
-- **Packs:** `core` (base workflows, plus two turn-end hooks: `chat-links-validate` — see "Chat file-reference hook" below — and `doc-anchors-validate`, see [REF:fr:doc-anchors.hook | FR-DOC-ANCHORS.HOOK]), `devtools` (skill/agent authoring), `engineering` (procedural knowledge), `swarm` (one manager session and its child sessions on task files, see §3.26).
+- **Packs:** `core` (base workflows, plus two turn-end hooks: `chat-links-validate` — see "Chat file-reference hook" below — and `doc-anchors-validate`, see [REF:fr:doc-anchors.hook | FR-DOC-ANCHORS.HOOK]), `devtools` (skill/agent authoring), `engineering` (procedural knowledge), `swarm` (one manager session and its child sessions on task files, see §3.26), `modes` (reply modes for the session, see §3.27).
 - **Resource discovery:** Convention over configuration — resources found by scanning subdirectories, not listed in `pack.yaml`.
 - **No inter-pack dependencies:** Each pack is self-contained. Enforced by `check-pack-refs.ts` (core→non-core and non-core-A→non-core-B references are errors; any→core and intra-pack are OK).
 - **Naming:** Directory names inside packs are the full installed names (e.g., `commit/`, `write-dep/`). flowai copies them as-is — no name transformation at install time.
@@ -501,7 +504,7 @@ graph TD
   - `<out>/plugins/<plugin>/skills/<stripped>/SKILL.md` (+ supporting subdirs) — one dir per skill; no emitted SKILL.md carries `disable-model-invocation`. Supporting files are copied recursively without `acceptance-tests/` and without files named `*_test.ts` / `*.test.ts` (`copyWithoutUnitTests`); `validate-plugins.ts` and the hook emitter read no test files, so nothing downstream needs them.
   - `<out>/plugins/<plugin>/agents/<name>.md` — agents with Claude-native frontmatter. Codex manifest does not declare an `agents` component because current Codex plugin docs do not define one.
   - `<out>/plugins/<plugin>/hooks/hooks.json` — generated only when the pack has hooks. `core` ships `chat-links-validate` (`Stop`, see [REF:fr:chat-links.hook | FR-CHAT-LINKS.HOOK]) and `doc-anchors-validate` (`Stop`, see [REF:fr:doc-anchors.hook | FR-DOC-ANCHORS.HOOK]); other packs as applicable.
-- **Internal model:** `DEFAULT_PACKS` currently publishes `core`, `devtools`, `engineering`, and `swarm`. `PluginPackArtifact` records plugin name, pack name, description, version, tags, hook presence, skill presence (`hasSkills`), and license. Build flow: emit shared payload once per pack → emit Claude manifest → emit Codex manifest (only when `hasSkills`) → emit Claude marketplace → emit Codex marketplace (skill-less packs filtered out). The Codex plugin schema mandates a `skills` component, so a hook-only pack (no skills) is **Claude-only** — it appears in the Claude catalog but emits no Codex manifest/marketplace entry; `sync-plugins-local.ts` derives its Codex install set from the Codex marketplace (`.agents/plugins/marketplace.json`), not the Claude one, so the divergent name sets do not cause a hard-fail. No pack is hook-only today; the `Stop` hooks of `core` stay Claude-only. Surface-specific emitters never re-read framework source.
+- **Internal model:** `DEFAULT_PACKS` currently publishes `core`, `devtools`, `engineering`, `swarm`, and `modes`. `PluginPackArtifact` records plugin name, pack name, description, version, tags, hook presence, skill presence (`hasSkills`), and license. Build flow: emit shared payload once per pack → emit Claude manifest → emit Codex manifest (only when `hasSkills`) → emit Claude marketplace → emit Codex marketplace (skill-less packs filtered out). The Codex plugin schema mandates a `skills` component, so a hook-only pack (no skills) is **Claude-only** — it appears in the Claude catalog but emits no Codex manifest/marketplace entry; `sync-plugins-local.ts` derives its Codex install set from the Codex marketplace (`.agents/plugins/marketplace.json`), not the Claude one, so the divergent name sets do not cause a hard-fail. No pack is hook-only today; the `Stop` hooks of `core` stay Claude-only. Surface-specific emitters never re-read framework source.
 - **Short names:** source directories under `skills/`, and source agent stems under `agents/`, use unprefixed kebab-case names. Plugin names are `flowai` for core and `flowai-<pack>` for optional packs, so source `core/skills/push` emits `/flowai:push`. Legacy `flowai-<short>` source names are rejected by `scripts/check-naming-prefix.ts`; plugin build still strips the legacy prefix defensively for compatibility fixtures.
 - **Frontmatter transforms:**
   - SKILL.md: no invocation flag is injected. Resolve `model` tier (`max|smart|fast|cheap|inherit`) → the pair `opus/max | opus/high | sonnet/medium | sonnet/low | (drop both)`; the tier writes `effort` alongside `model`.
@@ -725,6 +728,15 @@ graph TD
 - **Host neutrality:** session control (start, list, message, archive another session) exists only in the Claude desktop app (`documents/ides-difference.md` §2.14). Each skill decides from its own tool list, names a host tool only as an example, and on a host without one does all file-side work and says in one line what it could not do. The acceptance sandbox drives a CLI, so the scenarios cover exactly that branch.
 - **Not a skill:** sending a decision to children is one call of the host's message tool; the record is kept by the rule line at the head of `## Swarm`.
 - **Deferred:** a turn-end hook that writes `## Status` without relying on the child, a script that builds the board deterministically, a machine-readable format for external viewers, cost and budget per child, in-session subagents.
+
+### 3.27 Modes Pack — FR-MODES (`framework/modes/`) [ANC:sds:3-27]
+
+- **Purpose:** Realize [REF:fr:modes | FR-MODES] — switch the current session into a reply mode on any host, the way Claude Code's built-in output styles do in Claude Code alone.
+- **Components:** five standalone agent-invocable skills under `framework/modes/skills/`, shipped as the plugin `flowai-modes`: `concise-mode`, `explanatory-mode`, `learning-mode`, `proactive-mode`, `default-mode`. No script, hook or agent; the pack references no skill outside itself.
+- **Mechanism:** a skill's text stays in the context once loaded, so a mode is a standing instruction: each mode skill says it lasts until another mode skill or `default-mode`, and that it replaces any mode switched on earlier. A skill cannot remove text from the context, so leaving a mode is an explicit `default-mode` call, not an unload. On activation each skill confirms the mode in one sentence and then serves the request that came with the call under the new rules.
+- **Shared skill shape:** frontmatter with a WHAT and a WHEN; a lead paragraph on duration; numbered rules; a `Scope` block — a mode shapes replies (and, for `proactive-mode`, when to ask) and never relaxes safety, confirmation of destructive actions or verification; a project rule that requires a question or a stop in a named situation still applies.
+- **Learning handshake:** `learning-mode` leaves exactly one open `TODO(human)` marker at a time, written into the code before the request is sent, and stops after the request. `default-mode` names an open marker and finishes it only when the user asks for that.
+- **Source text:** behaviour taken from the Claude Code 2.1.346 output-style prompts, restated in the project's own words; no prompt text is copied (the marketplace is public).
 
 ## 4. Data and Storage
 

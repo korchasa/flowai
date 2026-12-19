@@ -1,0 +1,3 @@
+name: modes
+version: "1.0.0"
+description: Reply modes for the current session — concise, explanatory, learning, proactive — and a switch back to the default (concise-mode, explanatory-mode, learning-mode, proactive-mode, default-mode).

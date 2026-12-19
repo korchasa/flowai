@@ -326,6 +326,41 @@ Deno.test("swarm-pack ships its three skills as flowai-swarm, session-status shi
   }
 });
 
+// implements [REF:fr:modes | FR-MODES] — the `modes` pack ships through the
+// default pack list as its own plugin with the five mode skills.
+Deno.test("modes-pack ships its five skills as flowai-modes", async () => {
+  assert(
+    (DEFAULT_PACKS as readonly string[]).includes("modes"),
+    "DEFAULT_PACKS must list the modes pack",
+  );
+  const out = await tempOut();
+  try {
+    await buildPlugins({
+      packs: ["modes"],
+      frameworkDir: FRAMEWORK,
+      outDir: out,
+    });
+    const skillsDir = join(out, "plugins", "flowai-modes", "skills");
+    const shipped: string[] = [];
+    for await (const entry of Deno.readDir(skillsDir)) {
+      if (entry.isDirectory) shipped.push(entry.name);
+    }
+    assertEquals(shipped.sort(), [
+      "concise-mode",
+      "default-mode",
+      "explanatory-mode",
+      "learning-mode",
+      "proactive-mode",
+    ]);
+    const claudeManifest = await readJson(
+      join(out, "plugins", "flowai-modes", ".claude-plugin", "plugin.json"),
+    ) as Record<string, unknown>;
+    assertEquals(claudeManifest.name, "flowai-modes");
+  } finally {
+    await Deno.remove(out, { recursive: true });
+  }
+});
+
 Deno.test("codex-payload codex-payload-matches-shared-transform-contract", async () => {
   const out = await tempOut();
   try {

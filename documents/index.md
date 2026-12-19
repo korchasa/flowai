@@ -76,6 +76,7 @@ Agent-maintained navigation aggregator across all linkable artifacts (FR / SDS /
 - [REF:fr:swarm.status | FR-SWARM.STATUS] — children-status: one board from working files, branches and the host's session list — [x]
 - [REF:fr:swarm.report | FR-SWARM.REPORT] — session-status: a session writes its Status block and opens its report with three lines — [x]
 - [REF:fr:swarm.close | FR-SWARM.CLOSE] — close-swarm: nothing-lost check, follow-ups, branches and worktrees, archive, Still open — [x]
+- [REF:fr:modes | FR-MODES] — Modes pack: switch the session into concise, explanatory, learning or proactive mode and back to default — [ ]
 - [REF:fr:packs.version | FR-PACKS.VERSION] — flowai sync output shows pack versions. — [ ]
 - [REF:fr:plan-hands-off | FR-PLAN-HANDS-OFF] — a standalone plan ends with the task file; later replies adjust the plan and never start implementation — [x]
 - [REF:fr:plan-outcome-completeness | FR-PLAN-OUTCOME-COMPLETENESS] — plan seeds DoD from stated outcomes (verbatim values), enumerates affected surface, records explicit scope cuts in Follow-ups; silent drops are defects — [ ]
