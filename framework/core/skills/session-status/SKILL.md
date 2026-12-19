@@ -1,14 +1,16 @@
 ---
 name: session-status
-description: Use when a session must record and report its own state — writes a Status block into its task file and opens the report with the state, the operator's part and what is left. Not for the project task list (tasks-overview) or goal check (check-goals).
+description: Use when a session must record and report its own state — brings its task file up to date and opens the report with the state, the operator's part and what is left. Not for the project task list (tasks-overview) or goal check (check-goals).
 ---
 
 # Session Status
 
 ## Overview
 
-Writes the state of the current session into its task file — for a child
-session of a swarm, its working file — and reports it in a fixed order. The report opens with three lines — the state, what the session
+Brings the task file of the current session up to date — for a child
+session of a swarm, its working file — and reports the state in a fixed order.
+After it runs, the file can be read on its own: the finished items are ticked,
+the `status:` header agrees with them, and `## Status` says the rest. The report opens with three lines — the state, what the session
 needs from the operator, and how much is left — so that whoever sees only the
 beginning of the message still sees what matters.
 
@@ -38,10 +40,12 @@ turn usually quotes only the beginning of the child's last message.
 2. **Four states, nothing else**: `working`, `blocked on operator`, `done`,
    `failed`. Never write a state of your own wording, and never write
    `stalled` — only a manager derives that, from outside.
-3. **A box is ticked only on evidence observed in this session.** Tick a
-   Definition-of-Done item when this session delivered it and you saw the
-   proof (a command result, the file). Never untick an item, and never tick
-   one on the strength of a plan or a claim.
+3. **Tick what this session finished and saw proof of.** That covers every
+   checklist in the task file — the Definition of Done, action points,
+   checkbox steps of the solution. The proof is a command result or the file
+   itself; a plan or a claim is not proof, and a box ticked on one misleads
+   the next reader more than an open box does. Unticking is not this skill's
+   call: when a ticked item looks wrong, say so in the report.
 4. **`done` needs every item ticked.** With one item unticked the state is
    `working`, `blocked on operator` or `failed`.
 5. **Unchecked is named, not hidden.** Anything delivered but not checked goes
@@ -62,7 +66,7 @@ turn usually quotes only the beginning of the child's last message.
    - Read it from disk now. Do not rely on memory of its contents.
 
 2. **Establish the facts**
-   - **Done and left**: go through the Definition-of-Done items. Apply rule 3 to items this session delivered. Count the ticked items and the total.
+   - **Done and left**: go through every checklist of the file and apply rule 3 to what this session delivered. Count the ticked Definition-of-Done items and their total — the counts, the state and the header all go by the Definition of Done.
    - **State**: `blocked on operator` when the session cannot make its next step without an answer, a decision, an approval or an action that only the operator can give; `failed` when the work cannot be completed as assigned; `done` when every item is ticked; otherwise `working`.
    - **Needs from the operator**: the concrete thing — the question with its options, the approval, the secret, the manual step — written so that the operator can act on it without opening the session. "Nothing" when nothing is needed.
    - **Not verified**: every claim of this session that was not checked.
@@ -71,6 +75,7 @@ turn usually quotes only the beginning of the child's last message.
    - **Told directly by the operator**: instructions and decisions the operator gave in THIS session that change the assignment or that others who share the task should know. "Nothing" when there are none.
 
 3. **Write the task file**
+   - Bring the frontmatter `status:` in line with the Definition of Done, by the rule the commit workflow uses: none ticked → `to do`, some → `in progress`, all → `done`. A header that disagrees with its own checkboxes is the first thing a reader of the task list trusts and the project's task check rejects, so fix it now rather than leave it to the next commit. Leave `superseded` alone, and do not take `done` back.
    - Add each follow-up as a bullet under `## Follow-ups` (create the section if it is missing). Do not duplicate a bullet that is already there.
    - Create or replace the `## Status` section, as the last section of the file, with exactly these plain bullets (not checkboxes):
 
@@ -107,7 +112,8 @@ turn usually quotes only the beginning of the child's last message.
 
 <verification>
 - [ ] The task file has a `## Status` section with the six labelled bullets and one of the four states.
-- [ ] No Definition-of-Done item was ticked without evidence seen in this session; none was unticked.
+- [ ] No checklist item was ticked without evidence seen in this session; none was unticked.
+- [ ] The frontmatter `status:` matches the Definition-of-Done count (`superseded` and `done` left as they were).
 - [ ] Every unchecked claim is under `Not verified:`; every follow-up is under `## Follow-ups`.
 - [ ] No file other than the task file was edited; a commit was made only in an own worktree, and only of the task file; a file git ignores was never committed.
 - [ ] The message begins with the three lines: state, needs from the operator, counts.

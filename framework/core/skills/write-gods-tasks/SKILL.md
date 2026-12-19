@@ -92,7 +92,7 @@ superseded` (required), `implements: [FR-...]` (optional — present for FR-driv
 tasks, omitted for internal/maintenance), optional `tags`, optional
 `related_tasks`, optional `migrated_from`, optional `superseded_by` (required
 when `status: superseded`). Never edit `status` by hand mid-flight — commit
-workflows derive it from the `## Definition of Done` checkbox count.
+workflows and `session-status` derive it from the `## Definition of Done` checkbox count.
 
 ---
 
