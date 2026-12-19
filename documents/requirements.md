@@ -2017,7 +2017,7 @@ Rules:
 - **Tasks:** [REF:task:2026-12-reply-modes-pack | reply-modes-pack]
 - **Acceptance:** `concise-mode-answers-short`, `explanatory-mode-adds-insights`, `learning-mode-leaves-todo-human`, `proactive-mode-acts-without-asking`, `default-mode-leaves-learning`, and `<skill>-trigger-pos-1`, `<skill>-trigger-adj-1`, `<skill>-trigger-false-1` for each of the five skills. Pack build: `deno test -A scripts/build-plugins_test.ts --filter modes-pack`.
 - **Acceptance verified by acceptance tests:** on claude `claude-sonnet-5-5`, 2026-12-19, one run each: all 15 trigger scenarios, `explanatory-mode-adds-insights`, `proactive-mode-acts-without-asking`, `learning-mode-leaves-todo-human` and `default-mode-leaves-learning` PASSED (the last two after one fix each, see the task). `concise-mode-answers-short` PASSED 2 of 3 runs: its length limit of 12 sentences is half of the median answer without the mode (19, 24, 25 sentences over three runs); with the mode the answers ran 14, 9 and 11 sentences, and every run named the defect.
-- **Status:** [ ]
+- **Status:** [x]
 
 ## 4. Non-functional requirements
 

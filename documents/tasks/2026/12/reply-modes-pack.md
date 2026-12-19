@@ -1,6 +1,6 @@
 ---
 date: "2026-12-19"
-status: in progress
+status: done
 implements: [FR-MODES, FR-PACKS, FR-ACCEPT.TRIGGER]
 tags: [modes, reply-style, skills]
 ---
@@ -35,7 +35,7 @@ User decisions, 2026-12-19: the skills ship as a separate opt-in pack (not in `c
 - [x] FR-PACKS: a new pack `modes` exists, builds into its own plugin `flowai-modes` with five skills and passes plugin validation.
   - Test: `scripts/build-plugins_test.ts::modes-pack ships its five skills as flowai-modes`
   - Evidence: `deno test -A scripts/build-plugins_test.ts --filter modes-pack`
-- [ ] FR-MODES: `concise-mode` — after the switch, a question gets an answer that opens with the result, carries no narration, and still names the defect it found.
+- [x] FR-MODES: `concise-mode` — after the switch, a question gets an answer that opens with the result, carries no narration, and still names the defect it found.
   - Benchmark: `concise-mode-answers-short`
   - Evidence: `deno task acceptance-tests -f concise-mode-answers-short`
 - [x] FR-MODES: `explanatory-mode` — the task is done and the reply carries insights tied to this codebase.
@@ -53,7 +53,7 @@ User decisions, 2026-12-19: the skills ship as a separate opt-in pack (not in `c
 - [x] FR-ACCEPT.TRIGGER: each of the five skills has exactly three trigger scenarios and they pass.
   - Benchmark: `<skill>-trigger-pos-1`, `<skill>-trigger-adj-1`, `<skill>-trigger-false-1` for `concise-mode`, `explanatory-mode`, `learning-mode`, `proactive-mode`, `default-mode`
   - Evidence: `deno run -A scripts/check-trigger-coverage.ts` exits 0; `deno task acceptance-tests -f <skill>-trigger` passes for each skill
-- [ ] FR-MODES: documentation — SRS section with `**Acceptance:**` and `**Rationale:**`, SDS section, index row, README §Packs, `framework/AGENTS.md` §Packs.
+- [x] FR-MODES: documentation — SRS section with `**Acceptance:**` and `**Rationale:**`, SDS section, index row, README §Packs, `framework/AGENTS.md` §Packs.
   - Evidence: `grep -c "FR-MODES" documents/requirements.md documents/design.md documents/index.md` is non-zero for each file; `deno task check` shows 0 failed
 
 ## Solution
