@@ -196,7 +196,7 @@ wherever it carries meaning better than prose does.
 1. **RED**: Write acceptance scenario (`framework/<pack>/skills/<name>/acceptance-tests/<scenario>/mod.ts`) for new/changed behavior. Run the scenario — it MUST fail (proves the scenario tests something real).
 2. **GREEN**: Update SKILL.md (`framework/<pack>/skills/<name>/SKILL.md`) until the scenario passes.
 3. **REFACTOR**: Improve text or scenario clarity. No behavior change. Re-run the scenario.
-4. **CHECK**: ALL acceptance tests for the affected primitive run on the user side (or in CI). Hand off with the command `deno task acceptance-tests -f <primitive-id>`. Fix any reported failures by re-entering the RED→GREEN cycle on the failing scenario.
+4. **CHECK**: ALL acceptance tests for the affected primitive run on the user side (or in CI). Hand off with the command `set -a; . ./.env; set +a; deno task acceptance-tests -f <primitive-id>` — the runner does not read `.env` itself, and without the exported `CLAUDE_CODE_OAUTH_TOKEN` every claude-arm scenario aborts with `OAuth session expired`, which reads as an expired token when the token is fine. The same prefix goes before your own single-scenario runs. Fix any reported failures by re-entering the RED→GREEN cycle on the failing scenario.
 
 **For Agents (subagents):**
 1. **RED**: Write acceptance scenario (`framework/<pack>/agents/<agent-name>/acceptance-tests/<name>/mod.ts`) for new/changed agent behavior. Use `AcceptanceTestAgentScenario` base class (field `agent` instead of `skill`). Run the scenario — it MUST fail.
