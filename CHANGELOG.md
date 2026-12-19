@@ -2,6 +2,24 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.16.8](https://github.com/korchasa/flowai/compare/v0.16.7...v0.16.8) (2026-12-19)
+
+
+### Bug Fixes
+
+* **acceptance:** repair invalid JSON escapes in the claude judge reply ([ebfbe0e](https://github.com/korchasa/flowai/commit/ebfbe0ea60b230695d83d0422295d7f665438b90))
+
+
+### Documentation
+
+* **modes:** close FR-MODES and the reply-modes-pack task ([b9a974e](https://github.com/korchasa/flowai/commit/b9a974e3d94cd65ea157e9a880f1ae210e8fc00e))
+* **modes:** record that concise-mode gets no answer-length cap ([20f4f0f](https://github.com/korchasa/flowai/commit/20f4f0f48c8984024e3ca851f6aa460670796d3d))
+
+
+### Agent Changes
+
+* note that slash commands leave no skill call in a scenario trace ([e04a986](https://github.com/korchasa/flowai/commit/e04a986a5f39f8f21e0d700c12f859e4a12588fd))
+
 ### [0.16.7](https://github.com/korchasa/flowai/compare/v0.16.6...v0.16.7) (2026-12-19)
 
 
