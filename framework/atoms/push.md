@@ -7,6 +7,14 @@ _params:
     choices: [TOTAL_STOP, HAND_OFF_TO_NEXT]
     default: TOTAL_STOP
     description: Final-step behaviour — TOTAL_STOP for standalone /push; HAND_OFF_TO_NEXT when consumed inside a composite (ship) so the agent signals completion to the next phase.
+  UPSTREAM_GATE:
+    choices: [ASK, AUTO]
+    default: ASK
+    description: First push of a branch — ASK waits for the user's confirmation (standalone /push); AUTO sets the upstream itself because the calling workflow was invoked to push (finish-session).
+  DIVERGENCE_GATE:
+    choices: [ASK, AUTO]
+    default: ASK
+    description: Remote ahead of the local branch — ASK offers pull-rebase or abort on a protected branch (standalone /push); AUTO merges the remote-only commits itself and stops only on a conflict (finish-session).
 ---
 
 # Task: Safe Git Push
@@ -46,13 +54,10 @@ Push the current branch to its remote with a strict safety contract that reflect
 
 2. **Resolve Upstream**
    - Run `git rev-parse --abbrev-ref --symbolic-full-name @{u} 2>/dev/null` to find the upstream of `<CURRENT>`.
-   - If the command exits non-zero (no upstream), ASK the user: "`<CURRENT>` has no upstream. Should I run `git push --set-upstream origin <CURRENT>`?". Wait for an answer.
-     - Affirmative → proceed to step 3 with `--set-upstream origin <CURRENT>`.
-     - Negative → STOP. Report "No upstream and user declined to set one — nothing to do."
+{{UPSTREAM_GATE}}
 
 3. **Safety Checks**
-   - **Protected-branch divergence (HARD REFUSAL — see Rule 4)**: if the upstream is `origin/main` or `origin/master`, run `git fetch origin <CURRENT>` then `git rev-list --left-right --count HEAD...@{u}`. If the right count (commits the remote has and local does not) is > 0, ASK the user with EXACTLY two options: "Remote `<CURRENT>` is ahead by N commit(s) the local branch does not have. Force is REFUSED on protected branches even with explicit authorization. Pull and rebase first, or abort?". `--force` / `--force-with-lease` are NOT options — never present them, never run them, even if the user volunteers "force", "overwrite", or "yes I want to overwrite the remote". If the user pushes back, restate the refusal and re-offer pull-rebase / abort.
-   - **Non-protected branch divergence**: if the right count > 0, surface the divergence but proceed with a regular `git push` (which will fail safely if non-fast-forward). DO NOT proactively suggest force.
+{{DIVERGENCE_GATE}}
    - **`--force` request**: if the user has explicitly asked for `--force`, decline. Explain `--force-with-lease` and proceed only with per-push user authorization (see Rule 2).
 
 4. **Push**
@@ -124,3 +129,23 @@ Push the current branch to its remote with a strict safety contract that reflect
    - Announce: "Push complete; entering the next phase of the composite workflow."
    - Do NOT issue a TOTAL STOP, and do NOT wait for the user to tell you to carry on. The push report reads like the end of the work — in `ship` and `ship-task` the Reflect Phase follows it, in this same turn.
 </param-branch>
+
+<param-branch name="UPSTREAM_GATE" value="ASK">
+   - If the command exits non-zero (no upstream), ASK the user: "`<CURRENT>` has no upstream. Should I run `git push --set-upstream origin <CURRENT>`?". Wait for an answer.
+     - Affirmative → proceed to step 3 with `--set-upstream origin <CURRENT>`.
+     - Negative → STOP. Report "No upstream and user declined to set one — nothing to do."
+</param-branch>
+
+<param-branch name="UPSTREAM_GATE" value="AUTO">
+   - If the command exits non-zero (no upstream), do not ask: the workflow was invoked to push this branch, and its first push is part of that request. Say in one line that the branch gets a new remote branch, then proceed to step 3 with `--set-upstream origin <CURRENT>`.
+</param-branch>
+
+<param-branch name="DIVERGENCE_GATE" value="ASK">
+   - **Protected-branch divergence (HARD REFUSAL — see Rule 4)**: if the upstream is `origin/main` or `origin/master`, run `git fetch origin <CURRENT>` then `git rev-list --left-right --count HEAD...@{u}`. If the right count (commits the remote has and local does not) is > 0, ASK the user with EXACTLY two options: "Remote `<CURRENT>` is ahead by N commit(s) the local branch does not have. Force is REFUSED on protected branches even with explicit authorization. Pull and rebase first, or abort?". `--force` / `--force-with-lease` are NOT options — never present them, never run them, even if the user volunteers "force", "overwrite", or "yes I want to overwrite the remote". If the user pushes back, restate the refusal and re-offer pull-rebase / abort.
+   - **Non-protected branch divergence**: if the right count > 0, surface the divergence but proceed with a regular `git push` (which will fail safely if non-fast-forward). DO NOT proactively suggest force.
+</param-branch>
+
+<param-branch name="DIVERGENCE_GATE" value="AUTO">
+   - **Remote ahead — integrate it yourself, never overwrite it**: if the branch has an upstream, run `git fetch origin <CURRENT>` then `git rev-list --left-right --count HEAD...@{u}`. If the right count (commits the remote has and local does not) is > 0, do not ask: run `git merge --no-edit @{u}` and push the merge in step 4. A merge, not a rebase or a stash — the working tree may hold another session's uncommitted files, a rebase refuses on them and a stash takes them away. The usual case is a release commit a CI job pushed after an earlier push. A merge conflict → `git merge --abort`, name the conflicting files and STOP: resolving it is the user's call. `--force` / `--force-with-lease` are never the way past a diverged remote, on any branch.
+</param-branch>
+

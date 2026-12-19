@@ -13,8 +13,8 @@ Closes a working session in one invocation: it settles the child sessions this s
 1. **Children Phase** — every child session this session started finishes itself, then nothing of its work is left behind; a session with no children passes in one line.
 2. **Goals Phase** — every goal of the session checked against evidence gathered now, with one verdict line.
 3. **Commit Phase** — targeted documentation sync + Conventional Commits + task-status auto-flip.
-4. **Push Phase** — safe `git push` with upstream and divergence gates.
-5. **Reflect Phase** — audit the session, apply the corrective edits to the instruction files and the project's own skills, commit them, and ask whether to push that commit.
+4. **Push Phase** — `git push` without a question: the first push sets the upstream, remote-only commits are merged in, force is never used.
+5. **Reflect Phase** — audit the session, apply the corrective edits to the instruction files and the project's own skills, commit them, and push that commit.
 6. **Archive Phase** — final report, a notice to the parent session if there is one; a session with a parent stops there, any other is archived with the host's own means.
 
 Five explicit gates between phases:
@@ -23,7 +23,7 @@ Five explicit gates between phases:
 - **Goals → Commit** — the verdict MUST be `Goals: all met`. A goal that is not met or not verified → STOP. The per-goal report reaches the user in the final report, or in the STOP message.
 - **Commit → Push** — every change of this session MUST be committed.
 - **Push → Reflect** — the push report does NOT end the run; the work MUST be on the remote before the reflection starts.
-- **Reflect → Archive** — the reflection's push question MUST be answered by the user before the session is archived.
+- **Reflect → Archive** — the reflection's commit, if it made one, MUST be pushed or named as left local before the session is archived.
 
 ## Context
 
@@ -61,10 +61,10 @@ Finishing a session by hand is several separate acts, and the first one — chec
 [ ] Documentation sync performed: affected sections updated or justified skip.
 [ ] Commits used Conventional Commits format; task status auto-flipped from the Definition of Done.
 [ ] Commit → Push gate enforced: no change of this session left uncommitted.
-[ ] Push Phase: no `--force` used; first-push gate satisfied; protected-branch divergence handled before the push attempt.
+[ ] Push Phase: no `--force` used; no question asked about the push — the upstream set and remote-only commits merged by the agent itself.
 [ ] Post-push verification: `git rev-parse @{u}` matches `HEAD`.
-[ ] Push → Reflect gate enforced: the Reflect Phase ran after the push report, and its push question was answered by the user.
-[ ] Reflect → Archive gate enforced: the Archive Phase ran after the reply, whether the answer was yes or no.
+[ ] Push → Reflect gate enforced: the Reflect Phase ran after the push report, in the same turn.
+[ ] Reflect → Archive gate enforced: the reflection's commit was pushed without a question, or named as left local, before the Archive Phase.
 [ ] Final report sent BEFORE the archive action.
 [ ] A session with a parent told the parent, or said in one line that the operator passes the news on, and did not archive itself.
 [ ] Archive Phase: a session with no parent was archived with the host's own means as the last action, or the user was told in one line that the host offers none; nothing was deleted to imitate it.
@@ -137,7 +137,7 @@ Read the verdict line of the goal report from the Goals Phase:
 - Run `git status --porcelain`. Every file this session created or modified MUST be committed. One of them still listed → **STOP** and name it.
 - Files that were already modified or untracked at session start (rule 8) do not stop the push: they are not this session's work. List them — the Archive Phase asks about them.
 - The branch has no upstream and nothing to push to (`git remote` prints nothing) → skip the Push Phase, say so in one line, and continue with the Archive Phase.
-- Otherwise → enter the Push Phase. If the user declines the push at its first-push or divergence gate, **STOP** — the commits stay local, and a session with unpushed work is not archived.
+- Otherwise → enter the Push Phase. Invoking this workflow is the user's request to push, so the phase asks nothing: it sets the upstream of a branch that was never pushed and merges commits the remote has and the local branch does not. A merge conflict or a rejected push is a **STOP** — the commits stay local, and a session with unpushed work is not archived.
 </gate>
 
 <gate after="4">
@@ -151,8 +151,8 @@ Read the verdict line of the goal report from the Goals Phase:
 ### Reflect → Archive Gate
 
 - The Reflect Phase said "none detected" and changed nothing → continue with the Archive Phase below in this same turn.
-- The Reflect Phase committed edits → its push question ends your turn. The Archive Phase starts with the turn in which the user answers it: on `yes` after the push is verified, on `no` after the undo and the record of the declined edits.
-- A commit the Reflect Phase left local — the record of declined edits, or its own commit when the push could not be made — does not stop the archive. Name it in the final report: it leaves with the next push.
+- The Reflect Phase committed edits → it pushed them without a question; continue with the Archive Phase below in this same turn.
+- A commit the Reflect Phase left local — its push hit a merge conflict or was rejected — does not stop the archive. Name it in the final report: it leaves with the next push.
 </gate>
 
 <inline-phase index="6">

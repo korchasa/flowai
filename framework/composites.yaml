@@ -145,9 +145,12 @@ composites:
         atom: push
         params:
           TERMINATION: HAND_OFF_TO_NEXT
+          UPSTREAM_GATE: AUTO
+          DIVERGENCE_GATE: AUTO
       - title: Reflect Phase
         atom: reflect-gate
         params:
           TERMINATION: HAND_OFF_TO_NEXT
+          PUSH_GATE: AUTO
       - title: Archive Phase
         inline: true

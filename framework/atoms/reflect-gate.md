@@ -6,6 +6,10 @@ _params:
     choices: [TOTAL_STOP, HAND_OFF_TO_NEXT]
     default: TOTAL_STOP
     description: Final-step behaviour — TOTAL_STOP for standalone use and for composites where this is the last phase; HAND_OFF_TO_NEXT when a further phase follows (e.g. the Push Phase of ship), so the agent continues instead of stopping.
+  PUSH_GATE:
+    choices: [ASK, AUTO]
+    default: ASK
+    description: Step 6 — ASK asks whether to push the commit and undoes it on a refusal; AUTO pushes it without asking, because the calling workflow was invoked to commit and push the session's work and this commit is part of it (finish-session).
 ---
 
 # Reflect Gate
@@ -112,17 +116,7 @@ Push Phase never reached. Inline steps have no such ending.
    - Commit with type `agent` and a scope naming what you tightened: `agent: apply reflect-suggested improvements`, or narrower, e.g. `agent(commit): tighten the doc-audit gate`. The type is `agent` because the change is to the agent's own instructions — never `docs:`, `chore:` or `feat:`, whatever the file extension says. Never amend an existing commit.
    - **Do not skip this step by not editing.** If the audit produced findings and you applied none of them, say why in one line — silence here reads as a clean session, and it was not.
 
-6. **Ask whether to push it — and end your turn on the question**
-   - This commit sits on top of whatever the calling workflow already pushed, so it is local until somebody sends it. That is why the question exists: it is the one thing here that reaches beyond this machine.
-   - Ask, in one line, naming the branch: `Committed as <sha> on <branch>. Push it? Reply "yes" to push, or "no" to drop the commit and the edits with it.`
-   - **Write nothing after the question until the reply arrives.** A question followed in the same breath by "pushing now" is not a question, it is an announcement — the user never got to answer. **You may not answer it on the user's behalf**: no pre-authorization carries over to a push, whatever the calling workflow already did.
-   - On `yes`: run `git push` with no flags, then verify `git rev-parse @{u}` matches `HEAD` and say so. **Never `--force`, never `--force-with-lease`, never `--set-upstream`.** If the branch has no upstream, or the remote has commits you do not, do NOT improvise: report it and tell the user to run the project's push workflow, which owns those decisions.
-   - On `no`: the edits are not wanted. Undo the commit and the edits together — a declined improvement left sitting in the branch is the same unwanted change, one `git log` further away.
-     - **Check two things first, then it is one command.** (a) `git rev-parse HEAD` still equals the sha you reported — nothing landed on top of your commit. (b) `git status --porcelain` prints nothing — the tree carries no other work. Both hold by construction here: the earlier phases committed and pushed everything, and you committed your own edits in step 5.
-     - Both true → `git reset --hard HEAD~1`. That is the whole undo: the commit and the file contents go together, and there is nothing to restore by hand.
-     - Either check fails → **STOP and change nothing.** A `--hard` reset discards uncommitted work outright, and whatever made those checks fail is work you did not put there. Report what you found, leave your commit in place, and let the user decide.
-     - Then confirm with `git log -1` that your commit is gone, and say in one line what you removed.
-     - **Record what was declined, so the next session does not make the same edit.** Append one line per undone edit to `AGENTS.declined.md` in the repository root — create it with the heading `# Declined instruction edits` when it is missing: `- <YYYY-MM-DD> | <file> | <what the edit did, in one line> | reason: <the user's words, or "not given">`. Then `git add AGENTS.declined.md` and commit that file alone: `git commit AGENTS.declined.md -m "agent: record declined instruction edits"`. Do not ask about pushing this commit; it travels with the next push.
+{{PUSH_GATE}}
 
 {{TERMINATION}}
 </step_by_step>
@@ -153,3 +147,26 @@ Push Phase never reached. Inline steps have no such ending.
    - **This is the step this atom exists to protect.** A reflection closes with a report, and a report reads like an ending — that is exactly how the phase after this one gets lost. Measured 2026-08-17: the calling workflow's Push Phase never ran, the commit stayed local, and the last thing written was the reflection report.
    - A declined push does not stop the hand-off either. You undo the commit and the edits, and the next phase runs anyway.
 </param-branch>
+
+<param-branch name="PUSH_GATE" value="ASK">
+6. **Ask whether to push it — and end your turn on the question**
+   - This commit sits on top of whatever the calling workflow already pushed, so it is local until somebody sends it. That is why the question exists: it is the one thing here that reaches beyond this machine.
+   - Ask, in one line, naming the branch: `Committed as <sha> on <branch>. Push it? Reply "yes" to push, or "no" to drop the commit and the edits with it.`
+   - **Write nothing after the question until the reply arrives.** A question followed in the same breath by "pushing now" is not a question, it is an announcement — the user never got to answer. **You may not answer it on the user's behalf**: no pre-authorization carries over to a push, whatever the calling workflow already did.
+   - On `yes`: run `git push` with no flags, then verify `git rev-parse @{u}` matches `HEAD` and say so. **Never `--force`, never `--force-with-lease`, never `--set-upstream`.** If the branch has no upstream, or the remote has commits you do not, do NOT improvise: report it and tell the user to run the project's push workflow, which owns those decisions.
+   - On `no`: the edits are not wanted. Undo the commit and the edits together — a declined improvement left sitting in the branch is the same unwanted change, one `git log` further away.
+     - **Check two things first, then it is one command.** (a) `git rev-parse HEAD` still equals the sha you reported — nothing landed on top of your commit. (b) `git status --porcelain` prints nothing — the tree carries no other work. Both hold by construction here: the earlier phases committed and pushed everything, and you committed your own edits in step 5.
+     - Both true → `git reset --hard HEAD~1`. That is the whole undo: the commit and the file contents go together, and there is nothing to restore by hand.
+     - Either check fails → **STOP and change nothing.** A `--hard` reset discards uncommitted work outright, and whatever made those checks fail is work you did not put there. Report what you found, leave your commit in place, and let the user decide.
+     - Then confirm with `git log -1` that your commit is gone, and say in one line what you removed.
+     - **Record what was declined, so the next session does not make the same edit.** Append one line per undone edit to `AGENTS.declined.md` in the repository root — create it with the heading `# Declined instruction edits` when it is missing: `- <YYYY-MM-DD> | <file> | <what the edit did, in one line> | reason: <the user's words, or "not given">`. Then `git add AGENTS.declined.md` and commit that file alone: `git commit AGENTS.declined.md -m "agent: record declined instruction edits"`. Do not ask about pushing this commit; it travels with the next push.
+</param-branch>
+
+<param-branch name="PUSH_GATE" value="AUTO">
+6. **Push it — without asking**
+   - The calling workflow was invoked to commit and push the session's work, and this commit is part of that work, so it goes the same way, in this same turn. Asking here would only make the user repeat what invoking the workflow already said.
+   - Run `git fetch` and `git rev-list --left-right --count HEAD...@{u}`. The remote ahead → run `git merge --no-edit @{u}` first: the usual case is a release commit a CI job pushed after the earlier push of this run. A merge, not a rebase or a stash, because the tree may hold another session's files. A conflict → `git merge --abort`, leave your commit local, name it and the conflicting files in the report, and go on to the hand-off.
+   - Run `GIT_PAGER=cat git push` — `git push --set-upstream origin <branch>` when the branch has no upstream — then verify that `git rev-parse @{u}` equals `HEAD` and say so. Never `--force`, never `--force-with-lease`: a push that is still rejected is reported, not forced.
+   - The user can still reject an edit afterwards. The commit is public by then, so undo it with `git revert <sha>`, not a reset, and record what was declined: one line per undone edit in `AGENTS.declined.md` in the repository root (heading `# Declined instruction edits` when the file is new) — `- <YYYY-MM-DD> | <file> | <what the edit did, in one line> | reason: <the user's words, or "not given">` — committed together with the revert and pushed the same way.
+</param-branch>
+
