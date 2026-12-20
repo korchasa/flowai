@@ -12,10 +12,10 @@
  *
  * Mirrored in SRS (`FR-ACCEPT-CACHE`) and SDS §3.4.1.
  *
- * ## Cache-key algorithm (v2)
+ * ## Cache-key algorithm (v4)
  *
  *   cacheKey = sha256(canonicalJSON({
- *     version:        CACHE_ALGORITHM_VERSION,   // 2 — bump on algo change
+ *     version:        CACHE_ALGORITHM_VERSION,   // 4 — bump on algo change
  *     scenarioId:     scenario.id,
  *     ide:            "claude" | "cursor" | "codex" | "opencode",
  *     ideCliVersion:  "" | stdout of `<cli> --version` (2s probe, empty on failure),
@@ -29,8 +29,15 @@
  *     acpRegistry:    acpRegistryFingerprint(),  // hash of the ACP_AGENTS table
  *     inputs: sortedMap({
  *       "scenario:<relpath>":   fileHash(f) for f in scenario-dir (mod.ts + fixture/),
+ *       // behaviour scenarios only:
  *       "primitive:<relpath>":  fileHash(f) for f in primitive-dir, skipping acceptance-tests/,
  *       "pack.yaml":            fileHash(framework/<pack>/pack.yaml),
+ *       // trigger scenarios only (see "Trigger scenarios" below):
+ *       "skill.frontmatter:<relpath>": hash(frontmatter(SKILL.md)) for every skill
+ *                               the sandbox installs (core + pack + extraPacks),
+ *       "agent.frontmatter:<relpath>": hash(frontmatter(agent.md)) for every agent
+ *                               the sandbox installs,
+ *       // every scenario:
  *       "agents.template":      fileHash(framework/core/assets/AGENTS.template.md),
  *       "runner:<relpath>":     fileHash(f) for f in scripts/acceptance-tests/lib/**
  *                               (EXCLUDING *_test.ts) ∪ scripts/task-acceptance-tests.ts,
@@ -42,6 +49,33 @@
  * - `canonicalJSON` uses sorted keys, recursively. No trailing whitespace.
  * - All `<relpath>` segments are relative to the repo root (Deno.cwd()),
  *   forward-slash separated, so keys are portable across macOS/Linux.
+ *
+ * ## Trigger scenarios
+ *
+ * A trigger scenario (`acceptance-tests/trigger-{pos,adj,false}-N/`, whose
+ * checklist is nothing but the deterministic `skill_invoked` /
+ * `skill_not_invoked` items) measures one thing: which skill the agent picks
+ * for a query. That choice is made from what the agent sees BEFORE it opens a
+ * skill — the frontmatter (`name`, `description`) of every installed skill and
+ * agent, the root instruction file, the query — and the verdict is read off
+ * the trace, with no judge. So for these scenarios the key replaces the whole
+ * primitive directory with the frontmatter of everything the sandbox installs
+ * (`resolveAllowedPacks`, the same function `runner.ts` mounts packs with):
+ * a body edit to any skill keeps the key, a frontmatter edit to any installed
+ * skill or agent moves it, and a skill in a pack the scenario does not mount
+ * stays out. `pack.yaml` drops out too: the sandbox never receives it.
+ *
+ * The AGENTS template stays. `runner.ts` renders it into the sandbox root
+ * `AGENTS.md` (and `CLAUDE.md` on the claude arm) for every scenario, trigger
+ * ones included, and the IDE loads that file into context before the first
+ * turn. Its first rule, "Prefer the right skill", is a routing instruction.
+ *
+ * A file without frontmatter is hashed whole: Claude Code then describes the
+ * skill by the first paragraph of its body, so the body is what routing reads.
+ *
+ * A `trigger-*` directory whose checklist also carries a judge-graded item
+ * keeps the full behaviour key — the judge reads what the agent did after it
+ * loaded the skill, and that depends on the body.
  *
  * ## Drift invariant
  *
@@ -82,19 +116,30 @@
  * mentioned it. Fields the run does not consume (another arm's section,
  * `default_ides`) no longer invalidate anything; the arm itself is already in
  * the key as `ide`.
+ *
+ * ## v3 → v4
+ *
+ * v3 put the whole primitive directory into every key, trigger scenarios
+ * included. A rewrite of skill bodies and the AGENTS template on 2026-12
+ * left every description byte-identical, yet all 123 trigger verdicts had to
+ * be re-run, about 23M tokens. v4 keys a trigger scenario on the frontmatter
+ * of every installed skill and agent instead (see "Trigger scenarios").
+ * Behaviour scenarios keep the v3 inputs.
  */
 
-import { dirname, join, relative } from "@std/path";
+import { basename, dirname, join, relative } from "@std/path";
 import { walk } from "@std/fs/walk";
 import type { BenchmarkResult, BenchmarkScenario } from "./types.ts";
 import type { RunTokenUsage } from "./token_usage.ts";
 import { ACP_LIB_VERSION, acpRegistryFingerprint } from "./acp/registry.ts";
+import { resolveAllowedPacks } from "./runner.ts";
+import { DETERMINISTIC_SKILL_CHECK_IDS } from "./skill_invocation.ts";
 
 /** Cache file payload schema. Bump when the on-disk shape changes. */
 export const CACHE_SCHEMA_VERSION = 1;
 
 /** Cache-key algorithm version. Bump on algorithmic change to invalidate all entries. */
-export const CACHE_ALGORITHM_VERSION = 3;
+export const CACHE_ALGORITHM_VERSION = 4;
 
 /** Judge `reason` strings longer than this are truncated in the cache file. */
 export const MAX_REASON_LEN = 200;
@@ -193,26 +238,36 @@ export async function computeCacheKeyInputs(
     await hashDirectoryInto(scenarioDir, "scenario", hashInputs);
   }
 
-  // 2. Primitive directory (SKILL.md / agent.md + siblings). Skip benchmarks/
-  //    to avoid double-hashing scenario content and to avoid cross-talk
-  //    between unrelated sibling scenarios.
-  if (scenario.targetAgentPath) {
-    const primitiveDir = dirname(scenario.targetAgentPath);
-    await hashDirectoryInto(primitiveDir, "primitive", hashInputs, [
-      "acceptance-tests",
-    ]);
+  // 2–3. What the primitive contributes depends on what the scenario measures.
+  if (isRoutingOnlyTriggerScenario(scenario)) {
+    // Trigger scenario: only what the agent routes on — the frontmatter of
+    // every skill and agent the sandbox installs (see module docstring).
+    await hashInstalledFrontmatterInto(scenario, hashInputs);
+  } else {
+    // Behaviour scenario: the primitive directory (SKILL.md / agent.md +
+    // siblings) and the pack's pack.yaml. `acceptance-tests/` is skipped to
+    // avoid double-hashing scenario content and cross-talk between siblings.
+    if (scenario.targetAgentPath) {
+      await hashDirectoryInto(
+        dirname(scenario.targetAgentPath),
+        "primitive",
+        hashInputs,
+        ["acceptance-tests"],
+      );
+    }
+    if (scenario.pack) {
+      await hashFileInto(
+        join("framework", scenario.pack, "pack.yaml"),
+        "pack.yaml",
+        hashInputs,
+      );
+    }
   }
 
-  // 3. pack.yaml
-  if (scenario.pack) {
-    await hashFileInto(
-      join("framework", scenario.pack, "pack.yaml"),
-      "pack.yaml",
-      hashInputs,
-    );
-  }
-
-  // 4. AGENTS.template.md (runtime template rendered by runner.ts).
+  // 4. AGENTS.template.md (runtime template rendered by runner.ts). Kept for
+  //    trigger scenarios too: it becomes the sandbox's root AGENTS.md /
+  //    CLAUDE.md, which the IDE loads before the first turn, and it carries
+  //    the "Prefer the right skill" routing rule.
   await hashFileInto(
     join("framework", "core", "assets", "AGENTS.template.md"),
     "agents.template",
@@ -377,6 +432,118 @@ export function resultFromCache(
     checklistResults: entry.result.checklistResults,
     logs: "(cached)",
   };
+}
+
+/** Directory name of a trigger scenario (FR-ACCEPT.TRIGGER layout). */
+const TRIGGER_SCENARIO_DIR = /^trigger-(pos|adj|false)-\d+$/;
+
+/**
+ * Is this a trigger scenario whose verdict is the routing decision alone?
+ *
+ * Two conditions, both required: the scenario lives in a
+ * `trigger-{pos,adj,false}-N/` directory (the FR-ACCEPT.TRIGGER layout), and
+ * every checklist item is a deterministic skill-invocation item. The second
+ * keeps the narrow key away from a trigger directory that also asks the judge
+ * something — the judge reads what the agent did after loading the skill, and
+ * that depends on the skill's body.
+ */
+export function isRoutingOnlyTriggerScenario(
+  scenario: Pick<BenchmarkScenario, "fixturePath" | "checklist">,
+): boolean {
+  if (!scenario.fixturePath) return false;
+  const dir = basename(dirname(scenario.fixturePath));
+  if (!TRIGGER_SCENARIO_DIR.test(dir)) return false;
+  return scenario.checklist.length > 0 &&
+    scenario.checklist.every((i) => DETERMINISTIC_SKILL_CHECK_IDS.has(i.id));
+}
+
+/**
+ * The part of a skill or agent file the IDE shows before the file is opened:
+ * the leading YAML frontmatter block, delimiters included. A file without one
+ * is returned whole — Claude Code then describes the skill by the first
+ * paragraph of its body, so the body is what routing reads.
+ */
+export function routingFrontmatter(text: string): string {
+  const m = text.match(/^---\r?\n[\s\S]*?\r?\n---[ \t]*(\r?\n|$)/);
+  return m ? m[0] : text;
+}
+
+/**
+ * Hashes the routing frontmatter of every skill and agent the sandbox of
+ * `scenario` installs. Mirrors `copyFrameworkToIdeDir`: packs come from
+ * `resolveAllowedPacks` (all packs when the scenario has none), a directory
+ * without `pack.yaml` is not a pack, skills are `skills/<name>/SKILL.md`,
+ * agents are `agents/*.md`.
+ */
+async function hashInstalledFrontmatterInto(
+  scenario: BenchmarkScenario,
+  out: Record<string, string>,
+): Promise<void> {
+  const frameworkDir = "framework";
+  const allowed = resolveAllowedPacks(scenario.pack, scenario.extraPacks);
+  const packs: string[] = [];
+  try {
+    for await (const e of Deno.readDir(frameworkDir)) {
+      if (e.isDirectory) packs.push(e.name);
+    }
+  } catch (_) {
+    return; // No framework dir → nothing is installed.
+  }
+  for (const pack of packs) {
+    if (allowed && !allowed.includes(pack)) continue;
+    const packDir = join(frameworkDir, pack);
+    try {
+      await Deno.stat(join(packDir, "pack.yaml"));
+    } catch (_) {
+      continue; // Not a pack — copyFrameworkToIdeDir skips it too.
+    }
+    for (const name of await listEntries(join(packDir, "skills"), "dir")) {
+      await hashFrontmatterInto(
+        join(packDir, "skills", name, "SKILL.md"),
+        "skill.frontmatter",
+        out,
+      );
+    }
+    for (const name of await listEntries(join(packDir, "agents"), "file")) {
+      if (!name.endsWith(".md")) continue;
+      await hashFrontmatterInto(
+        join(packDir, "agents", name),
+        "agent.frontmatter",
+        out,
+      );
+    }
+  }
+}
+
+async function listEntries(
+  dir: string,
+  kind: "dir" | "file",
+): Promise<string[]> {
+  const names: string[] = [];
+  try {
+    for await (const e of Deno.readDir(dir)) {
+      if (kind === "dir" ? e.isDirectory : e.isFile) names.push(e.name);
+    }
+  } catch (_) {
+    // Missing directory → contributes nothing.
+  }
+  return names;
+}
+
+async function hashFrontmatterInto(
+  path: string,
+  prefix: string,
+  out: Record<string, string>,
+): Promise<void> {
+  let text: string;
+  try {
+    text = await Deno.readTextFile(path);
+  } catch (_) {
+    return; // Missing file → contributes nothing.
+  }
+  out[`${prefix}:${normalize(path)}`] = await sha256Hex(
+    routingFrontmatter(text),
+  );
 }
 
 // ---------------------------------------------------------------------------
