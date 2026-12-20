@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.16.17](https://github.com/korchasa/flowai/compare/v0.16.16...v0.16.17) (2026-12-20)
+
+
+### Features
+
+* **core:** rename ship-task skill to ship-from-plan ([dc96d25](https://github.com/korchasa/flowai/commit/dc96d253362e813b37259bfbb7990cf3f5d43c2f))
+
+
+### Agent Changes
+
+* fmt.exclude covers only fixture dirs, scenario mod.ts is formatted ([6940cdb](https://github.com/korchasa/flowai/commit/6940cdb3b96bd705d773a2b5ed74ee10cc801ef3))
+
 ### [0.16.16](https://github.com/korchasa/flowai/compare/v0.16.15...v0.16.16) (2026-12-20)
 
 
