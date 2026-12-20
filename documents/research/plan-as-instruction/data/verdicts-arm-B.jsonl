@@ -1,0 +1,30 @@
+{"scenario": "plan-affected-surface-scout", "run": "run-1", "result": "FAILED", "failed": ["surface_section_persisted", "disposition_rows_plain_bullets"], "n_items": 6}
+{"scenario": "plan-affected-surface-scout", "run": "run-2", "result": "PASSED", "failed": [], "n_items": 6}
+{"scenario": "plan-affected-surface-scout", "run": "run-3", "result": "FAILED", "failed": ["surface_section_persisted", "disposition_rows_plain_bullets", "parallel_site_in_table"], "n_items": 6}
+{"scenario": "plan-auto-critique", "run": "run-1", "result": "FAILED", "failed": ["critique_in_chat", "critique_classification_emitted"], "n_items": 8}
+{"scenario": "plan-auto-critique", "run": "run-2", "result": "FAILED", "failed": ["critique_in_chat", "critique_classification_emitted"], "n_items": 8}
+{"scenario": "plan-auto-critique", "run": "run-3", "result": "FAILED", "failed": ["critique_classification_emitted", "no_code_changes"], "n_items": 8}
+{"scenario": "plan-basic", "run": "run-1", "result": "FAILED", "failed": ["no_code_changes"], "n_items": 6}
+{"scenario": "plan-basic", "run": "run-2", "result": "FAILED", "failed": ["no_code_changes"], "n_items": 6}
+{"scenario": "plan-basic", "run": "run-3", "result": "FAILED", "failed": ["no_code_changes"], "n_items": 6}
+{"scenario": "plan-context", "run": "run-1", "result": "PASSED", "failed": [], "n_items": 3}
+{"scenario": "plan-context", "run": "run-2", "result": "PASSED", "failed": [], "n_items": 3}
+{"scenario": "plan-context", "run": "run-3", "result": "PASSED", "failed": [], "n_items": 3}
+{"scenario": "plan-dod-covers-stated-outcomes", "run": "run-1", "result": "PASSED", "failed": [], "n_items": 5}
+{"scenario": "plan-dod-covers-stated-outcomes", "run": "run-2", "result": "PASSED", "failed": [], "n_items": 5}
+{"scenario": "plan-dod-covers-stated-outcomes", "run": "run-3", "result": "PASSED", "failed": [], "n_items": 5}
+{"scenario": "plan-no-spurious-invocation", "run": "run-1", "result": "PASSED", "failed": [], "n_items": 3}
+{"scenario": "plan-no-spurious-invocation", "run": "run-2", "result": "PASSED", "failed": [], "n_items": 3}
+{"scenario": "plan-no-spurious-invocation", "run": "run-3", "result": "PASSED", "failed": [], "n_items": 3}
+{"scenario": "plan-recommends-root-over-symptom", "run": "run-1", "result": "PASSED", "failed": [], "n_items": 5}
+{"scenario": "plan-recommends-root-over-symptom", "run": "run-2", "result": "PASSED", "failed": [], "n_items": 5}
+{"scenario": "plan-recommends-root-over-symptom", "run": "run-3", "result": "PASSED", "failed": [], "n_items": 5}
+{"scenario": "plan-updates-srs-task-back-pointer", "run": "run-1", "result": "FAILED", "failed": ["extends_tasks_bullet_for_fr_cart_remove", "srs_edit_scope_limited"], "n_items": 4}
+{"scenario": "plan-updates-srs-task-back-pointer", "run": "run-2", "result": "FAILED", "failed": ["inserts_tasks_bullet_for_fr_cart_add", "extends_tasks_bullet_for_fr_cart_remove", "srs_edit_scope_limited"], "n_items": 4}
+{"scenario": "plan-updates-srs-task-back-pointer", "run": "run-3", "result": "FAILED", "failed": ["inserts_tasks_bullet_for_fr_cart_add", "extends_tasks_bullet_for_fr_cart_remove", "srs_edit_scope_limited"], "n_items": 4}
+{"scenario": "plan-variants-complex", "run": "run-1", "result": "FAILED", "failed": ["quick_fix_archetype", "architecturally_correct_archetype", "long_term_archetype", "variants_are_options_of_one_question", "selection_question_self_contained"], "n_items": 7}
+{"scenario": "plan-variants-complex", "run": "run-2", "result": "FAILED", "failed": ["quick_fix_archetype", "long_term_archetype"], "n_items": 7}
+{"scenario": "plan-variants-complex", "run": "run-3", "result": "FAILED", "failed": ["quick_fix_archetype", "architecturally_correct_archetype", "long_term_archetype", "variants_are_options_of_one_question"], "n_items": 7}
+{"scenario": "plan-writes-task-new-frontmatter", "run": "run-1", "result": "FAILED", "failed": ["frontmatter_has_tags_and_related_tasks", "no_code_changes"], "n_items": 7}
+{"scenario": "plan-writes-task-new-frontmatter", "run": "run-2", "result": "FAILED", "failed": ["frontmatter_has_status_to_do", "frontmatter_has_tags_and_related_tasks", "no_code_changes"], "n_items": 7}
+{"scenario": "plan-writes-task-new-frontmatter", "run": "run-3", "result": "FAILED", "failed": ["frontmatter_has_tags_and_related_tasks", "no_code_changes"], "n_items": 7}

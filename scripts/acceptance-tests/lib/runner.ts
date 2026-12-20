@@ -39,6 +39,11 @@ import {
 } from "./skill_invocation.ts";
 import { UserEmulator } from "./user_emulator.ts";
 import {
+  droppedSkills,
+  dropSkills,
+  installUserInstruction,
+} from "./experiment_arm.ts";
+import {
   addTokens,
   EMPTY_TOKENS,
   formatTokens,
@@ -305,6 +310,7 @@ async function prepareSandboxFiles(
   if (adapter.ide === "claude") {
     await registerClaudeSandboxHooks(dotCursorPath);
   }
+  await dropSkills(dotCursorPath);
 
   // 1.7 Append sandbox permissions to .claude/CLAUDE.md so the agent
   //     doesn't treat the copied framework as a read-only production dir
@@ -405,7 +411,7 @@ export async function initSandboxGit(
   });
 
   // Sanity check: verify target skill is actually mounted in sandbox.
-  if (scenario.skill) {
+  if (scenario.skill && !droppedSkills().includes(scenario.skill)) {
     const skillMdPath = join(
       sandboxPath,
       adapter.configDir,
@@ -660,6 +666,7 @@ async function runAgentWithTimeout(
   const adapterEnv = options.adapter.prepareWorkspace
     ? await options.adapter.prepareWorkspace(sandboxPath)
     : {};
+  if (adapterEnv.HOME) await installUserInstruction(adapterEnv.HOME);
 
   // Codex dispatches only the roles under `CODEX_HOME/agents/*.toml`; the
   // `.md` agents copied into `<sandbox>/.codex/agents/` are invisible to

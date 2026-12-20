@@ -19,6 +19,11 @@
  */
 import { join } from "@std/path";
 import { loadConfig } from "./acceptance-tests/lib/llm.ts";
+import {
+  experimentIds,
+  rewriteSkillName,
+  rewriteSlashQuery,
+} from "./acceptance-tests/lib/experiment_arm.ts";
 import { closeJudgeSessions } from "./acceptance-tests/lib/judge_transport.ts";
 import {
   acquireBenchmarkLock,
@@ -77,11 +82,21 @@ async function main() {
   await acquireBenchmarkLock(lockFile);
 
   const allScenarios = await discoverScenarios();
-  const scenariosToRun = selectScenarios(
+  let scenariosToRun = selectScenarios(
     allScenarios,
     setup.filter,
     setup.skillOverride,
   );
+  const expIds = experimentIds();
+  if (expIds.length > 0) {
+    scenariosToRun = scenariosToRun.filter((s) => expIds.includes(s.id));
+  }
+  const rewriteSkill = rewriteSkillName();
+  if (rewriteSkill) {
+    for (const s of scenariosToRun) {
+      s.userQuery = rewriteSlashQuery(s.userQuery, rewriteSkill);
+    }
+  }
 
   printRunHeader(setup, scenariosToRun.length);
 
