@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.16.15](https://github.com/korchasa/flowai/compare/v0.16.14...v0.16.15) (2026-12-20)
+
+
+### Bug Fixes
+
+* **write-agent-benchmarks:** drop the broken config.json link ([c3ba395](https://github.com/korchasa/flowai/commit/c3ba3955b7d4aa7450a65d6f3516582fcc14cffc))
+
+
+### Agent Changes
+
+* match timeout and model facts in dev instructions to the code ([b9020a7](https://github.com/korchasa/flowai/commit/b9020a72872d6af9c5a862191fe7a37d19df5912))
+
 ### [0.16.14](https://github.com/korchasa/flowai/compare/v0.16.13...v0.16.14) (2026-12-20)
 
 
