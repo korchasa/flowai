@@ -11,11 +11,11 @@ All commands run from the repo root. FR-BENCH-SWE; CLI: `scripts/benchmark.ts` (
 
 ```sh
 deno run -A scripts/benchmark.ts run --arm flowai --instance <id> \
-  --out scripts/benchmark/runs/<run-id>/flowai/<id> --step-timeout 1200000 \
+  --out scripts/benchmark/runs/<run-id>/flowai/<id> \
   > scripts/benchmark/runs/<run-id>/flowai-<id>.console.log 2>&1
 ```
 
-- `--arm baseline | flowai`; `--model` defaults to `sonnet`.
+- `--arm baseline | flowai`; `--model` defaults to `claude-sonnet-5-5` (`DEFAULT_BENCH_MODEL`); `--step-timeout` defaults to the 40-minute `SESSION_BUDGET_MS` (both in `scripts/benchmark/run.ts`).
 - Baseline is normally NOT re-run — reuse the latest same-harness baseline report from `documents/benchmarks/`.
 
 ## Resumable orchestrator pattern

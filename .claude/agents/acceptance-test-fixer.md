@@ -99,16 +99,18 @@ userQuery = "Create a skill in .cursor/skills/ ...";
 
 ## Category 5: Timeout / Step Limit
 
-**Symptoms**: Agent output truncated. Error about timeout. Agent didn't finish its workflow.
+**Symptoms**: Agent output truncated. Log line `Global scenario timeout after <N>ms`, agent exit code `124`. Agent didn't finish its workflow, or the simulated user's last reply was never sent.
 
-**Root cause**: Default `stepTimeoutMs` (60s) or `maxSteps` (10) too low for complex scenarios.
+**Root cause**: One of the two limits the runner enforces (`scripts/acceptance-tests/lib/runner.ts`) is too low for the scenario:
+- `totalTimeoutMs` — wall-clock budget for the whole scenario, default `900_000` (15 min). On expiry the runner kills the agent and judges the partial evidence.
+- `maxSteps` — number of conversation turns (the first prompt plus each simulated-user reply), default `10` (`scripts/acceptance-tests/lib/acp/acp_agent.ts`).
 
-**Fix**: Increase based on complexity:
+`stepTimeoutMs` is declared in `types.ts` but the acceptance runner does not read it; setting it changes nothing.
+
+**Fix**: Raise the limit that fired, on the scenario class:
 ```typescript
-stepTimeoutMs = 120_000;  // simple scenarios
-stepTimeoutMs = 180_000;  // moderate (multi-file, git operations)
-stepTimeoutMs = 300_000;  // complex (vision, large codebases)
-maxSteps = 15;            // multi-turn conversations
+totalTimeoutMs = 1_800_000; // long scenarios (large fixtures, many git operations)
+maxSteps = 15;              // multi-turn conversations with a simulated user
 ```
 
 ## Category 6: Missing Fixtures
