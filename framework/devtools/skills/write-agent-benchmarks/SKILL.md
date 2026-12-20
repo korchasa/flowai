@@ -205,16 +205,16 @@ Execution scenarios prove "when skill X runs, it works." They do not prove that 
 ### Scope and shape
 
 - **Applies to:** every skill under `framework/<pack>/skills/*`. Every workflow primitive is an agent-invocable skill, so none is out of scope.
-- **Per skill:** exactly 3 scenarios — 1 positive, 1 adjacent-negative, 1 false-use-negative.
+- **Per skill:** exactly 1 positive (required); at most 1 adjacent-negative and at most 1 false-use-negative (both optional). Write a negative only when a real request could plausibly route to this skill by mistake — a genuine neighbour, or the boundary between two skills. Never write one whose query is plainly off-domain (only a shared word links it to the skill, e.g. "ship it" for a shipping skill), or one that has to forbid the skill ("just explain", "don't commit anything"): the first cannot fail, the second tests the ban in the query instead of the description. A ban that IS the boundary is fine — "review my changes, don't commit" for a review-then-commit skill whose neighbour only reviews.
 - **Layout:** sibling folders to existing scenarios:
   ```
   framework/<pack>/skills/<skill-id>/acceptance-tests/
-    trigger-pos-1/mod.ts
-    trigger-adj-1/mod.ts
-    trigger-false-1/mod.ts
+    trigger-pos-1/mod.ts      # required
+    trigger-adj-1/mod.ts      # optional
+    trigger-false-1/mod.ts    # optional
   ```
 - **Scenario id:** `<skill-id>-trigger-<pos|adj|false>-1` (the trailing `-1` is preserved for backward compatibility with trace tooling; only `n=1` is permitted).
-- **Coverage check:** `scripts/check-trigger-coverage.ts` (wired into `deno task check`) fails if any of the 3 are missing, or if stray `trigger-{type}-{2,3,...}` directories exist.
+- **Coverage check:** `scripts/check-trigger-coverage.ts` (wired into `deno task check`) fails if the positive is missing, if an existing trigger directory has no `mod.ts`, or if stray `trigger-{type}-{2,3,...}` directories exist. It does not judge whether a negative's query is a genuine neighbour — that is on the author.
 
 ### Picking queries
 

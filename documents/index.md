@@ -11,7 +11,7 @@ Agent-maintained navigation aggregator across all linkable artifacts (FR / SDS /
 - [REF:fr:accept.acp | FR-ACCEPT.ACP] — Replaced per-IDE direct-CLI adapters in the acceptance runner with a single Agent Client Protocol (ACP) client + data-only agent registry; ACP is the only transport; absorbs the bespoke OpenCode adapter. — [x]
 - [REF:fr:accept.opencode | FR-ACCEPT.OPENCODE] — SUPERSEDED by FR-ACCEPT.ACP: OpenCode parity reached via the `ACP_AGENTS.opencode` registry row, not a hand-written OpencodeAdapter. — [x]
 - [REF:fr:accept.rules | FR-ACCEPT.RULES] — Pack-level acceptance tests (framework/core/acceptance-tests/agents-rules-*/) that verify agents follow AGENTS.md template rules on a real project fixture (ai-skel-ts). — [ ]
-- [REF:fr:accept.trigger | FR-ACCEPT.TRIGGER] — Skill description-matching verified by 3 trigger scenarios per skill — [x]
+- [REF:fr:accept.trigger | FR-ACCEPT.TRIGGER] — Skill description-matching verified by one positive trigger scenario per skill, plus negatives only for genuine neighbours — [x]
 - [REF:fr:adapt | FR-ADAPT] — On-demand adaptation of installed framework primitives to project specifics — [ ]
 - [REF:fr:adapt.agents | FR-ADAPT.AGENTS] — Scans installed agents in IDE config dirs. — [ ]
 - [REF:fr:adapt.assets | FR-ADAPT.ASSETS] — Reads asset mapping from pack.yaml or uses default mapping. — [ ]
