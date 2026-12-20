@@ -52,7 +52,7 @@ The rules below describe **what the generator emits** and what its canon validat
 8. **Atom phrasing — anchor pronouns explicitly** _(authoring rule)_: LLM-driven execution resolves pronouns like "SAME / above / earlier / this" against the most recent context entry, which may differ from the human-intended antecedent. When writing or editing atoms:
    - "Run the SAME command" → "Run the SAME `test`/`check` command from step 2a"
    - "as above" → "as in step N"
-   - "this directory" → "the session-id'd scratch dir from Rule 11"
+   - "this directory" → "the session-id'd scratch dir from Rule 10"
    - "the same way" → name the prior step explicitly.
    Verify via acceptance tests: every step that says "SAME / above / earlier" should have at least one scenario covering execution under that step. The `review-no-change-no-alarm` scenario caught exactly this ambiguity in the JiT-subset Step 2b (the agent re-interpreted "SAME command" as the JiT-tests, not the project test command).
 9. **No wrapper-level params** _(machine-enforced)_: `_params:` blocks are allowed only inside `framework/atoms/*.md`. Declaring `_params:` in a `framework/composites/*.md` wrapper frontmatter makes the generator fail with `wrappers MUST NOT declare _params: (use atom-level params instead)` (see `scripts/generate-skill-composites.ts` function `renderCompositeTarget`). Architectural consequence: composites CANNOT be parametrized at the wrapper level (e.g., "ship with-or-without Plan phase via a flag"). When a new SDLC-cycle variant is needed, add a separate composite to `framework/composites.yaml` (as `ship-task` sits next to `ship`) — that is the only supported model.

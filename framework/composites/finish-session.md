@@ -42,8 +42,7 @@ Finishing a session by hand is several separate acts, and the first one — chec
 6. **Nothing to commit is not a failure**: when the session changed no file, the Commit Phase reports "Nothing to commit". Treat that report as a completed Commit Phase and continue with the gate after it.
 7. **Archive is the last act**: nothing is written, run or edited after the session is archived. A session with a parent never archives itself: the parent reads its working file first and then archives it. Never imitate archiving by deleting or moving transcripts, branches, worktrees or project files.
 8. **Session Scope**: compare current `git status` with the git status snapshot from session start (available in system context). Files already modified/untracked at session start are outside the commit scope — note them but do not commit them. If unsure which changes are yours, ask the user before staging.
-9. **Planning**: use a task management tool (e.g. `todo_write`, `todowrite`, `Task`) to track all six phases as a single plan.
-10. **A child's work is the child's**: the parent never edits a child's code, ticks a child's checkboxes, or answers a child's question for the operator. It never merges or deletes a child's unmerged branch without the operator's word, and never removes a worktree that holds uncommitted files.
+9. **A child's work is the child's**: the parent never edits a child's code, ticks a child's checkboxes, or answers a child's question for the operator. It never merges or deletes a child's unmerged branch without the operator's word, and never removes a worktree that holds uncommitted files.
 </rules>
 
 ## Instructions
