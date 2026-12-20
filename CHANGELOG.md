@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.16.12](https://github.com/korchasa/flowai/compare/v0.16.11...v0.16.12) (2026-12-20)
+
+
+### Features
+
+* **session-status:** name the session, keep found work, set status the project's way ([bdf769b](https://github.com/korchasa/flowai/commit/bdf769b9876ff29efb8927c5be8002b51460bc6e))
+
 ### [0.16.11](https://github.com/korchasa/flowai/compare/v0.16.10...v0.16.11) (2026-12-20)
 
 
