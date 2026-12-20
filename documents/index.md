@@ -42,6 +42,7 @@ Agent-maintained navigation aggregator across all linkable artifacts (FR / SDS /
 - [REF:fr:doc-links | FR-DOC-LINKS] — Interconnectedness principle for documentation — [x]
 - [REF:fr:doc-lint | FR-DOC-LINT] — Documentation Health category in maintenance — [x]
 - [REF:fr:doc-rescue | FR-DOC-RESCUE] — Reflect surfaces decision passages for task capture — [x]
+- [REF:fr:doc-task-action-points | FR-DOC-TASK-ACTION-POINTS] — Action points kept current in every task file — [x]
 - [REF:fr:doc-task-context | FR-DOC-TASK-CONTEXT] — Plan skill loads related tasks into Step 2 — [x]
 - [REF:fr:doc-task-lifecycle | FR-DOC-TASK-LIFECYCLE] — Task status derived from DoD by commit skills — [x]
 - [REF:fr:doc-task-link | FR-DOC-TASK-LINK] — SRS-inline **Tasks:** back-pointer — [x]

@@ -206,7 +206,7 @@ Base workflows for development (commit, plan, review, push, ship, init, etc.). E
 - `setup-ai-ide-devcontainer` — AI IDE devcontainer setup
 - `configure-deno-commands` — configure Deno tasks
 - `tasks-overview` — current state of the project's tasks, archived ones hidden, via a project-local status script the agent writes for the project's own task storage
-- `write-gods-tasks` — the accepted task format (GODS: Goal, Overview, Definition of Done, Solution) and its file template
+- `write-gods-tasks` — the accepted task format (GODS: Goal, Overview, Definition of Done, Solution, opened by a list of action points kept current) and its file template
 
 **Agents:**
 - `console-expert` — complex console tasks and command execution

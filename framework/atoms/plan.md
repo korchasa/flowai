@@ -125,7 +125,7 @@ Binds on EVERY question you ask — the clarifying questions in Step 2 and the v
 
 5. **Detail Solution (S)** — execute immediately after user selects a variant
    - Re-read the task file you created in Step 3.
-   - Overwrite the `## Solution` section placeholder with concrete implementation steps for the selected variant (follow the project's accepted task format).
+   - Overwrite the `## Solution` placeholder with concrete steps for the selected variant and fill `## Action Points` with every Solution action, all unticked.
    - The Solution section MUST contain: files to create/modify, implementation approach, code structure, dependencies, error handling strategy (especially for async/callback conversions), and verification commands.
    - **CRITICAL**: You MUST write the updated content to the task file. Never leave Solution as a placeholder or comment.
    - When `### Affected Surface` exists: update its dispositions to the SELECTED variant — every `covered-by` must point at a step or DoD item of the chosen variant's Solution; items the chosen variant drops become `deferred — human choice` with a matching `## Follow-ups` entry.
