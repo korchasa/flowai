@@ -29,6 +29,7 @@ import {
   selectScenarios,
 } from "./acceptance-tests/lib/acceptance_discovery.ts";
 import { precheckCache } from "./acceptance-tests/lib/acceptance_cache_precheck.ts";
+import { applyArmQueries } from "./acceptance-tests/lib/experiment_arm.ts";
 import {
   buildExecutionContext,
   buildRuntimeSetup,
@@ -77,11 +78,11 @@ async function main() {
   await acquireBenchmarkLock(lockFile);
 
   const allScenarios = await discoverScenarios();
-  const scenariosToRun = selectScenarios(
+  const scenariosToRun = applyArmQueries(selectScenarios(
     allScenarios,
     setup.filter,
     setup.skillOverride,
-  );
+  ));
 
   printRunHeader(setup, scenariosToRun.length);
 

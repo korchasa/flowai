@@ -5,6 +5,7 @@ import {
   resolveSkillModel,
   transformAgent,
 } from "./cli-internals.ts";
+import { isSkillExcluded } from "./experiment_arm.ts";
 
 const TMP_DIR = join(Deno.cwd(), "tmp");
 
@@ -160,6 +161,7 @@ export async function copyFrameworkToIdeDir(
     try {
       for await (const skill of Deno.readDir(skillsDir)) {
         if (!skill.isDirectory) continue;
+        if (isSkillExcluded(skill.name)) continue; // experiment arm only
         const dstDir = join(ideConfigDir, "skills", skill.name);
         await copyRecursive(
           join(skillsDir, skill.name),

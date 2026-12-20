@@ -18,6 +18,7 @@
  * `ClaudeAdapter` that previously held a copy was retired with the ACP cutover).
  */
 import { basename, dirname, join, resolve } from "@std/path";
+import { writeArmUserInstructions } from "../experiment_arm.ts";
 
 /** Real-`$HOME` entries symlinked into the bench-home for OAuth/Keychain auth. */
 const ISOLATED_HOME_LINKS = [
@@ -71,6 +72,7 @@ export async function prepareAcpClaudeHome(
       }
     }
   }
+  await writeArmUserInstructions(benchHome); // experiment arm only
 
   return {
     HOME: benchHome,

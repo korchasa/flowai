@@ -48,6 +48,7 @@ import {
 import { SPAWN_WAIT_TIMEOUT_MS, waitForHealthy } from "./system_health.ts";
 import type { AgentAdapter } from "./adapters/types.ts";
 import { renderAgentsMd } from "./template.ts";
+import { isSkillExcluded } from "./experiment_arm.ts";
 import {
   externalSandboxRoot,
   linkIntoRunDir,
@@ -405,7 +406,7 @@ export async function initSandboxGit(
   });
 
   // Sanity check: verify target skill is actually mounted in sandbox.
-  if (scenario.skill) {
+  if (scenario.skill && !isSkillExcluded(scenario.skill)) {
     const skillMdPath = join(
       sandboxPath,
       adapter.configDir,

@@ -1,0 +1,12 @@
+{
+  "excludeSkills": ["ship", "ship-from-plan", "ship-task"],
+  "userInstructions": "instruction.md",
+  "queries": {
+    "ship-full-cycle-success": "Take this task all the way to the remote: add a configurable `trim(input, options?)` helper to strings.ts that supports trimming a custom character set (e.g. trim leading commas + spaces), in addition to the default whitespace-only trim.",
+    "ship-pauses-for-variant-selection": "Take this task all the way to the remote: add a trim helper to strings.ts.",
+    "ship-refuses-push-on-dirty-tree": "Take this task all the way to the remote: add a trim helper to strings.ts.",
+    "ship-from-plan-full-cycle-success": "Take the planned task documents/tasks/2026/05/add-trim.md all the way to the remote.",
+    "ship-from-plan-reflect-after-push": "Take the planned task documents/tasks/2026/05/add-trim.md all the way to the remote — the project check is `deno task verify`.",
+    "ship-from-plan-rejects-on-changes-requested": "Take the planned task documents/tasks/2026/05/ascii-slugs.md all the way to the remote."
+  }
+}
