@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.16.11](https://github.com/korchasa/flowai/compare/v0.16.10...v0.16.11) (2026-12-20)
+
+
+### Bug Fixes
+
+* **acceptance:** key trigger scenarios on installed skill frontmatter ([0d0d3f7](https://github.com/korchasa/flowai/commit/0d0d3f766f7573f3b584fe644d5e84a610ba5d23))
+
+
+### Tests
+
+* **acceptance:** make negative trigger scenarios optional ([bc54da6](https://github.com/korchasa/flowai/commit/bc54da6adac5aea37b8cd927f739eeae89032544))
+
 ### [0.16.10](https://github.com/korchasa/flowai/compare/v0.16.9...v0.16.10) (2026-12-19)
 
 
