@@ -75,6 +75,7 @@ review gate those primitives carry.
   - Benchmark: `commit-trigger-pos-1`, `commit-trigger-adj-1`, `commit-trigger-false-1`, `review-and-commit-trigger-pos-1`, `review-and-commit-trigger-adj-1`, `review-and-commit-trigger-false-1`, `reflect-gate-trigger-pos-1`, `reflect-gate-trigger-adj-1`, `reflect-gate-trigger-false-1`
   - Evidence: `deno task acceptance-tests -f <scenario-id>` passes for each of the nine
     (2026-10-02: codex 9/9; Claude 9/9 on the final descriptions. Earlier, before the descriptions were cut to 250 characters, `reflect-gate-trigger-pos-1` passed 2/3 on Claude with `-n 3`.)
+  - Note (2026-12-20): `commit-trigger-false-1` was removed when FR-ACCEPT.TRIGGER made negative trigger scenarios optional (its query forbade the skill outright); the verdict above stays as recorded, and the command no longer finds that scenario.
 - [x] FR-PACKS.AGENT-COMMIT: SRS, SDS, README and both `AGENTS.md` no longer cite the three as user-only examples.
   - Evidence: `grep -n -E 'commands/(commit|review-and-commit|reflect-gate)' documents/requirements.md documents/design.md README.md AGENTS.md framework/AGENTS.md` prints nothing
 

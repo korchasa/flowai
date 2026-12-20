@@ -153,6 +153,7 @@ Union of the scout's list and the planner's own enumeration, with dispositions:
 - [x] FR-TASK-OVERVIEW: trigger coverage — the skill activates on "what tasks are open / current task state" questions and stays silent on planning a task (`plan`) and on editing a task's status by hand.
   - Test: `Benchmark: tasks-overview-trigger-pos-1`, `tasks-overview-trigger-adj-1`, `tasks-overview-trigger-false-1`
   - Evidence: `deno run -A scripts/check-trigger-coverage.ts && deno task acceptance-tests -f tasks-overview-trigger`
+  - Note (2026-12-20): `tasks-overview-trigger-false-1` was removed when FR-ACCEPT.TRIGGER made negative trigger scenarios optional (its query forbade the skill outright); the verdict above stays as recorded, and the command no longer finds that scenario.
 - [x] FR-TASK-OVERVIEW: add the `### FR-TASK-OVERVIEW` section to the SRS with `**Acceptance:**` filled, the SDS §3.24 section plus the §3.0 inventory entry (core 11 → 12, pack-wide total 43 → 44 / standalone 41 → 42), and the README §Packs core skill line.
   - Test: `scripts/check-salp.ts` (anchor resolves), `scripts/check-fr-coverage.ts` verdict `COVERED`
   - Evidence: `deno run -A scripts/check-salp.ts && deno run -A scripts/check-fr-coverage.ts FR-TASK-OVERVIEW | grep -q "Verdict: COVERED" && grep -n "tasks-overview" README.md documents/design.md && grep -n "Skills: 44" documents/design.md`

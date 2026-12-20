@@ -1,118 +1,111 @@
 import { assertEquals } from "@std/assert";
 import { join } from "@std/path";
 import {
-  expectedTriggerDirs,
+  allowedTriggerDirs,
+  requiredTriggerDirs,
   validateAllTriggerCoverage,
   validateNoPositiveTrigger,
   validateSkillTriggerCoverage,
 } from "./check-trigger-coverage.ts";
 
-Deno.test("expectedTriggerDirs returns the 3 canonical names in order", () => {
-  assertEquals(expectedTriggerDirs(), [
+/** Creates `<skillDir>/acceptance-tests/<name>/mod.ts` for each name. */
+async function writeScenarios(
+  skillDir: string,
+  names: string[],
+): Promise<void> {
+  for (const name of names) {
+    const dir = join(skillDir, "acceptance-tests", name);
+    await Deno.mkdir(dir, { recursive: true });
+    await Deno.writeTextFile(join(dir, "mod.ts"), "// stub\n");
+  }
+}
+
+async function withTmp(fn: (tmp: string) => Promise<void>): Promise<void> {
+  const tmp = await Deno.makeTempDir();
+  try {
+    await fn(tmp);
+  } finally {
+    await Deno.remove(tmp, { recursive: true });
+  }
+}
+
+Deno.test("requiredTriggerDirs is the positive trigger only", () => {
+  assertEquals(requiredTriggerDirs(), ["trigger-pos-1"]);
+});
+
+Deno.test("allowedTriggerDirs lists the positive and the two optional negatives in order", () => {
+  assertEquals(allowedTriggerDirs(), [
     "trigger-pos-1",
     "trigger-adj-1",
     "trigger-false-1",
   ]);
 });
 
-Deno.test("validateSkillTriggerCoverage: complete skill returns no errors", async () => {
-  const tmp = await Deno.makeTempDir();
-  try {
-    const benchDir = join(tmp, "acceptance-tests");
-    for (const dir of expectedTriggerDirs()) {
-      await Deno.mkdir(join(benchDir, dir), { recursive: true });
-      await Deno.writeTextFile(join(benchDir, dir, "mod.ts"), "// stub\n");
-    }
-    const errors = await validateSkillTriggerCoverage(
-      "core",
-      "foo",
-      tmp,
-    );
-    assertEquals(errors, []);
-  } finally {
-    await Deno.remove(tmp, { recursive: true });
-  }
+Deno.test("validateSkillTriggerCoverage: positive plus both negatives returns no errors", async () => {
+  await withTmp(async (tmp) => {
+    await writeScenarios(tmp, allowedTriggerDirs());
+    assertEquals(await validateSkillTriggerCoverage("core", "foo", tmp), []);
+  });
 });
 
-Deno.test("validateSkillTriggerCoverage: missing one scenario reports one error", async () => {
-  const tmp = await Deno.makeTempDir();
-  try {
-    const benchDir = join(tmp, "acceptance-tests");
-    const required = expectedTriggerDirs();
-    // Create all but one
-    for (const dir of required.slice(0, -1)) {
-      await Deno.mkdir(join(benchDir, dir), { recursive: true });
-      await Deno.writeTextFile(join(benchDir, dir, "mod.ts"), "// stub\n");
-    }
-    const errors = await validateSkillTriggerCoverage(
-      "core",
-      "foo",
-      tmp,
-    );
+Deno.test("validateSkillTriggerCoverage: positive alone is enough — negatives are optional", async () => {
+  await withTmp(async (tmp) => {
+    await writeScenarios(tmp, ["trigger-pos-1"]);
+    assertEquals(await validateSkillTriggerCoverage("core", "foo", tmp), []);
+  });
+});
+
+Deno.test("validateSkillTriggerCoverage: positive with one negative returns no errors", async () => {
+  await withTmp(async (tmp) => {
+    await writeScenarios(tmp, ["trigger-pos-1", "trigger-adj-1"]);
+    assertEquals(await validateSkillTriggerCoverage("core", "foo", tmp), []);
+  });
+});
+
+Deno.test("validateSkillTriggerCoverage: missing positive is reported even when negatives exist", async () => {
+  await withTmp(async (tmp) => {
+    await writeScenarios(tmp, ["trigger-adj-1", "trigger-false-1"]);
+    const errors = await validateSkillTriggerCoverage("core", "foo", tmp);
     assertEquals(errors.length, 1);
-    assertEquals(errors[0].missing, required[required.length - 1]);
+    assertEquals(errors[0].missing, "trigger-pos-1");
     assertEquals(errors[0].pack, "core");
     assertEquals(errors[0].skill, "foo");
-  } finally {
-    await Deno.remove(tmp, { recursive: true });
-  }
+  });
 });
 
-Deno.test("validateSkillTriggerCoverage: dir without mod.ts counts as missing", async () => {
-  const tmp = await Deno.makeTempDir();
-  try {
-    const benchDir = join(tmp, "acceptance-tests");
-    for (const dir of expectedTriggerDirs()) {
-      await Deno.mkdir(join(benchDir, dir), { recursive: true });
+Deno.test("validateSkillTriggerCoverage: a trigger dir without mod.ts is reported, required or optional", async () => {
+  await withTmp(async (tmp) => {
+    for (const dir of allowedTriggerDirs()) {
+      await Deno.mkdir(join(tmp, "acceptance-tests", dir), { recursive: true });
     }
-    // No mod.ts written for any of them
-    const errors = await validateSkillTriggerCoverage(
-      "core",
-      "foo",
-      tmp,
-    );
-    assertEquals(errors.length, 3);
-  } finally {
-    await Deno.remove(tmp, { recursive: true });
-  }
+    const errors = await validateSkillTriggerCoverage("core", "foo", tmp);
+    assertEquals(errors.map((e) => e.missing).sort(), [
+      "trigger-adj-1",
+      "trigger-false-1",
+      "trigger-pos-1",
+    ]);
+  });
 });
 
-Deno.test("validateSkillTriggerCoverage: misnamed trigger-* dir is reported", async () => {
-  const tmp = await Deno.makeTempDir();
-  try {
-    const benchDir = join(tmp, "acceptance-tests");
-    for (const dir of expectedTriggerDirs()) {
-      await Deno.mkdir(join(benchDir, dir), { recursive: true });
-      await Deno.writeTextFile(join(benchDir, dir, "mod.ts"), "// stub\n");
-    }
-    // Add a bogus trigger-* directory
-    await Deno.mkdir(join(benchDir, "trigger-extra-1"), { recursive: true });
-    await Deno.writeTextFile(
-      join(benchDir, "trigger-extra-1", "mod.ts"),
-      "// stub\n",
-    );
-    const errors = await validateSkillTriggerCoverage(
-      "core",
-      "foo",
-      tmp,
-    );
-    assertEquals(errors.length, 1);
-    assertEquals(errors[0].missing, "trigger-extra-1");
-  } finally {
-    await Deno.remove(tmp, { recursive: true });
-  }
+Deno.test("validateSkillTriggerCoverage: misnamed and second-index trigger dirs are reported", async () => {
+  await withTmp(async (tmp) => {
+    await writeScenarios(tmp, [
+      "trigger-pos-1",
+      "trigger-extra-1",
+      "trigger-adj-2",
+      "trigger-false-3",
+    ]);
+    const errors = await validateSkillTriggerCoverage("core", "foo", tmp);
+    assertEquals(errors.map((e) => e.missing).sort(), [
+      "trigger-adj-2",
+      "trigger-extra-1",
+      "trigger-false-3",
+    ]);
+  });
 });
 
-Deno.test("validateAllTriggerCoverage: real framework dir has zero errors when all 117 scenarios present", async () => {
-  const errors = await validateAllTriggerCoverage("framework");
-  // This test passes once the bulk authoring step lands. Until then the message
-  // surface is informative; flip the assertion when scenarios are written.
-  for (const e of errors) {
-    assertEquals(typeof e.pack, "string");
-    assertEquals(typeof e.skill, "string");
-    assertEquals(typeof e.missing, "string");
-    assertEquals(typeof e.message, "string");
-  }
+Deno.test("validateAllTriggerCoverage: real framework dir has zero errors", async () => {
+  assertEquals(await validateAllTriggerCoverage("framework"), []);
 });
 
 Deno.test("validateAllTriggerCoverage: non-existent dir returns empty", async () => {
@@ -123,53 +116,33 @@ Deno.test("validateAllTriggerCoverage: non-existent dir returns empty", async ()
 });
 
 Deno.test("validateAllTriggerCoverage: tmp framework with one complete + one incomplete skill", async () => {
-  const tmp = await Deno.makeTempDir();
-  try {
+  await withTmp(async (tmp) => {
     const fw = join(tmp, "framework");
-    const completeSkill = join(fw, "core", "skills", "complete");
-    const incompleteSkill = join(
-      fw,
-      "core",
-      "skills",
-      "incomplete",
-    );
-    for (const dir of expectedTriggerDirs()) {
-      await Deno.mkdir(join(completeSkill, "acceptance-tests", dir), {
-        recursive: true,
-      });
-      await Deno.writeTextFile(
-        join(completeSkill, "acceptance-tests", dir, "mod.ts"),
-        "// stub\n",
-      );
-    }
-    await Deno.mkdir(incompleteSkill, { recursive: true });
+    await writeScenarios(join(fw, "core", "skills", "complete"), [
+      "trigger-pos-1",
+    ]);
+    await Deno.mkdir(join(fw, "core", "skills", "incomplete"), {
+      recursive: true,
+    });
 
     const errors = await validateAllTriggerCoverage(fw);
-    // 3 missing for the incomplete skill, 0 for the complete one
-    assertEquals(errors.length, 3);
-    for (const e of errors) {
-      assertEquals(e.skill, "incomplete");
-    }
-  } finally {
-    await Deno.remove(tmp, { recursive: true });
-  }
+    // Only the missing positive of the incomplete skill; negatives are optional.
+    assertEquals(errors.length, 1);
+    assertEquals(errors[0].skill, "incomplete");
+    assertEquals(errors[0].missing, "trigger-pos-1");
+  });
 });
 
 Deno.test("validateAllTriggerCoverage: scans unprefixed skill directories", async () => {
-  const tmp = await Deno.makeTempDir();
-  try {
+  await withTmp(async (tmp) => {
     const fw = join(tmp, "framework");
     await Deno.mkdir(join(fw, "core", "skills", "not-a-skill"), {
       recursive: true,
     });
     const errors = await validateAllTriggerCoverage(fw);
-    assertEquals(errors.length, 3);
-    for (const e of errors) {
-      assertEquals(e.skill, "not-a-skill");
-    }
-  } finally {
-    await Deno.remove(tmp, { recursive: true });
-  }
+    assertEquals(errors.length, 1);
+    assertEquals(errors[0].skill, "not-a-skill");
+  });
 });
 
 const EVIDENCE =
