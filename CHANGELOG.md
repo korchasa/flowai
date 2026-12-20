@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.16.13](https://github.com/korchasa/flowai/compare/v0.16.12...v0.16.13) (2026-12-20)
+
+
+### Bug Fixes
+
+* **acceptance:** stop judge and sandbox defects failing correct runs ([ca1dadc](https://github.com/korchasa/flowai/commit/ca1dadc9792e6b5870062223b9be201c2db24ffc))
+* **skills:** correct stale counts, step refs and paths in skill texts ([b1c7114](https://github.com/korchasa/flowai/commit/b1c7114d6cea73ba4ca832258f31c95848c9cd3b))
+
+
+### Code Refactoring
+
+* **framework:** rewrite instructions and skills in a plainer register ([1f16fc6](https://github.com/korchasa/flowai/commit/1f16fc6cbb5f29b76f836ba6775475d11ef5370a))
+
 ### [0.16.12](https://github.com/korchasa/flowai/compare/v0.16.11...v0.16.12) (2026-12-20)
 
 
