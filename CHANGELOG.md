@@ -2,6 +2,23 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.16.14](https://github.com/korchasa/flowai/compare/v0.16.13...v0.16.14) (2026-12-20)
+
+
+### Features
+
+* **tasks:** action points kept current in every task file ([5d7e1f9](https://github.com/korchasa/flowai/commit/5d7e1f947a1a8bae0f32e349f572e7e448539a37))
+
+
+### Tests
+
+* **push:** give the divergence scenario's peer clone a git identity ([402fd33](https://github.com/korchasa/flowai/commit/402fd33760ff20fc27dd4baa8924556d19e6e038))
+
+
+### Code Refactoring
+
+* **core:** drop the plan-tracking rule from short skills ([3fef777](https://github.com/korchasa/flowai/commit/3fef777fb744362fc893512ed11e456068d85f6a))
+
 ### [0.16.13](https://github.com/korchasa/flowai/compare/v0.16.12...v0.16.13) (2026-12-20)
 
 
