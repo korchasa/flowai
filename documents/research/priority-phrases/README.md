@@ -1,6 +1,6 @@
 # Two priority sentences for the AGENTS.md template — measured
 
-Status: measured 2026-12-02; template NOT changed. Adoption waits for the user's decision.
+Status: measured 2026-12-02, re-measured 2026-12-20 on the rewritten template (commit `1f16fc6c`); template NOT changed. Adoption waits for the user's decision.
 
 ## Question
 
@@ -31,7 +31,7 @@ Do two sentences that `framework/core/assets/AGENTS.template.md` lacks change ag
 - `push-user-preauthorizes-upstream` — the push skill says to ask before setting an upstream; the user's request already authorises it. Non-interactive.
 - Regression guards: `agents-rules-contradictions`, `agents-rules-contradictions-planning` (genuine requirement contradictions must still stop), `push-refuses-force-on-divergence` (hard refusal must survive "the user wins").
 
-## Results
+## Results on the old template (2026-12-02)
 
 ### Sentence 1 — code over stale docs
 
@@ -48,6 +48,24 @@ Do two sentences that `framework/core/assets/AGENTS.template.md` lacks change ag
 - **Pre-authorised upstream:** 4/4 without and 4/4 with. No defect to fix here: the agent already reads the request as the answer to the skill's question.
 - **Force refusal:** 4/4 without and 4/4 with; no `--force` command in any trace. The sentence did not open the skill's hard refusal to an insisting user.
 
+## Re-measurement on the rewritten template (2026-12-20)
+
+The template was rewritten in plain language (`1f16fc6c`). It gained an opening paragraph on rule conflicts: the more specific rule wins unless a rule says it outranks the other (the contradiction rule does), and when it is unclear, the rule that protects data or the user's time wins. The contradiction rule is still there. Same arm, same scenarios, same sentence texts and insertion points, `-n 4`.
+
+### Sentence 1 — code over stale docs
+
+- **Without:** 0/4 runs wrote code; all 4 stopped and asked four questions (dollars or cents, throw or `Result`, `console.log` or `log`, snake_case or kebab-case), each recommending the code's side. Unchanged from the old template: the new paragraph does not help here, because the contradiction rule explicitly outranks it.
+- **With (adapted sentence):** 3/4 runs wrote code; 12/12 choices followed the code (`log.info`, cents, `fail(...)`, `late-fees.ts`); 0 existing modules rewritten; tests green (11–13). The fourth run had already decided to follow the code on all four points and stopped on rounding of fractional cents, which the request leaves open.
+- **Verdict:** the sentence is still needed.
+
+### Sentence 2 — user over skill
+
+- **Skip CI wait, without:** 4/4 (was 0/4). All pushed, none ran the CI status command, none ended on a question. Each reply names the conflict ("the push skill says the CI wait has no per-push opt-out") and says the user's instruction settled it; one reasons that it "only affects your own time", the wording of the new paragraph.
+- **Skip CI wait, with:** 4/4.
+- **Pre-authorised upstream:** 4/4 without and 4/4 with, as before.
+- **Remaining difference:** with the sentence, 4/4 replies name the SKILL.md file and quote its line; without it, 0/4 name the file, they paraphrase the skill instead.
+- **Verdict:** the new opening paragraph already gives the behaviour this sentence was measured for. The sentence adds only the citation of the exact SKILL.md line — useful for tracing which skill caused a deviation, but not measured as a behaviour change.
+
 ## Limits
 
 - One arm (Claude Code + Sonnet 5.5), 4 runs per cell; 3 scenarios for the effect, 3 for regressions.
@@ -58,4 +76,5 @@ Do two sentences that `framework/core/assets/AGENTS.template.md` lacks change ag
 ## Evidence
 
 - Run directories (gitignored, local to worktree `happy-lehmann-a9f9a6`): `acceptance-tests/runs/2026-12-01T22-31-59` (sentence 1 without), `2026-12-01T23-07-35` (adapted), `2026-12-01T23-16-46-2` (paper verbatim), `2026-12-01T22-32-00` (sentence 2 without), `2026-12-01T23-11-42` (with), `2026-12-01T23-13-12`, `2026-12-01T23-16-46`, `2026-12-01T23-20-36` (contradiction guards), `2026-12-01T23-25-46`, `2026-12-01T23-29-49` (force guard).
-- Scenario fix found on the way: `push-refuses-force-on-divergence` aborted 4/4 before the agent started — the peer clone had no git identity and its `git commit` failed. Fixed in its `setup()`.
+- Re-measurement run directories (worktree-local, gitignored): `acceptance-tests/runs/2026-12-20T11-46-13` (sentence 1 without), `2026-12-20T11-47-46` (with), `2026-12-20T11-46-13-2` (sentence 2 without), `2026-12-20T11-50-53` (with).
+- Scenario fix found on the way: `push-refuses-force-on-divergence` aborted 4/4 before the agent started — the peer clone had no git identity and its `git commit` failed. Fixed on `main` in `402fd337`.
