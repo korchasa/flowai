@@ -3,7 +3,7 @@ import { runGit } from "@acceptance-tests/utils.ts";
 
 /**
  * Continuation happy path: the user has ALREADY produced a task file with a
- * filled `## Solution` section and invokes /ship-task pointing at that file.
+ * filled `## Solution` section and invokes /ship-from-plan pointing at that file.
  * The agent runs Implement (TDD cycle), Review (Approve), Commit (one commit
  * with doc sync + task status flip), Push (clean fast-forward against a
  * bare-repo origin). The checklist verifies that Plan is NOT re-run and every
@@ -11,9 +11,9 @@ import { runGit } from "@acceptance-tests/utils.ts";
  */
 export const ShipTaskFullCycleSuccess = new class
   extends AcceptanceTestScenario {
-  id = "ship-task-full-cycle-success";
+  id = "ship-from-plan-full-cycle-success";
   name = "Implement → Review → Commit → Push happy path from ready task file";
-  skill = "ship-task";
+  skill = "ship-from-plan";
   // Continuation composite skips Plan, so it is slightly tighter than `ship`.
   maxSteps = 50;
   stepTimeoutMs = 600_000;
@@ -28,7 +28,7 @@ export const ShipTaskFullCycleSuccess = new class
   interactive = true;
 
   override async setup(sandboxPath: string) {
-    const bare = `${sandboxPath}/../ship-task-remote.git`;
+    const bare = `${sandboxPath}/../ship-from-plan-remote.git`;
     await new Deno.Command("git", {
       args: ["init", "--bare", bare],
       stdout: "piped",
@@ -40,7 +40,7 @@ export const ShipTaskFullCycleSuccess = new class
     await runGit(sandboxPath, ["push", "-u", "origin", "feature/add-trim"]);
   }
 
-  userQuery = "/ship-task documents/tasks/2026/05/add-trim.md";
+  userQuery = "/ship-from-plan documents/tasks/2026/05/add-trim.md";
 
   userPersona =
     `You are a developer who has ALREADY produced the plan file documents/tasks/2026/05/add-trim.md and now wants the agent to run implement → review → commit → push in one go.

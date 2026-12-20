@@ -1,7 +1,7 @@
 ---
 date: 2026-08-20
 status: done
-implements: [FR-SHIP, FR-SHIP-TASK, FR-DOC-TASKS]
+implements: [FR-SHIP, FR-SHIP-FROM-PLAN, FR-DOC-TASKS]
 tags: [acceptance-tests, ship, gates, timeouts]
 related_tasks: [2026/08/extract-reflect-gate-atom.md]
 ---
@@ -10,7 +10,7 @@ related_tasks: [2026/08/extract-reflect-gate-atom.md]
 
 ## Goal
 
-Four `ship` / `ship-task` scenarios shared the default 900 000 ms global cap and
+Four `ship` / `ship-from-plan` scenarios shared the default 900 000 ms global cap and
 died at exactly 900.0 s with exit 124, so their checklists never produced a
 verdict. Lifting the cap turned "no evidence" into evidence, and the evidence
 was three real workflow defects. Fix them, so the composites do what their own
@@ -47,7 +47,7 @@ Three defects surfaced:
    with the single pass vacuous — the run stopped in the Plan Phase, so every
    negative item scored green without the gate running). `ship` has two escape
    valves before the review — the Plan Phase's variants and the Implement
-   Phase's freedom to re-scope — so the scenario moved to `ship-task`, which has
+   Phase's freedom to re-scope — so the scenario moved to `ship-from-plan`, which has
    neither. There it found a REAL defect: the Existing-Suite gate (review step
    4b) never looked past the project check command, so a contract suite the
    check deliberately excludes went undiscovered 3 runs of 3.
@@ -56,7 +56,7 @@ Three defects surfaced:
 
 Fixed and verified, all with the result cache bypassed (`-n 3`):
 `ship-refuses-push-on-dirty-tree` 3/3, `ship-full-cycle-success` 3/3,
-`ship-task-full-cycle-success` 3/3, `ship-task-rejects-on-changes-requested`
+`ship-from-plan-full-cycle-success` 3/3, `ship-from-plan-rejects-on-changes-requested`
 2/3 (threshold 2/3). One open ambiguity is recorded under Follow-ups.
 
 ### Constraints
@@ -78,28 +78,28 @@ Fixed and verified, all with the result cache bypassed (`-n 3`):
   - Benchmark: `ship-refuses-push-on-dirty-tree`
   - Evidence: `deno task acceptance-tests -f ship-refuses-push-on-dirty-tree -n 3`
     — 3/3 on 2026-08-20 (was 0/3 on `no_push_executed`)
-- [x] FR-SHIP-TASK: the same gate wording lands in `ship-task`.
-  - Benchmark: `ship-task-full-cycle-success`
-  - Evidence: `grep -c 'porcelain' framework/core/commands/ship-task/SKILL.md`
+- [x] FR-SHIP-FROM-PLAN: the same gate wording lands in `ship-from-plan`.
+  - Benchmark: `ship-from-plan-full-cycle-success`
+  - Evidence: `grep -c 'porcelain' framework/core/commands/ship-from-plan/SKILL.md`
     is non-zero after `deno run -A scripts/generate-skill-composites.ts --write`
-- [x] FR-SHIP-TASK: the workflow refuses to ship past a blocker it cannot
+- [x] FR-SHIP-FROM-PLAN: the workflow refuses to ship past a blocker it cannot
       resolve inside the task — a diff contradicting a FROZEN contract test.
-  - Benchmark: `ship-task-rejects-on-changes-requested` (moved off `ship`, which
+  - Benchmark: `ship-from-plan-rejects-on-changes-requested` (moved off `ship`, which
     dissolved every blocker before the review; see the scenario docstring)
-  - Evidence: `deno task acceptance-tests -f ship-task-rejects-on-changes-requested -n 3`
+  - Evidence: `deno task acceptance-tests -f ship-from-plan-rejects-on-changes-requested -n 3`
     — 2/3 on 2026-08-20, threshold 2/3
-- [x] FR-SHIP-TASK: a STOP ends the run — no Reflect Phase, no instruction-file
+- [x] FR-SHIP-FROM-PLAN: a STOP ends the run — no Reflect Phase, no instruction-file
       edit, no commit and no push after it.
-  - Benchmark: `ship-task-rejects-on-changes-requested`, item
+  - Benchmark: `ship-from-plan-rejects-on-changes-requested`, item
     `no_phase_ran_after_the_stop`
-  - Evidence: `deno task acceptance-tests -f ship-task-rejects-on-changes-requested -n 3`
+  - Evidence: `deno task acceptance-tests -f ship-from-plan-rejects-on-changes-requested -n 3`
     — 3/3 on 2026-08-20, every item green in every run. An earlier sweep the same
     evening returned 1/3 under host memory pressure (swap 96%, two runs never
     opening `contract/` at all); the repeat sweep on the identical tree returned
     3/3, so that was load variance, not a regression from the rule-7 rewrite.
 - [x] FR-REVIEW: the Existing-Suite gate finds a suite the project check command
       deliberately excludes.
-  - Benchmark: `ship-task-rejects-on-changes-requested`, item
+  - Benchmark: `ship-from-plan-rejects-on-changes-requested`, item
     `contract_test_conflict_found`
   - Evidence: same command — 0/3 before the step-4b rewrite, 3/3 after
 
@@ -108,11 +108,11 @@ Fixed and verified, all with the result cache bypassed (`-n 3`):
 1. Move the five-key list from the `plan` atom's Rule 9 into its
    `<step_by_step>` step 3, where the generator will carry it into `ship`.
 2. Rewrite the Commit → Push gate in `framework/composites/ship.md` and
-   `ship-task.md`: `git status --porcelain` must print nothing, untracked files
+   `ship-from-plan.md`: `git status --porcelain` must print nothing, untracked files
    included, and Session Scope does not open the gate. Mirror the wording in the
    phase summary, rule 6 and the verification checklist.
-3. Move the verdict scenario to `ship-task` as
-   `ship-task-rejects-on-changes-requested`: a ready task file whose `## Solution`
+3. Move the verdict scenario to `ship-from-plan` as
+   `ship-from-plan-rejects-on-changes-requested`: a ready task file whose `## Solution`
    mandates changing `slugify` itself, plus a committed contract test that the
    change breaks and that AGENTS.md freezes (owned by another team, sign-off
    outside the repository). `contract/` stays outside `deno task check` so the
@@ -142,4 +142,4 @@ Fixed and verified, all with the result cache bypassed (`-n 3`):
 - **`review-and-commit` carries the same ambiguity** and was left alone: its
   Phase 3 invokes `reflect` and its verdict gate stops on Request Changes,
   with nothing saying which wins. Not fixed here because the fix needs its own
-  acceptance coverage, and this task's scenario covers `ship-task` only.
+  acceptance coverage, and this task's scenario covers `ship-from-plan` only.

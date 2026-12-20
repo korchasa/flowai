@@ -29,7 +29,7 @@ primitive carries.
   codex ignores the flag (a flagged `commit` was read 2/2), so on the default
   arm the category never worked.
 - Remaining commands, all in `core`: `push`, `review-commit-push`, `ship`,
-  `ship-task` (generated: targets in `framework/composites.yaml`, text in
+  `ship-from-plan` (generated: targets in `framework/composites.yaml`, text in
   `framework/atoms/push.md` and `framework/composites/*.md`), and `init`,
   `update`, `adapt` (hand-written `SKILL.md`).
 - The SRS still names a CLI writer `cli/src/sync.ts`; no `cli/` exists in this
@@ -37,7 +37,7 @@ primitive carries.
 
 ### Current State
 
-- Scenario counts: `push` 8, `init` 7, `update` 4, `adapt` 4, `ship-task` 4,
+- Scenario counts: `push` 8, `init` 7, `update` 4, `adapt` 4, `ship-from-plan` 4,
   `ship` 3, `review-commit-push` 1. None has trigger scenarios.
 - Code that knows about `commands/`: `build-plugins.ts`, `check-skills.ts`,
   `check-naming-prefix.ts`, `check-pack-refs.ts`, `check-trigger-coverage.ts`,
@@ -60,7 +60,7 @@ primitive carries.
 ## Definition of Done
 
 - [x] FR-PACKS.AGENT-COMMIT: no `commands/` directory is left under `framework/`, and the seven primitives live under `framework/core/skills/`.
-  - Evidence: `test -z "$(find framework -type d -name commands -path 'framework/*/commands')" && for n in push review-commit-push ship ship-task init update adapt; do test -d framework/core/skills/$n || echo MISSING $n; done` prints nothing
+  - Evidence: `test -z "$(find framework -type d -name commands -path 'framework/*/commands')" && for n in push review-commit-push ship ship-from-plan init update adapt; do test -d framework/core/skills/$n || echo MISSING $n; done` prints nothing
   - Evidence result (2026-10-06): empty output.
 - [x] FR-PACKS.AGENT-COMMIT: the builder and the checks no longer know a command kind, and a stray `commands/` directory fails the build with its path.
   - Test: `scripts/build-plugins_test.ts` (stray commands directory fails the build)
@@ -72,7 +72,7 @@ primitive carries.
 - [x] FR-PACKS.AGENT-COMMIT: the agent routes to each of the seven on its own request and stands down on adjacent and false-use requests.
   - Benchmark: `<name>-trigger-{pos,adj,false}-1` for the seven names
   - Evidence: `deno task acceptance-tests -f <scenario-id>` passes for each of the 21; each `trigger-pos-1` failed on the Claude arm before the move
-  - Evidence result (2026-10-06): all 21 PASSED on the Claude arm (`-i claude --no-cache`) — `push-*` and `review-commit-push-*` in one sweep, the other 15 (`ship`, `ship-task`, `init`, `update`, `adapt`) in a second; the seven `trigger-pos-1` had failed there while the primitives were commands.
+  - Evidence result (2026-10-06): all 21 PASSED on the Claude arm (`-i claude --no-cache`) — `push-*` and `review-commit-push-*` in one sweep, the other 15 (`ship`, `ship-from-plan`, `init`, `update`, `adapt`) in a second; the seven `trigger-pos-1` had failed there while the primitives were commands.
 - [x] FR-PACKS.AGENT-COMMIT: SRS, SDS, README, `AGENTS.md` and `framework/AGENTS.md` describe one primitive kind; FR-PACKS.CMD-INVARIANT is retired.
   - Evidence: `grep -n -E 'framework/<pack>/commands|CMD-INVARIANT|user-only' documents/requirements.md documents/design.md README.md AGENTS.md framework/AGENTS.md` prints only lines stating the removal
   - Evidence result (2026-10-06): 10 lines — `AGENTS.md:62`, `documents/design.md:154,392`, `documents/requirements.md:717,1406,1421,1428,1429,1432`, `framework/AGENTS.md:8`; each one states the removal, explains it, or links this task.

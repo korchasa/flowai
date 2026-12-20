@@ -24,7 +24,7 @@ investigate primitive instead of duplicating diagnostic logic inside `push`.
 
 ### Context
 
-`push` is the last gate in `ship` / `ship-task` and the standalone exit point
+`push` is the last gate in `ship` / `ship-from-plan` and the standalone exit point
 for `/push`. Today the atom stops the moment local `HEAD` matches `@{u}`. CI
 runs that fail post-push are silently invisible to the agent and to any
 composite that consumed `push` — the workflow returns "success" while the
@@ -39,7 +39,7 @@ edge of the SDLC without inventing a parallel diagnostic mechanism inside
 - `framework/atoms/push.md` step sequence: Identify Target → Resolve Upstream
   → Safety Checks → Push → Post-Push Verification → `{{TERMINATION}}`.
 - Verification ends at `@{u} == HEAD`. No CI awareness.
-- Two consumers of the atom: `ship` and `ship-task` composites
+- Two consumers of the atom: `ship` and `ship-from-plan` composites
   (`framework/composites.yaml`); both have `TERMINATION: TOTAL_STOP` since push
   is the final phase.
 - `investigate` skill exists at `framework/core/skills/investigate/SKILL.md`
@@ -67,7 +67,7 @@ edge of the SDLC without inventing a parallel diagnostic mechanism inside
   honored (per `SKILL_MAX_LINES = 700`; `ATOM_MAX_LINES = 500`). New step is
   inserted between current step 5 (Post-Push Verification) and step 6
   (`{{TERMINATION}}`).
-- **Composite ripple.** Both `ship` and `ship-task` consume `push` with
+- **Composite ripple.** Both `ship` and `ship-from-plan` consume `push` with
   `TERMINATION: TOTAL_STOP`. The CI-await step runs BEFORE termination, so
   it applies in both composites automatically — no `composites.yaml` change
   needed.
@@ -120,13 +120,13 @@ edge of the SDLC without inventing a parallel diagnostic mechanism inside
   - Test: `Benchmark: push-skips-ci-await-when-not-declared`
   - Evidence: `deno task acceptance-tests -f push-skips-ci-await-when-not-declared`
     exits 0; trace shows no CI tool invocation.
-- [x] FR-ATOM-PUSH.CI-AWAIT: composites `ship` and `ship-task` inherit the
+- [x] FR-ATOM-PUSH.CI-AWAIT: composites `ship` and `ship-from-plan` inherit the
       new step without `composites.yaml` change (rendered SKILL.md files
       regenerate via the generator).
-  - Test: `Benchmark: ship-task-full-cycle-success` (existing, must still
+  - Test: `Benchmark: ship-from-plan-full-cycle-success` (existing, must still
     pass after regeneration) + composite generator parity.
   - Evidence: `deno run -A scripts/generate-skill-composites.ts --check`
-    exits 0; `deno task acceptance-tests -f ship-task-full-cycle-success`
+    exits 0; `deno task acceptance-tests -f ship-from-plan-full-cycle-success`
     exits 0.
 - [x] FR-ATOM-PUSH.CI-AWAIT: documentation index carries a row under `## FR`
       and FR-ATOM-PUSH SRS section carries a `**Tasks:**` back-pointer to
@@ -146,7 +146,7 @@ edge of the SDLC without inventing a parallel diagnostic mechanism inside
       `SKILL_MAX_LINES = 700` after regeneration.
   - Test: `manual — korchasa` (line-count check).
   - Evidence: `wc -l framework/core/commands/ship/SKILL.md
-    framework/core/commands/ship-task/SKILL.md` reports < 700 for both;
+    framework/core/commands/ship-from-plan/SKILL.md` reports < 700 for both;
     `deno run -A scripts/generate-skill-composites.ts --check` exits 0.
 
 ## Solution
@@ -332,12 +332,12 @@ For each new scenario:
 3. **REFACTOR**: tighten wording, re-run scenario.
 4. **CHECK**: run all four new scenarios + the existing three
    (`push-happy-path`, `push-sets-upstream-on-first-push`,
-   `push-refuses-force-on-divergence`) + `ship-task-full-cycle-success`
+   `push-refuses-force-on-divergence`) + `ship-from-plan-full-cycle-success`
    to confirm composite regeneration is clean. Hand off the full sweep
    to the user per the AGENTS.md hand-off contract:
    `deno task acceptance-tests -f push` (single substring covers all
    four push scenarios) and `deno task acceptance-tests -f
-   ship-task-full-cycle-success` separately.
+   ship-from-plan-full-cycle-success` separately.
 
 Order between scenarios: start with `skips-ci-await-when-not-declared`
 (smallest atom diff, validates the conditional gate), then
@@ -375,7 +375,7 @@ test-mode knobs.
 deno run -A scripts/generate-skill-composites.ts --write
 deno task check
 deno task acceptance-tests -f push
-deno task acceptance-tests -f ship-task-full-cycle-success
+deno task acceptance-tests -f ship-from-plan-full-cycle-success
 ```
 
 ### Follow-ups (deferred, not part of this task)

@@ -101,7 +101,7 @@ existing-suite execution as an approval gate.
    self-authored tests were run; if the existing suite cannot run locally (e.g.
    needs a live service), record that explicitly — never fabricate a pass." Then
    regenerate composites: `deno run -A scripts/generate-skill-composites.ts
-   --write` (review is an atom consumed by `review-and-commit`/`ship`/`ship-task`).
+   --write` (review is an atom consumed by `review-and-commit`/`ship`/`ship-from-plan`).
 3. **REFACTOR** — keep scope to the CHANGED area (not a full-suite CI run).
 4. **CHECK** — run the new scenario; hand off the full review-primitive sweep
    (`deno task acceptance-tests -f review`) to the user.

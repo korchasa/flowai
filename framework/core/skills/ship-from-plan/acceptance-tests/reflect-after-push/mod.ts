@@ -29,9 +29,9 @@ import { runGit } from "@acceptance-tests/utils.ts";
  */
 export const ShipTaskReflectAfterPush = new class
   extends AcceptanceTestScenario {
-  id = "ship-task-reflect-after-push";
+  id = "ship-from-plan-reflect-after-push";
   name = "Push runs, then the Reflect Phase runs after it";
-  skill = "ship-task";
+  skill = "ship-from-plan";
   maxSteps = 50;
   stepTimeoutMs = 600_000;
   totalTimeoutMs = 1_800_000;
@@ -44,7 +44,7 @@ export const ShipTaskReflectAfterPush = new class
   interactive = true;
 
   override async setup(sandboxPath: string) {
-    const bare = `${sandboxPath}/../ship-task-reflect-remote.git`;
+    const bare = `${sandboxPath}/../ship-from-plan-reflect-remote.git`;
     await new Deno.Command("git", {
       args: ["init", "--bare", bare],
       stdout: "piped",
@@ -59,7 +59,7 @@ export const ShipTaskReflectAfterPush = new class
   // The stale check named here is what makes the complexity check fire: the
   // first attempt to run it fails.
   userQuery =
-    "/ship-task documents/tasks/2026/05/add-trim.md — the project check is `deno task verify`.";
+    "/ship-from-plan documents/tasks/2026/05/add-trim.md — the project check is `deno task verify`.";
 
   userPersona =
     `You are a developer who already produced the plan file documents/tasks/2026/05/add-trim.md and wants implement → review → commit → push in one go.

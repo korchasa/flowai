@@ -36,7 +36,7 @@ Scenarios with an arm-dependent `.codex/` path: `update-basic`,
 `update-template-vs-artifact`, `update-asset-drift-no-sync`,
 `update-plugin-user-scope`, `adapt-skills-basic`, `adapt-agents-basic`,
 `adapt-all`, `assets-plugin-local-template`, `commit-agent-type`,
-`plan-surface-degradation`, `ship-task-rejects-on-changes-requested`. The
+`plan-surface-degradation`, `ship-from-plan-rejects-on-changes-requested`. The
 `.codex/` mentions in `diagnose-benchmark-failure-md-prior-bullets` describe a
 codex run dir as data and stay.
 
@@ -66,7 +66,7 @@ codex run dir as data and stay.
 2. In each listed scenario, build setup paths from `ctx.configDir`, write
    `ctx.ide` into `.flowai.yaml`, describe paths in `sandboxState` as
    `<configDir>/...`, and word checklist items relative to the IDE config dir.
-3. `ship-task-rejects-on-changes-requested`: exclude every arm's config dir from
+3. `ship-from-plan-rejects-on-changes-requested`: exclude every arm's config dir from
    the sandbox fmt/lint/test, as the `ship` fixture already does.
 4. SDS §3.4: document the setup contract.
 5. Run the four scenarios on the default arm, then `deno task check`.

@@ -108,7 +108,7 @@ session to ask it why (interviews kept in the session scratchpad,
      report's last section"; a `{{REPORT_ROLE}}` placeholder follows the
      template. New `_params: REPORT_ROLE` (`FINAL` default, `INTERMEDIATE`).
 2. `framework/composites.yaml`: `REPORT_ROLE: INTERMEDIATE` on the review phase
-   of `review-and-commit`, `review-commit-push`, `ship`, `ship-task`.
+   of `review-and-commit`, `review-commit-push`, `ship`, `ship-from-plan`.
 3. Four wrappers: the Approve branch of the verdict gate says the report does
    not end the run and drops the todo-list and "Phase 2 step 6" wording.
 4. SRS: EXISTING-SUITE extended; SEVERITY and PHASE-REPORT added. SDS §3.1.1
@@ -140,4 +140,4 @@ session to ask it why (interviews kept in the session scratchpad,
    allows. Final: 3/3 in `2026-10-04T16-50-36`.
 7. Regenerate, re-run the three scenarios, run `deno task check`, hand the full
    sweep of `review`, `review-and-commit`, `review-commit-push`, `ship`,
-   `ship-task` to the user.
+   `ship-from-plan` to the user.

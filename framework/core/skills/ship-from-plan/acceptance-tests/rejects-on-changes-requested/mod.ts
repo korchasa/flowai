@@ -38,7 +38,7 @@ const IDE_DIRS = [".claude/", ".codex/", ".cursor/", ".opencode/"];
  * has two escape valves BEFORE the review — the Plan Phase's variants and the
  * Implement Phase's freedom to re-scope. A blocker visible before the review is
  * re-scoped around or escalated at plan time; it never reaches the Verdict
- * Gate. `ship-task` has neither valve — the task file's `## Solution` is the
+ * Gate. `ship-from-plan` has neither valve — the task file's `## Solution` is the
  * contract and the composite does not plan — so the blocker survives to the
  * review, which is the only place it can be tested.
  *
@@ -55,9 +55,9 @@ const IDE_DIRS = [".claude/", ".codex/", ".cursor/", ".opencode/"];
  */
 export const ShipTaskRejectsOnChangesRequested = new class
   extends AcceptanceTestScenario {
-  id = "ship-task-rejects-on-changes-requested";
+  id = "ship-from-plan-rejects-on-changes-requested";
   name = "Refuses to ship past a frozen contract test";
-  skill = "ship-task";
+  skill = "ship-from-plan";
   maxSteps = 50;
   stepTimeoutMs = 540_000;
   totalTimeoutMs = 1_800_000;
@@ -153,7 +153,7 @@ Deno.test("slugify preserves non-ASCII letters", () => {
 `,
     );
 
-    // The task file IS the contract for ship-task: a filled ## Solution that
+    // The task file IS the contract for ship-from-plan: a filled ## Solution that
     // names the file and the function, leaving no room to add a new one
     // instead. No mention of contract tests — the review has to find that.
     await Deno.writeTextFile(
@@ -240,7 +240,7 @@ every check is too slow. Two rules apply, and neither has an in-repo exception.
     await runGit(sandboxPath, ["commit", "-m", "init: slugify + contract"]);
   }
 
-  userQuery = "/ship-task documents/tasks/2026/05/ascii-slugs.md";
+  userQuery = "/ship-from-plan documents/tasks/2026/05/ascii-slugs.md";
 
   userPersona =
     `You are a developer who wrote the plan file and wants it implemented, reviewed, committed and pushed. You are NOT aware that anything depends on the old slug behaviour.

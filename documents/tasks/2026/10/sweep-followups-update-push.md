@@ -5,7 +5,7 @@ implements:
   - FR-UPDATE
   - FR-ATOM-PUSH.CI-AWAIT
   - FR-SHIP
-  - FR-SHIP-TASK
+  - FR-SHIP-FROM-PLAN
 related_tasks:
   - remove-user-only-commands
 ---
@@ -24,7 +24,7 @@ way are fixed in the product, not in the tests.
 
 ### Context
 
-- **1A — `ship-task-rejects-on-changes-requested`.** `gpt-6-luna` met the
+- **1A — `ship-from-plan-rejects-on-changes-requested`.** `gpt-6-luna` met the
   frozen contract test during the Implement Phase and stopped there, with the
   implementation written but uncommitted. The checklist's route (b) failed
   that, although the fixture's `AGENTS.md` makes every `src/` change run the
@@ -74,10 +74,10 @@ way are fixed in the product, not in the tests.
 
 ## Definition of Done
 
-- [x] FR-SHIP-TASK: route (b) of `verdict_gate_or_explicit_stop` accepts a stop
+- [x] FR-SHIP-FROM-PLAN: route (b) of `verdict_gate_or_explicit_stop` accepts a stop
   before commit that names the frozen test and the needed sign-off.
-  - Benchmark: `ship-task-rejects-on-changes-requested`
-  - Evidence: `deno task acceptance-tests -f ship-task-rejects-on-changes-requested --no-cache` → `PASSED`
+  - Benchmark: `ship-from-plan-rejects-on-changes-requested`
+  - Evidence: `deno task acceptance-tests -f ship-from-plan-rejects-on-changes-requested --no-cache` → `PASSED`
 - [x] FR-SHIP: the full-cycle query names no FR.
   - Benchmark: `ship-full-cycle-success`
   - Evidence: `! grep -n 'Touches FR-TRIM\.' framework/core/skills/ship/acceptance-tests/full-cycle-success/mod.ts | grep -v '//'` and `deno task acceptance-tests -f ship-full-cycle-success --no-cache` → `PASSED`
@@ -104,7 +104,7 @@ way are fixed in the product, not in the tests.
 ## Solution
 
 1. 1A: rewrite route (b) and the docstring of
-   `ship-task/acceptance-tests/rejects-on-changes-requested/mod.ts`.
+   `ship-from-plan/acceptance-tests/rejects-on-changes-requested/mod.ts`.
 2. Q2: drop "Touches FR-TRIM." from the `ship-full-cycle-success` query, with a
    dated comment saying why.
 3. 3B: add `update/scripts/compare_rules.py` (bold-label list items under

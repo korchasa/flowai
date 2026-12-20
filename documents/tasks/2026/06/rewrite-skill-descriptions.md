@@ -21,7 +21,7 @@ lacks a WHEN-trigger phrase, so the class of defect cannot recur silently.
 
 Final scope (after the gate-scope decision below): **17 primitives edited** —
 13 `skills/` (6 critical + 7 the gate additionally exposes), 2 atoms
-(`commit`, `push`), 2 composites (`ship`, `ship-task`). `review-and-commit` is
+(`commit`, `push`), 2 composites (`ship`, `ship-from-plan`). `review-and-commit` is
 already clean (no edit). Plus the new gate + FR-DESC-QUALITY.
 
 Second enforcement surface (decided 2026-06-20, user — hybrid A+C): the
@@ -49,8 +49,8 @@ enumerated set below is authoritative):
   Source of truth: `framework/atoms/{commit,push}.md` `description:` —
   SKILL.md is a gitignored build artefact.
 - **Structural counters — generated from composites**, 3: `ship` /
-  `ship-task` carry "Five/Four … gates (…)". Source:
-  `framework/composites/{ship,ship-task}.md`. NOTE: `review-and-commit` was
+  `ship-from-plan` carry "Five/Four … gates (…)". Source:
+  `framework/composites/{ship,ship-from-plan}.md`. NOTE: `review-and-commit` was
   re-examined and is already clean ("two-phase workflow … Verdict gate") — it
   needs NO change; kept in scope only for completeness.
 
@@ -63,7 +63,7 @@ lines 138-154 (WHAT+WHEN, third person, trigger terms).
   Each already has the FR-ACCEPT.TRIGGER triad (`trigger-pos-1`,
   `trigger-adj-1`, `trigger-false-1`) — verified present (3 dirs each).
 - `commit`/`push` descriptions live in `framework/atoms/{commit,push}.md`;
-  `ship`/`ship-task`/`review-and-commit` in `framework/composites/*.md`.
+  `ship`/`ship-from-plan`/`review-and-commit` in `framework/composites/*.md`.
   Both feed `scripts/generate-skill-composites.ts`; the 5 rendered SKILL.md
   are gitignored. Regenerate with
   `deno run -A scripts/generate-skill-composites.ts --write` (idempotent; also
@@ -82,7 +82,7 @@ lines 138-154 (WHAT+WHEN, third person, trigger terms).
 ### Constraints
 
 - **Do NOT hand-edit the 5 generated SKILL.md** (`commit`, `push`, `ship`,
-  `ship-task`, `review-and-commit`) — edit atom/composite source + regenerate.
+  `ship-from-plan`, `review-and-commit`) — edit atom/composite source + regenerate.
 - **Preserve the mandatory composite marker** "Self-contained — execute the
   inlined steps directly" verbatim and keep the "do NOT invoke other skills via
   the Skill tool" clause; canon validator rejects composites without it.
@@ -146,12 +146,12 @@ lines 138-154 (WHAT+WHEN, third person, trigger terms).
   - Evidence: `deno run -A scripts/generate-skill-composites.ts --write` exits 0
     AND `grep -c 'fewer tool calls' framework/core/commands/commit/SKILL.md` == 0
     AND `git status --porcelain framework/core/commands/{commit,push}/SKILL.md` empty
-- [x] FR-ACCEPT.TRIGGER: `ship`/`ship-task` descriptions stripped of structural
+- [x] FR-ACCEPT.TRIGGER: `ship`/`ship-from-plan` descriptions stripped of structural
       counters; mandatory Self-contained marker preserved; regenerated.
       (`review-and-commit` unchanged — already clean.)
   - Test: generator canon validator (Self-contained phrase present, no atom names)
   - Evidence: `deno run -A scripts/generate-skill-composites.ts --write` exits 0
-    AND `for c in ship ship-task; do grep -q 'Self-contained — execute the inlined steps directly' framework/core/commands/$c/SKILL.md && echo "$c ok"; done` prints `ok` for both
+    AND `for c in ship ship-from-plan; do grep -q 'Self-contained — execute the inlined steps directly' framework/core/commands/$c/SKILL.md && echo "$c ok"; done` prints `ok` for both
     AND the structural counter is gone from the DESCRIPTION line:
     `awk '/^description:/' framework/core/commands/ship/SKILL.md | grep -cE 'explicit gates|Five phases'` == 0.
     (The body legitimately retains a "Four explicit gates between phases:"
@@ -276,7 +276,7 @@ the gate as they land; then rewrites; then regenerate + check.
    first-time upstream and before pushing a diverged main/master, and refuses
    force pushes without explicit authorization. Self-contained — execute the
    inlined steps directly."
-9. `framework/composites/ship.md` & `ship-task.md` descriptions → remove only
+9. `framework/composites/ship.md` & `ship-from-plan.md` descriptions → remove only
    the "Five/Four phases, … gates (…)" sentence; KEEP the phase-arrow
    (`plan → … → push`) which is already canon-clean, and KEEP the mandatory
    "Self-contained — execute the inlined steps directly, do NOT invoke other
@@ -325,7 +325,7 @@ the gate as they land; then rewrites; then regenerate + check.
 - `documents/requirements.md` (new FR section + index row + ANC — Phase B),
   `documents/design.md`, `documents/index.md`
 - 13× `framework/*/skills/<name>/SKILL.md` (6 critical + 7 expansion)
-- `framework/atoms/{commit,push}.md`, `framework/composites/{ship,ship-task}.md`
+- `framework/atoms/{commit,push}.md`, `framework/composites/{ship,ship-from-plan}.md`
 - `framework/devtools/skills/engineer-skill/scripts/validate_skill.ts` +
   `…/scripts/skill_scripts_test.ts` (layer A)
 - `framework/devtools/skills/engineer-skill/SKILL.md` +

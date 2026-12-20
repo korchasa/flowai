@@ -37,7 +37,7 @@ The detector accepted any shell command that named the skill's `SKILL.md` path. 
   - Evidence: `grep -cF 'reads that one file' documents/requirements.md` and `grep -cF 'reads exactly one skill file' documents/design.md` both print 1.
 - [x] `ship-full-cycle-success` ships `fixture/deno.json` matching its siblings, and the agent's project check passes in the sandbox.
   - Test: `Benchmark: ship-full-cycle-success`
-  - Evidence: `diff framework/core/skills/ship/acceptance-tests/full-cycle-success/fixture/deno.json framework/core/skills/ship-task/acceptance-tests/full-cycle-success/fixture/deno.json` prints nothing; run `2026-10-06T20-36-38` scored `implement_observable_tdd` as passed with `deno task check` green.
+  - Evidence: `diff framework/core/skills/ship/acceptance-tests/full-cycle-success/fixture/deno.json framework/core/skills/ship-from-plan/acceptance-tests/full-cycle-success/fixture/deno.json` prints nothing; run `2026-10-06T20-36-38` scored `implement_observable_tdd` as passed with `deno task check` green.
 
 ## Solution
 

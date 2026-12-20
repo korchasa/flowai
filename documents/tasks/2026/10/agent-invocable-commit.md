@@ -52,7 +52,7 @@ review gate those primitives carry.
 
 ### Constraints
 
-- Only these three move. `push`, `review-commit-push`, `ship`, `ship-task`,
+- Only these three move. `push`, `review-commit-push`, `ship`, `ship-from-plan`,
   `init`, `update`, `adapt` stay user-only.
 - Composite wrappers keep their "do NOT invoke other skills via the Skill tool"
   line: opening the atoms to the agent does not license nesting them.

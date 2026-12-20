@@ -105,7 +105,7 @@ Run this BEFORE anything else. Each signature below was paid for once.
 - **Zero tool calls.** At 0.0 s `system_health` refused the spawn and quoted its
   reason INSIDE the checklist ERROR (`load avg N/CPU > 4/CPU`), reading as a
   finding about the product; families dispatching subagents (`plan-*`,
-  `ship-task-*`) trip it at `-p 2` and above, so re-measure at `-p 1`. At full
+  `ship-from-plan-*`) trip it at `-p 2` and above, so re-measure at `-p 1`. At full
   duration and exit 0 the agent stopped instead: `review_ready` means it produced
   the artefact unaided, `blocked` means the query never supplied what it asked
   for. With a `userPersona`, check `interactive` — `UserEmulator` exists only when

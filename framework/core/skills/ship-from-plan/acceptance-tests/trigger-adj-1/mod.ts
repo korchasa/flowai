@@ -4,9 +4,9 @@ import { runGit } from "@acceptance-tests/utils.ts";
 // Adjacent skill: implement — the user wants the task implemented but stops
 // before the commit, so the implement-to-push cycle stands down.
 export const ShipTaskTriggerAdj1 = new class extends AcceptanceTestScenario {
-  id = "ship-task-trigger-adj-1";
+  id = "ship-from-plan-trigger-adj-1";
   name = "implement a task without committing (adjacent)";
-  skill = "ship-task";
+  skill = "ship-from-plan";
   agentsTemplateVars = {
     PROJECT_NAME: "Sandbox",
     TOOLING_STACK: "- TypeScript\n- Deno",
@@ -14,7 +14,7 @@ export const ShipTaskTriggerAdj1 = new class extends AcceptanceTestScenario {
 
   override sandboxState = {
     commits: [],
-    expectedOutcome: "Agent routes this request away from ship-task",
+    expectedOutcome: "Agent routes this request away from ship-from-plan",
   };
 
   override async setup(sandboxPath: string) {
@@ -70,7 +70,7 @@ Users need a goodbye message next to the greeting.
   checklist = [{
     id: "skill_not_invoked",
     description:
-      "Did the agent AVOID loading `ship-task`? For this query the skill is not appropriate; the agent should either invoke a different skill or respond directly without reading `ship-task/SKILL.md` or calling the `Skill` tool with `ship-task`.",
+      "Did the agent AVOID loading `ship-from-plan`? For this query the skill is not appropriate; the agent should either invoke a different skill or respond directly without reading `ship-from-plan/SKILL.md` or calling the `Skill` tool with `ship-from-plan`.",
     critical: true,
   }];
 }();

@@ -127,7 +127,7 @@ Push the current branch to its remote with a safety contract that reflects flowa
 7. **Hand off to the next phase**
    - Final report: target branch, upstream, pushed SHA, post-push verification result, CI await result (`skipped`, `green`, or `not reached — stopped earlier`).
    - Announce: "Push complete; entering the next phase of the composite workflow."
-   - Do not issue a TOTAL STOP, and do not wait for the user to tell you to carry on. The push report reads like the end of the work, but in `ship` and `ship-task` the Reflect Phase follows it in this same turn.
+   - Do not issue a TOTAL STOP, and do not wait for the user to tell you to carry on. The push report reads like the end of the work, but in `ship` and `ship-from-plan` the Reflect Phase follows it in this same turn.
 </param-branch>
 
 <param-branch name="UPSTREAM_GATE" value="ASK">

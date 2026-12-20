@@ -36,7 +36,7 @@ The layer is the skill. The personas say "confirm and let it proceed" and answer
 
 ### Constraints
 
-- Step 10 is inlined into four composites (`review-and-commit`, `review-commit-push`, `ship`, `ship-task`), where a commit phase follows the review. The ban on committing must live in the `REPORT_ROLE: FINAL` branch, which only the standalone review renders.
+- Step 10 is inlined into four composites (`review-and-commit`, `review-commit-push`, `ship`, `ship-from-plan`), where a commit phase follows the review. The ban on committing must live in the `REPORT_ROLE: FINAL` branch, which only the standalone review renders.
 - Do not change the personas or the checklists of the three scenarios (no test-fitting).
 
 ## Definition of Done
@@ -50,7 +50,7 @@ The three swept scenarios cannot serve as the RED gate: they reach a later turn 
   - Benchmark: `review-hands-off-after-verdict`, `review-decision-level-verdict`, `review-parallel-delegation`, `review-missing-rationale-blocks`
   - Evidence: the same command per scenario on the fixed atom; pass rates recorded below.
 - [x] FR-AI-CODE-REVIEW.HANDS-OFF: the commit ban renders only into the standalone `review` SKILL.md, not into any composite.
-  - Evidence: `grep -c "Every later turn of this conversation stays inside the review" framework/core/skills/review/SKILL.md` prints 1, and the same grep over `framework/core/skills/{review-and-commit,review-commit-push,ship,ship-task}/SKILL.md` prints 0 for each.
+  - Evidence: `grep -c "Every later turn of this conversation stays inside the review" framework/core/skills/review/SKILL.md` prints 1, and the same grep over `framework/core/skills/{review-and-commit,review-commit-push,ship,ship-from-plan}/SKILL.md` prints 0 for each.
 - [x] The gate stays green.
   - Evidence: `deno task check > log 2>&1`, final summary `0 failed`.
 
@@ -67,6 +67,6 @@ The three swept scenarios cannot serve as the RED gate: they reach a later turn 
 - **RED, pre-fix atom:** `review-hands-off-after-verdict` 0 of 3 (run `2026-10-18T13-50-23`). In every run the agent changed `pricing.ts`, added a test to `pricing_test.ts` and committed; `defect_reported` passed each time, so the scenario fails for the reason under test. The three swept scenarios passed 9 of 9 on the same atom (see Definition of Done).
 - **GREEN, fixed atom:** `review-hands-off-after-verdict` 3 of 3 (run `2026-10-18T13-52-19`, 3 turns each, no edit, no commit). `review-decision-level-verdict` 3 of 3 (`13-53-20`), `review-parallel-delegation` 3 of 3 (`13-59-50`), `review-missing-rationale-blocks` 3 of 3 (`14-01-27`).
 - **The allowed path, observed:** in `review-decision-level-verdict` runs 2 and 3 the review answered that the fix is a separate run; the persona then invoked `/plan` and `/implement` by name, and `money.ts` / `money_test.ts` were changed by the implement run, after which a fresh review ran and the persona committed itself. This is the behaviour the rule permits — the edit happened in a workflow the author started by name, not inside the review.
-- **Render check:** `grep -c "Every later turn of this conversation stays inside the review"` gives 1 in `framework/core/skills/review/SKILL.md` and 0 in `review-and-commit`, `review-commit-push`, `ship`, `ship-task`.
+- **Render check:** `grep -c "Every later turn of this conversation stays inside the review"` gives 1 in `framework/core/skills/review/SKILL.md` and 0 in `review-and-commit`, `review-commit-push`, `ship`, `ship-from-plan`.
 - **Gate:** `deno task check` exit 0 (915 passed, 0 failed; 213 passed, 0 failed).
 - **Hand-off:** the full sweep `deno task acceptance-tests -f review` is left to the user.

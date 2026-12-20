@@ -124,7 +124,7 @@ scenario `mod.ts` header.
    why the chosen variant fixes it, and justify any rejection of a root-cause
    variant with EVIDENCE (callers actually inspected)." Then regenerate the
    composite outputs: `deno run -A scripts/generate-skill-composites.ts --write`
-   (plan is an atom consumed by `ship`/`ship-task`).
+   (plan is an atom consumed by `ship`/`ship-from-plan`).
 3. **REFACTOR** — tighten wording; keep the QA-FORMAT variant-analysis exemption.
 4. **CHECK** — run the new scenario; hand off the full plan-primitive sweep
    (`deno task acceptance-tests -f plan`) to the user (many scenarios, hours).

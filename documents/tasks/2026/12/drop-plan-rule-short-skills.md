@@ -22,7 +22,7 @@ and has never been shown to change an outcome.
 
 Nine skills carry a rule "use a task management tool to track the steps":
 `finish-session`, `check-goals`, `review`, `plan`, `implement`, `ship`,
-`ship-task`, `review-commit-push`, `review-and-commit`. Every one of them is
+`ship-from-plan`, `review-commit-push`, `review-and-commit`. Every one of them is
 already a numbered list of phases; the rule only asks the agent to mirror that
 list in a tool.
 
@@ -44,13 +44,13 @@ the host: the Claude desktop app requires its own task list, and Codex has
 - `framework/atoms/review.md` rule 5 — mandatory task list for the review steps,
   and step 3 "Create a review plan in the task management tool". Step 3 is
   inlined into the review phase of `review-and-commit`, `review-commit-push`,
-  `ship` and `ship-task`; for `review-and-commit` it was the only planning
+  `ship` and `ship-from-plan`; for `review-and-commit` it was the only planning
   instruction.
 
 ### Constraints
 
 - User decision 2026-12-20: drop the rule from the short skills only. The long
-  ones (`plan`, `implement`, `ship`, `ship-task`, `review-commit-push`,
+  ones (`plan`, `implement`, `ship`, `ship-from-plan`, `review-commit-push`,
   `review-and-commit`) keep it until an A/B measurement with and without the
   rule exists.
 - `deno fmt` renumbers ordered lists, so the review rules after the removed one
@@ -89,7 +89,7 @@ the host: the Claude desktop app requires its own task list, and Codex has
    `framework/atoms/check-goals.md` and `framework/atoms/review.md` (rule 5 and
    the step-3 line); renumber the rules after it.
 1a. Give `framework/composites/review-and-commit.md` its own planning rule, as
-   its siblings `review-commit-push`, `ship` and `ship-task` have, so the long
+   its siblings `review-commit-push`, `ship` and `ship-from-plan` have, so the long
    skill keeps the instruction it got from the review step.
 2. Shift every "Rule N" reference to the review rules: inside the atom, in the
    SRS (`FR-AI-CODE-REVIEW` sources), the SDS (JiT scratch dir) and

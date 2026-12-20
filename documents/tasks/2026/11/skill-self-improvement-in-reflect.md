@@ -40,7 +40,7 @@ Decisions taken by the user on 2026-11-10, in this order:
 5. Sessions that end without a review/commit chain get the phase through the `finish-session` composite.
 
 Loads over the last 30 days, both Claude Code config roots (`python3 scripts/flowai-skill-reads.py --json`, run
-2026-11-10): `review-commit-push` 193, `review-and-commit` 39, `ship` 19, `ship-task` 9 — 260 loads that carry the
+2026-11-10): `review-commit-push` 193, `review-and-commit` 39, `ship` 19, `ship-from-plan` 9 — 260 loads that carry the
 reflect phase; standalone `reflect-gate` 0; `reflect` 2; `reflect-by-history` 0; `finish-session` 0.
 
 ### Current State
@@ -49,7 +49,7 @@ reflect phase; standalone `reflect-gate` 0; `reflect` 2; `reflect-by-history` 0;
   files they point at". Its audit has one line on skills ("a repeated multi-step sequence → a skill") and nothing on
   repairing or removing one. It keeps no memory of declined edits: a refusal runs `git reset --hard HEAD~1` and leaves
   no trace.
-- `framework/composites.yaml` renders the atom into `review-and-commit`, `review-commit-push`, `ship`, `ship-task`,
+- `framework/composites.yaml` renders the atom into `review-and-commit`, `review-commit-push`, `ship`, `ship-from-plan`,
   and into the standalone target `framework/core/skills/reflect-gate/SKILL.md` (3 trigger scenarios).
 - `framework/core/skills/reflect/` is a hand-written, report-only skill with 10 scenarios. It is the only carrier of
   decision rescue (FR-DOC-RESCUE), and its scenario `reflect-stale-command-fact` is cited as acceptance by
@@ -98,7 +98,7 @@ reflect phase; standalone `reflect-gate` 0; `reflect` 2; `reflect-by-history` 0;
   - Result 2026-11-10: PASSED 1/1 before and after — a regression guard.
 - [x] FR-ATOM-REFLECT-GATE.DECLINED-LOG: a declined push leaves one log record per undone edit (file, one-line
   subject, the user's reason when given), committed by explicit path after the undo.
-  - Benchmark: `review-and-commit-reflect-declined-edit-logged` (new); `ship-task-reflect-push-declined` (new
+  - Benchmark: `review-and-commit-reflect-declined-edit-logged` (new); `ship-from-plan-reflect-push-declined` (new
     checklist item `declined_edit_recorded`)
   - Evidence: `deno task acceptance-tests -f review-and-commit-reflect-declined-edit-logged`
   - Result 2026-11-10: FAILED 2 of 5 items on the previous text (no log written), PASSED 1/1 on the new one.
@@ -148,7 +148,7 @@ reflect phase; standalone `reflect-gate` 0; `reflect` 2; `reflect-by-history` 0;
      resolved through the `tasks` role of the project instructions. This widens atom rule 3, which today says "never
      a task file": the new wording allows exactly this append and nothing else in a task file;
    - rewrite the FR-DOC-RESCUE clause in the SRS for the new carrier and behaviour, with Rationale.
-4. **RED.** Write the four new scenarios and extend `ship-task-reflect-push-declined`. Each fixture carries a project
+4. **RED.** Write the four new scenarios and extend `ship-from-plan-reflect-push-declined`. Each fixture carries a project
    skill and a session history that makes the defect observable (a failing command from the skill in the transcript;
    a recurring multi-step procedure; a skill pointing at a deleted script; a log record for an edit the session would
    otherwise repeat). Run each one against the current atom and keep the failing verdicts.

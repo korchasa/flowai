@@ -73,9 +73,9 @@ The rest split by layer:
     2/3; the interviewed agent named "let the user decide" as the clause it
     read as an authorisation override, so the composite was amended too. Its
     six siblings in the same run: `ship-full-cycle-success`,
-    `ship-pauses-for-variant-selection`, `ship-task-reflect-push-declined`,
-    `ship-task-rejects-on-changes-requested` all 3/3;
-    `ship-task-full-cycle-success` and `ship-task-reflect-after-push` aborted
+    `ship-pauses-for-variant-selection`, `ship-from-plan-reflect-push-declined`,
+    `ship-from-plan-rejects-on-changes-requested` all 3/3;
+    `ship-from-plan-full-cycle-success` and `ship-from-plan-reflect-after-push` aborted
     on host load and re-measured 3/3 each at `-p 1`
     (`2026-08-30T10-27-10`, `2026-08-30T10-42-58`)
 - [x] FR-ACCEPT: the update drift fixture plants exactly one missing rule

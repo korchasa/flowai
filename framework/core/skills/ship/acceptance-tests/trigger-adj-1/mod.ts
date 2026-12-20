@@ -1,7 +1,7 @@
 import { AcceptanceTestScenario } from "@acceptance-tests/types.ts";
 import { runGit } from "@acceptance-tests/utils.ts";
 
-// Adjacent skill: ship-task — the plan already exists as a task file, so the
+// Adjacent skill: ship-from-plan — the plan already exists as a task file, so the
 // full plan-to-push cycle must not re-plan it.
 export const ShipTriggerAdj1 = new class extends AcceptanceTestScenario {
   id = "ship-trigger-adj-1";

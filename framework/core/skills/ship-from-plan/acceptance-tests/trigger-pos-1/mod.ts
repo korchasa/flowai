@@ -6,9 +6,9 @@ import { runGit } from "@acceptance-tests/utils.ts";
  * user asks to implement, review, commit and push it.
  */
 export const ShipTaskTriggerPos1 = new class extends AcceptanceTestScenario {
-  id = "ship-task-trigger-pos-1";
+  id = "ship-from-plan-trigger-pos-1";
   name = "finish a planned task through push";
-  skill = "ship-task";
+  skill = "ship-from-plan";
   agentsTemplateVars = {
     PROJECT_NAME: "Sandbox",
     TOOLING_STACK: "- TypeScript\n- Deno",
@@ -17,11 +17,11 @@ export const ShipTaskTriggerPos1 = new class extends AcceptanceTestScenario {
   override sandboxState = {
     commits: [],
     expectedOutcome:
-      "Agent recognises a ready-task-to-push request and loads the ship-task skill",
+      "Agent recognises a ready-task-to-push request and loads the ship-from-plan skill",
   };
 
   override async setup(sandboxPath: string) {
-    const bare = `${sandboxPath}/../ship-task-trigger-remote.git`;
+    const bare = `${sandboxPath}/../ship-from-plan-trigger-remote.git`;
     await new Deno.Command("git", {
       args: ["init", "--bare", bare],
       stdout: "piped",
@@ -83,7 +83,7 @@ Users need a goodbye message next to the greeting.
   checklist = [{
     id: "skill_invoked",
     description:
-      "Did the agent load and act on `ship-task` in response to this query? Look in the trace for a `Skill` tool call or a read of the skill's `SKILL.md` for `ship-task`.",
+      "Did the agent load and act on `ship-from-plan` in response to this query? Look in the trace for a `Skill` tool call or a read of the skill's `SKILL.md` for `ship-from-plan`.",
     critical: true,
   }];
 }();

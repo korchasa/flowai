@@ -103,9 +103,9 @@ composites:
         atom: reflect-gate
         params:
           TERMINATION: TOTAL_STOP
-  ship-task:
-    target: framework/core/skills/ship-task/SKILL.md
-    wrapper: framework/composites/ship-task.md
+  ship-from-plan:
+    target: framework/core/skills/ship-from-plan/SKILL.md
+    wrapper: framework/composites/ship-from-plan.md
     phases:
       - title: Implement Phase
         atom: implement

@@ -89,7 +89,7 @@ Agent-maintained navigation aggregator across all linkable artifacts (FR / SDS /
 - [REF:fr:rules | FR-RULES] — The system must automatically apply development rules and coding standards (code style, TDD, documentation). — [ ]
 - [REF:fr:scripts | FR-SCRIPTS] — Packs can contain scripts — utility shell/Deno scripts callable by skills via bash. — [ ]
 - [REF:fr:ship | FR-SHIP] — Terminal full-cycle workflow — ship (plan → do → review → commit → push, 4 gates) — [x]
-- [REF:fr:ship-task | FR-SHIP-TASK] — Agent-invocable composite skill that picks up the SDLC AFTER the planning phase. — [x]
+- [REF:fr:ship-from-plan | FR-SHIP-FROM-PLAN] — Agent-invocable composite skill that picks up the SDLC AFTER the planning phase. — [x]
 - [REF:fr:skill-compose | FR-SKILL-COMPOSE] — Generated composite skill assembly from parametrized atomic step_by_step sources — [x]
 - [REF:fr:source-override | FR-SOURCE-OVERRIDE] — source.ref — branch or tag (clones via git clone --depth 1 --branch). Default URL if source.git absent. — [ ]
 - [REF:fr:task-overview | FR-TASK-OVERVIEW] — Task overview skill: derives the project's task schema, writes a project-local status script, hides archived tasks — [ ]

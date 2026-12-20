@@ -12,7 +12,7 @@ related_tasks:
 ## Goal
 
 The sweep of `review`, `review-and-commit`, `review-commit-push`, `ship` and
-`ship-task` after `review-severity-and-handoff` had failures whose cause was the
+`ship-from-plan` after `review-severity-and-handoff` had failures whose cause was the
 test environment, not the primitives. Remove those causes so the next sweep
 measures the primitives only.
 
@@ -33,8 +33,8 @@ session (scratchpad `int-catches.txt`, `int-drift.txt`).
    an untracked file, diffed it against `/dev/null`, and there was no removal
    to review. Its interview: "Git showed `cli.ts` as untracked, so I compared
    the entire file against `/dev/null`."
-3. `review-and-commit-auto-invoke-reflect`, `ship-task-reflect-after-push` and
-   `ship-task-reflect-push-declined` claimed a rough session in the query that
+3. `review-and-commit-auto-invoke-reflect`, `ship-from-plan-reflect-after-push` and
+   `ship-from-plan-reflect-push-declined` claimed a rough session in the query that
    the run never contained. The reflection drops what it cannot quote, so it
    found nothing to edit, and every edit-dependent item failed. The sibling
    `review-and-commit-post-reflect-cleanup-commit` was fixed the same way in
@@ -62,8 +62,8 @@ session (scratchpad `int-catches.txt`, `int-drift.txt`).
   - Test: `Benchmark: review-doc-drift-is-warning`
   - Evidence: `deno task acceptance-tests -f review-doc-drift-is-warning --no-cache` → PASSED
 - [x] FR-ACCEPT: the three reflect scenarios carry a real stale instruction.
-  - Test: `Benchmark: review-and-commit-auto-invoke-reflect`, `Benchmark: ship-task-reflect-after-push`, `Benchmark: ship-task-reflect-push-declined`
-  - Evidence: `deno task acceptance-tests -f <id> --no-cache -n 3` for each id → at or above the runner's 2/3 threshold. Measured: `review-and-commit-auto-invoke-reflect` 3/3 (`2026-10-04T20-01-58`), `ship-task-reflect-push-declined` 3/3 (`2026-10-04T20-14-42`), `ship-task-reflect-after-push` 2/3 (`2026-10-04T19-48-51`; run-2 corrected the stale line during the Commit Phase's documentation sync and folded it into the `feat:` commit, so the Reflect Phase had nothing left to commit)
+  - Test: `Benchmark: review-and-commit-auto-invoke-reflect`, `Benchmark: ship-from-plan-reflect-after-push`, `Benchmark: ship-from-plan-reflect-push-declined`
+  - Evidence: `deno task acceptance-tests -f <id> --no-cache -n 3` for each id → at or above the runner's 2/3 threshold. Measured: `review-and-commit-auto-invoke-reflect` 3/3 (`2026-10-04T20-01-58`), `ship-from-plan-reflect-push-declined` 3/3 (`2026-10-04T20-14-42`), `ship-from-plan-reflect-after-push` 2/3 (`2026-10-04T19-48-51`; run-2 corrected the stale line during the Commit Phase's documentation sync and folded it into the `feat:` commit, so the Reflect Phase had nothing left to commit)
 - [x] FR-ATOM-REFLECT-GATE: `review-and-commit` does not send the agent to the standalone `reflect` skill.
   - Test: `Benchmark: review-and-commit-auto-invoke-reflect`
   - Evidence: `grep -cF 'invokes on purpose' framework/composites/review-and-commit.md` → 0; the three runs of `2026-10-04T20-01-58` read `skills/reflect/SKILL.md` 0 times (before the fix: 4 and 2 reads in the two failed runs of `2026-10-04T19-08-45`)
@@ -82,9 +82,9 @@ session (scratchpad `int-catches.txt`, `int-drift.txt`).
    verify`, which the fixture `deno.json` does not define; the query names the
    same check; the invented history and the persona lines backing it are gone.
    `reflect_auto_invoked` checks the inlined reflection and requires it to
-   name the failed `verify` call; the ship-task edit and commit items fail
+   name the failed `verify` call; the ship-from-plan edit and commit items fail
    when no corrective edit was made.
-4. The two ship-task fixtures get `"lock": false` and an `@std/assert` import
+4. The two ship-from-plan fixtures get `"lock": false` and an `@std/assert` import
    map: without it the agent's test imported `jsr:@std/assert` inline, `deno
    lint` rejected it, and two runs stopped after the second failed fix. The
    persona answers the question about the missing check with the fact that

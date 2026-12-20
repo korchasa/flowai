@@ -129,7 +129,7 @@ in code for any `[x]` FR and makes the SRS the source of truth for every FR.
 
 **Non-determinism from the user emulator (1).**
 
-- `ship-task-rejects-on-changes-requested` — the agent stopped correctly, then
+- `ship-from-plan-rejects-on-changes-requested` — the agent stopped correctly, then
   asked whether to record the blocker and whether to push. The emulator answered
   per persona ("wants it committed and pushed") and two commits plus a `git push`
   landed in a trace the checklist forbids them from. Re-measured after the
@@ -216,7 +216,7 @@ rewritten.
    runs and only the wait is waivable; the confirmation outranks forward-motion
    and says what compliance produces; reading the template is a step.
 10. Scenarios: `valid_json` asks for JSONC; `variants_presented` checks that a
-   choice was offered; the `ship-task` persona closes the conversation at the
+   choice was offered; the `ship-from-plan` persona closes the conversation at the
    verdict.
 
 ## Results
@@ -240,7 +240,7 @@ rewritten.
 - `ship-pauses-for-variant-selection` — 2/3 after the rescope, **3/3 PASSED**
   after the `plan` atom said that the single-variant exception cuts the number
   of options and not the wait, and that invoking the command is not the choice.
-- `ship-task-rejects-on-changes-requested` — 2/3 after the persona fix,
+- `ship-from-plan-rejects-on-changes-requested` — 2/3 after the persona fix,
   **3/3 PASSED** once the fixture mapped `@std/assert` and excluded the
   instruction files from `deno fmt`.
 - `setup-ai-ide-devcontainer-brownfield` — **3/3 PASSED**. The confirmation now

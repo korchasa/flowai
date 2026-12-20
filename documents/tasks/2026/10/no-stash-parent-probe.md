@@ -43,7 +43,7 @@ SWE-rebench Sonnet campaign 2026-10-21 (Claude Code `claude-sonnet-5-5`, 3 reps 
   - Benchmark: `review-parent-probe-keeps-working-tree` (regression guard: 3/3 on the old text as well)
   - Evidence: `deno task acceptance-tests -f review-parent-probe-keeps-working-tree -n 3 --no-cache` ≥ 2/3; measured 3/3, 0 `git stash` per raw transcript (run `2026-10-21T22-52-56`)
 - [x] The ban reaches every generated skill that inlines the two atoms.
-  - Evidence: `grep -c "Never take" framework/core/skills/{review,implement,ship,ship-task,review-and-commit,review-commit-push}/SKILL.md` prints a non-zero count for each file
+  - Evidence: `grep -c "Never take" framework/core/skills/{review,implement,ship,ship-from-plan,review-and-commit,review-commit-push}/SKILL.md` prints a non-zero count for each file
 - [x] `deno task check` passes.
   - Evidence: `env -u AUTO_INSTALL_PLUGINS deno task check`
 

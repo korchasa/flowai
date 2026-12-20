@@ -99,7 +99,7 @@ I now have enough coverage to report.
 - Full bodies of `framework/beta/*`, `framework/engineering/*`, `framework/devtools/*`, `framework/typescript/*` pack SKILL.md files — checked only by directory-name grep for "task"/"status"/"plan", not opened individually to rule out a parallel or copy-adapted task-schema-detection routine.
 - `framework/core/skills/maintenance/SKILL.md` full body and its `maintenance-scan-*` agent prompts — not opened to confirm whether task-status reporting already exists as one of the 16 audit categories.
 - `documents/design.md` and `documents/requirements.md` full text — only grepped by keyword, not read section by section, so a loosely-worded existing requirement touching this behavior could have been missed.
-- `framework/core/commands/ship-task/SKILL.md` full body — found but not opened; it consumes ready task files and could reference task-status semantics relevant to the "archived" concept.
+- `framework/core/commands/ship-from-plan/SKILL.md` full body — found but not opened; it consumes ready task files and could reference task-status semantics relevant to the "archived" concept.
 - Whether `.flowai.yaml` (pack selection config, referenced in README §Packs) carries any per-project override mechanism for task-location conventions — not opened.
 - `scripts/check-fr-coverage.ts` and other `scripts/check-*.ts` validators — not opened to confirm none already touches "archived" task state or task listing.
 
