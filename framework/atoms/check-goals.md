@@ -43,8 +43,6 @@ question and belongs to the reflect phase of the workflows that close a session.
    observe now.
 4. **Three honest statuses**: a goal that cannot be checked from here is
    `not verified`, not `met`.
-5. **Planning**: track the goals with a task management tool (e.g.
-   `todo_write`, `todowrite`, `Task`) when there are more than three.
 </rules>
 
 ## Instructions
