@@ -9,6 +9,7 @@ import {
   composePartialTrace,
   describeDispatchResult,
   describeToolCall,
+  formatStderrForLog,
   renderTurnTrace,
   resolveToolCalls,
 } from "./acp_agent.ts";
@@ -200,4 +201,29 @@ Deno.test("renderTurnTrace puts a tool call between the sentences it ran between
 Deno.test("renderTurnTrace falls back to the whole reply and reasoning when no timeline was captured", () => {
   const out = renderTurnTrace([], new Map(), "done", "thinking");
   assertEquals(out, "< done\n[agent-reasoning] thinking\n");
+});
+
+/**
+ * The judge reads a trace line by its leading marker. A stderr chunk without a
+ * trailing newline glued the next `< ` reply onto a `[stderr]` line, which the
+ * legend tells the judge to ignore; and the bridge's "Unexpected case" lines
+ * carry Claude Code's own summaries of the agent's replies, which a judge took
+ * for a second, extra reply.
+ */
+Deno.test("formatStderrForLog puts every stderr line on its own [stderr] line", () => {
+  assertEquals(
+    formatStderrForLog("spawn failed: EPERM\nretrying"),
+    "[stderr] spawn failed: EPERM\n[stderr] retrying\n",
+  );
+});
+
+Deno.test("formatStderrForLog drops the bridge's Unexpected case lines and blank lines", () => {
+  const chunk =
+    'Unexpected case: {"type":"system","subtype":"post_turn_summary","status_detail":"Push it?"}\n\n' +
+    "real problem\n";
+  assertEquals(formatStderrForLog(chunk), "[stderr] real problem\n");
+  assertEquals(
+    formatStderrForLog('Unexpected case: {"type":"system"}'),
+    "",
+  );
 });

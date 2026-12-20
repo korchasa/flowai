@@ -171,9 +171,9 @@ Two distinct purposes — do not conflate:
 
 ### Volume naming convention (MANDATORY)
 
-Use **stable names** of the form `${localWorkspaceFolderBasename}-<purpose>` for all named Docker volumes. Do NOT use the `${devcontainerId}` suffix that older templates used.
+Use stable names of the form `${localWorkspaceFolderBasename}-<purpose>` for all named Docker volumes, not the `${devcontainerId}` suffix that older templates used.
 
-- `${devcontainerId}` is recomputed from a hash of `devcontainer.json` every time the file changes meaningfully. Each edit orphans the previous volume and creates a new empty one, silently losing auth tokens, bash history, and any persisted state. Users usually discover this only when they are forced to re-authenticate after a trivial config change.
+- `${devcontainerId}` is recomputed from a hash of `devcontainer.json` whenever the file changes meaningfully. Each edit orphans the previous volume and creates a new empty one, silently losing auth tokens, bash history, and any persisted state.
 - `${localWorkspaceFolderBasename}` resolves on the host to the workspace folder's basename (e.g. `flowai` for `~/www/tools/flowai`). It is stable across config edits, unique per checkout/worktree, and produces readable names in `docker volume ls` (e.g. `flowai-claude-config`).
 - Trade-off: two checkouts of the same repo at paths sharing a basename (rare) will share volumes. If per-checkout isolation is required, fall back to a hardcoded unique suffix — never `${devcontainerId}`.
 
@@ -201,15 +201,15 @@ The read-only mount of `${localEnv:HOME}/.claude` → `/home/{{remote_user}}/.cl
 
 Docker named volumes are created with root ownership before `remoteUser` takes effect. Any write into `~/.claude/`, `~/.config/opencode/`, or `/commandhistory` fails with `Permission denied` until ownership is fixed for the remoteUser — including the user's first `claude login`, `gh auth login`, or `opencode auth login` attempts.
 
-**The chown MUST be recursive (`chown -R`).** A top-level chown leaves subdirs that the feature build stage may have created (e.g. `~/.claude/backups`, `~/.claude/downloads`) still root-owned, and subsequent writes into those subdirs fail.
+The chown is recursive (`chown -R`): a top-level chown leaves subdirs that the feature build stage may have created (e.g. `~/.claude/backups`, `~/.claude/downloads`) root-owned, and later writes into them fail.
 
-**The chown MUST run inside `setup-container.sh`**, not as a separate `postCreateCommand` object entry. `postCreateCommand` object form runs entries in **parallel** (`Promise.allSettled`), so a separate chown entry races with any other entry that touches the config dirs. Put the chown as a self-healing `if [ ! -w ... ]` guard at the top of `setup-container.sh` and `postCreateCommand` stays a simple object without ordering assumptions.
+The chown runs inside `setup-container.sh` as a self-healing `if [ ! -w ... ]` guard at the top of the script, not as a separate `postCreateCommand` object entry. The object form runs entries in parallel (`Promise.allSettled`), so a separate chown entry races with any other entry that touches the config dirs; inside the script, `postCreateCommand` stays a simple object without ordering assumptions.
 
-**sudo dependency**: `setup-container.sh` uses `sudo chown -R` because the volumes are root-owned. Passwordless sudo is provided by the `ghcr.io/devcontainers/features/common-utils:2` feature (always included in the base template). If `common-utils` is removed, `sudo` will prompt for a password and `setup-container.sh` will fail on container creation. This is why `common-utils` is mandatory, not optional.
+**sudo dependency**: `setup-container.sh` uses `sudo chown -R` because the volumes are root-owned. Passwordless sudo comes from the `ghcr.io/devcontainers/features/common-utils:2` feature, always included in the base template; without `common-utils`, `sudo` prompts for a password and `setup-container.sh` fails on container creation. That is why `common-utils` is mandatory.
 
 ### setup-container.sh
 
-Generate this script at `.devcontainer/setup-container.sh` (chmod +x). Its sole responsibility is to fix ownership of named Docker volumes so the user's manual `claude login`, `gh auth login`, `opencode auth login`, etc. can write to their config directories. It does NOT run any authentication — all auth is the user's responsibility and happens manually after first start.
+Generate this script at `.devcontainer/setup-container.sh` (chmod +x). Its sole job is to fix ownership of named Docker volumes so the user's manual `claude login`, `gh auth login`, `opencode auth login`, etc. can write to their config directories. It runs no authentication; the user authenticates manually after first start.
 
 ```bash
 #!/usr/bin/env bash
@@ -254,7 +254,7 @@ Include only the directories that actually exist — drop `$HOME/.claude` from t
 
 > All prohibitions (`initializeCommand`, auth `remoteEnv`, `secrets`) are defined once in SKILL.md § Auth Policy. If a project genuinely needs a non-auth env var (e.g. `NODE_ENV=development`), add a minimal `remoteEnv` block containing only that.
 
-**NOTE**: flowai needs no mounts or volumes of its own — the plugin lives in the AI CLI's plugin cache, under that CLI's existing config volume. Do NOT install `jsr:@korchasa/flowai`; that CLI is archived. On Codex the chained pair is `codex plugin marketplace add korchasa/flowai-plugins && codex plugin add flowai@flowai-plugins`. Only the Cursor / OpenCode build-and-copy path needs `ghcr.io/devcontainers-extra/features/deno:latest` in the features block.
+**NOTE**: flowai needs no mounts or volumes of its own — the plugin lives in the AI CLI's plugin cache, under that CLI's existing config volume. Never install `jsr:@korchasa/flowai`; that CLI is archived. On Codex the chained pair is `codex plugin marketplace add korchasa/flowai-plugins && codex plugin add flowai@flowai-plugins`. Only the Cursor / OpenCode build-and-copy path needs `ghcr.io/devcontainers-extra/features/deno:latest` in the features block.
 
 ### Manual auth workflow
 

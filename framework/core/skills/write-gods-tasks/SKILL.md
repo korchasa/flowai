@@ -33,11 +33,8 @@ between the "client" and the "executor":
 
 ### TASK FILE TEMPLATE
 
-Moved here from the project instruction template on 2026-08-27. It used to sit
-in `AGENTS.md`, which every session mounts, so the model already had the format
-and never opened this skill: `write-gods-tasks-trigger-pos-1` scored 0/3 with
-13, 16 and 27 tool calls, the agent writing the file itself each time. This
-file is now the single source, and `AGENTS.md` points here.
+This file is the single source of the template; `AGENTS.md` points here
+instead of carrying a copy, so that agents load this skill to get the format.
 
 Path: resolve the `tasks` role from the project instructions. The template
 default is a date hierarchy — `<YYYY>/<MM>/<slug>.md`, kebab-case slug, max
@@ -97,7 +94,7 @@ Frontmatter: `date` (YYYY-MM-DD; required), `status: to do | in progress | done 
 superseded` (required), `implements: [FR-...]` (optional — present for FR-driven
 tasks, omitted for internal/maintenance), optional `tags`, optional
 `related_tasks`, optional `migrated_from`, optional `superseded_by` (required
-when `status: superseded`). Never edit `status` by hand mid-flight — commit
+when `status: superseded`). Do not edit `status` by hand mid-flight — commit
 workflows and `session-status` derive it from the `## Definition of Done` checkbox count.
 
 #### Action Points

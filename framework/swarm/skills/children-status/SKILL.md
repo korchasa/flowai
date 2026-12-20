@@ -39,9 +39,8 @@ back.
 ## Rules & Constraints
 
 <rules>
-1. **Files, not memory.** Start from the manager's task file on disk. Do not
-   answer from what you remember of the conversation, even when it seems
-   fresh.
+1. **Files, not memory.** Start from the manager's task file on disk, not
+   from what you remember of the conversation, even when it seems fresh.
 2. **Read-only.** Edit no file, tick nothing, commit nothing, merge nothing,
    message no child. This skill reports.
 3. **Read the file where the child writes it.** A working file is on no
@@ -58,10 +57,10 @@ back.
 6. **The host's state wins where it says more.** A session the host reports as
    waiting for the user is `blocked on operator`, and one it reports as failed
    is `failed`, whatever the child wrote.
-7. **Never a silent skip.** A missing or unreadable child file is a row
+7. **No silent skip.** A missing or unreadable child file is a row
    `state unknown` with the reason: not reported yet, or its worktree is gone.
-8. **Never answer a child's question for the operator.** An open question goes
-   to the operator in the closing block.
+8. **Do not answer a child's question for the operator.** An open question
+   goes to the operator in the closing block.
 </rules>
 
 ## Instructions
@@ -84,7 +83,7 @@ back.
 
 3. **Take the host's state, where the host has one**
    - Look at the tools of this session for one that lists sessions or returns a session's state (e.g. a session-list tool in the Claude desktop app). Decide from the tool list alone.
-   - A tool that lists the subagents or teammates of THIS session is not one: a child session is a separate session, not a subagent. If a list you get does not contain the session references written in `## Swarm`, that tool cannot see the children — treat it as no tool. Never read "not in the list" as "not running".
+   - A tool that lists the subagents or teammates of this session is not one: a child session is a separate session, not a subagent. If a list you get does not contain the session references written in `## Swarm`, that tool cannot see the children — treat it as no tool; "not in the list" does not mean "not running".
    - Such a tool exists → one call for the list, not one call per child. Apply rule 6. A child whose written state is `working` while its session is not running, with no turn in progress, is `stalled`.
    - No such tool → say in one line that sessions cannot be listed from here, so the states come from the children's files and git, and a stalled child cannot be told from a working one.
 

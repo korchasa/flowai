@@ -20,9 +20,9 @@ Used for debugging and root cause analysis. The agent navigates the hypothesis s
 ## Rules & Constraints
 
 <rules>
-1. **No Production Changes**: Diagnostic edits (logging, probes, patches) must be reverted before the next step. The recommended fix is reported, NOT applied.
-2. **Clean Baseline**: The tree you experiment in must be clean between experiments (verify via version-control status). When the current working tree holds changes you did not make — the user's work in progress — or when the request names a commit to diagnose (a CI failure for a pushed SHA), do NOT stash, reset, restore or commit those changes and do NOT refuse: create a temporary worktree of that commit (`git worktree add <scratch dir> <commit>`; `HEAD` when no commit is named), run every experiment there, and remove it with `git worktree remove <scratch dir>` before the Final Report. The worktree carries tracked files only: when an experiment needs a gitignored file (`.env`, installed dependencies), install the dependencies there or name the missing file as the experiment's blocker; never copy secrets in.
-3. **Autonomous Flow**: Do NOT pause for user selection of hypotheses or approval of experiments. Pick the highest-probability untested hypothesis and proceed.
+1. **No Production Changes**: Revert diagnostic edits (logging, probes, patches) before the next step. The recommended fix is reported, not applied.
+2. **Clean Baseline**: The tree you experiment in stays clean between experiments (verify via version-control status). When the current working tree holds changes you did not make — the user's work in progress — or when the request names a commit to diagnose (a CI failure for a pushed SHA), neither touch those changes (no stash, reset, restore or commit) nor refuse: create a temporary worktree of that commit (`git worktree add <scratch dir> <commit>`; `HEAD` when no commit is named), run every experiment there, and remove it with `git worktree remove <scratch dir>` before the Final Report. The worktree carries tracked files only: when an experiment needs a gitignored file (`.env`, installed dependencies), install the dependencies there or name the missing file as the experiment's blocker; never copy secrets in.
+3. **Autonomous Flow**: Do not pause for user selection of hypotheses or approval of experiments. Pick the highest-probability untested hypothesis and proceed.
 4. **Transparency**: Print the "Hypothesis Board" (probabilities + evidence) before each experiment and in the final report so the reasoning trail is auditable.
 5. **Termination**: Stop when one hypothesis reaches ≥80% probability, when three consecutive experiments fail to shift probabilities, or after 5 iterations — whichever comes first.
 6. **Task tracking**: Use a task management tool (e.g., todo write, todowrite) to record iteration state and steps.
@@ -49,7 +49,7 @@ Used for debugging and root cause analysis. The agent navigates the hypothesis s
 4. **Final Report**
    - Print the final Hypothesis Board with the winning hypothesis highlighted.
    - Summarize each experiment: what was tested, what was observed, what it proved.
-   - Recommend a concrete fix (file, line, proposed change) — do NOT apply it.
+   - Recommend a concrete fix (file, line, proposed change) without applying it.
 </step_by_step>
 
 ## Verification

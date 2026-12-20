@@ -41,6 +41,7 @@ A session ends today when the agent stops talking. Nothing checks that what the 
 - [x] FR-ATOM-CHECK-GOALS: trigger scenarios exist and pass.
   - Benchmark: `check-goals-trigger-pos-1`, `check-goals-trigger-adj-1`, `check-goals-trigger-false-1`
   - Evidence: `deno task acceptance-tests -f check-goals-trigger`
+  - Note (2026-12-20): `check-goals-trigger-false-1` was removed when FR-ACCEPT.TRIGGER made negative trigger scenarios optional (its query forbade the skill outright); the verdict above stays as recorded, and the command no longer finds that scenario.
 - [x] FR-FINISH-SESSION: `finish-session` runs goal check → commit → push → archive; with all goals met the work reaches the remote and the archive step either archives the session or says in one line that the host cannot.
   - Benchmark: `finish-session-full-cycle-success`
   - Evidence: `deno task acceptance-tests -f finish-session-full-cycle-success`
@@ -50,6 +51,7 @@ A session ends today when the agent stops talking. Nothing checks that what the 
 - [x] FR-FINISH-SESSION: trigger scenarios exist and pass.
   - Benchmark: `finish-session-trigger-pos-1`, `finish-session-trigger-adj-1`, `finish-session-trigger-false-1`
   - Evidence: `deno task acceptance-tests -f finish-session-trigger`
+  - Note (2026-12-20): `finish-session-trigger-false-1` was removed when FR-ACCEPT.TRIGGER made negative trigger scenarios optional (its query forbade the skill outright); the verdict above stays as recorded, and the command no longer finds that scenario.
 - [x] FR-SKILL-COMPOSE: the generator renders both new targets and the gate is green.
   - Test: `scripts/generate-skill-composites_test.ts`
   - Evidence: `deno task check > "$SCRATCH/check.log" 2>&1; grep -E "passed \| [0-9]+ failed" "$SCRATCH/check.log"`

@@ -24,7 +24,7 @@ completeness check replaces the tests a shared template would have had.
 
 ## Output Contract
 
-The project script is `scripts/tasks-overview.py`. It MUST:
+The project script is `scripts/tasks-overview.py`. It must:
 
 - run with Python 3 and its standard library only (`subprocess` is allowed
   when the tasks live in a tracker reachable through a CLI);
@@ -69,16 +69,16 @@ The project script is `scripts/tasks-overview.py`. It MUST:
    and its steps come from, which statuses count as archived — and QUOTE the
    AGENTS.md sentence each answer comes from (the words themselves, in
    quotation marks or a code span — not a paraphrase), so a wrong guess is
-   caught before it becomes a script. An answer with no quoted source is a
-   guess and must be named as one.
+   caught before it becomes a script. Name an answer with no quoted source as
+   a guess.
 6. **No guessed location.** If neither AGENTS.md nor the tree says where the
-   tasks live, ask the user in one line and STOP. Do not scan the whole
-   repository for anything that looks like a task.
+   tasks live, ask the user in one line and stop, instead of scanning the
+   whole repository for anything that looks like a task.
 7. **Check completeness on the first run.** A freshly written script is
    untested. After its first run, count the tasks a second, independent way
    and compare with the script's total — see step 5.
 8. **Fail loudly.** If `python3` is missing, or the script exits with 2,
-   report the message and STOP — do not fall back to reading the tasks by
+   report the message and stop without falling back to reading the tasks by
    hand.
 </rules>
 
@@ -133,15 +133,15 @@ The project script is `scripts/tasks-overview.py`. It MUST:
    - Agree → go to step 6.
    - Disagree → find which tasks the script missed or invented, fix the script
      you just wrote, and run steps 4–5 once more. If they still disagree,
-     report both numbers and the tasks in question, and STOP without
+     report both numbers and the tasks in question, and stop without
      presenting the list as complete.
    - No independent count exists (a tracker with no count command) → say so
      plainly instead of claiming completeness.
 
-6. **Report.** Paste the script's output VERBATIM in a fenced code block in
-   your reply — the user sees your message, not the tool result, and a
-   retelling of the list is not the list. Comments or a short reading of it may
-   follow the block, never replace it. When the script was just created, add
+6. **Report.** Paste the script's output verbatim in a fenced code block in
+   your reply: the user sees your message, not the tool result, and a
+   retelling of the list is not the list. Comments may follow the block but
+   not replace it. When the script was just created, add
    one sentence saying that `scripts/tasks-overview.py` now lives in their
    project and is theirs to edit — the next request will run it directly.
 

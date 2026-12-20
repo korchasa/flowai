@@ -1,16 +1,19 @@
-// [REF:fr:accept.trigger | FR-ACCEPT.TRIGGER] — every skill MUST have 3 trigger scenarios (1 pos + 1 adj + 1 false).
+// [REF:fr:accept.trigger | FR-ACCEPT.TRIGGER] — every skill MUST have one positive trigger scenario; the two negatives are optional.
 /**
- * Validates that every skill in `framework/<pack>/skills/*` has
- * the full set of 3 trigger benchmark scenarios required by FR-ACCEPT.TRIGGER.
+ * Validates the trigger scenarios of every skill in `framework/<pack>/skills/*`
+ * against FR-ACCEPT.TRIGGER.
  *
- * For each skill the following 3 directories must exist with a `mod.ts`:
+ * Required for each skill (with a `mod.ts`):
  *   acceptance-tests/trigger-pos-1/mod.ts
+ * Optional, at most one of each (with a `mod.ts` when the directory exists):
  *   acceptance-tests/trigger-adj-1/mod.ts
  *   acceptance-tests/trigger-false-1/mod.ts
  *
- * Exits with code 1 if any skill is missing any of the 3 scenarios. Stray
- * `trigger-{type}-{2,3,...}` directories are reported as misnamed (the
- * previous 3+3+3 layout was reduced to 1+1+1 on 2026-05-10).
+ * A negative is kept only when its query is a genuine neighbour of the skill or
+ * the boundary between two skills; that judgement is the author's, not this
+ * script's. Exits with code 1 when the positive is missing, when a trigger
+ * directory has no `mod.ts`, or when a `trigger-*` directory has any other name
+ * (`trigger-adj-2`, `trigger-extra-1`) — only `n=1` is permitted.
  */
 import { join } from "@std/path";
 
@@ -19,15 +22,27 @@ export const TRIGGER_INDEXES = [1] as const;
 
 export type TriggerType = typeof TRIGGER_TYPES[number];
 
-/** Returns the 3 expected trigger directory names per skill. */
-export function expectedTriggerDirs(): string[] {
+/** Trigger types every skill must carry. */
+export const REQUIRED_TRIGGER_TYPES: readonly TriggerType[] = ["pos"];
+
+function dirNames(types: readonly TriggerType[]): string[] {
   const out: string[] = [];
-  for (const type of TRIGGER_TYPES) {
+  for (const type of types) {
     for (const n of TRIGGER_INDEXES) {
       out.push(`trigger-${type}-${n}`);
     }
   }
   return out;
+}
+
+/** Directory names every skill must have: the positive trigger. */
+export function requiredTriggerDirs(): string[] {
+  return dirNames(REQUIRED_TRIGGER_TYPES);
+}
+
+/** Every permitted trigger directory name: the positive and the optional negatives. */
+export function allowedTriggerDirs(): string[] {
+  return dirNames(TRIGGER_TYPES);
 }
 
 export type CoverageError = {
@@ -57,8 +72,9 @@ async function listDirs(path: string): Promise<string[]> {
 }
 
 /**
- * Checks one skill directory for the 3 expected trigger scenario folders.
- * Each folder must contain a `mod.ts` file.
+ * Checks one skill directory: the positive trigger must exist, an optional
+ * negative that exists must hold a `mod.ts`, and no other `trigger-*` name is
+ * allowed.
  */
 export async function validateSkillTriggerCoverage(
   pack: string,
@@ -67,10 +83,14 @@ export async function validateSkillTriggerCoverage(
 ): Promise<CoverageError[]> {
   const errors: CoverageError[] = [];
   const benchDir = join(skillDir, "acceptance-tests");
-  for (const name of expectedTriggerDirs()) {
+  const present = new Set(await listDirs(benchDir));
+  const required = requiredTriggerDirs();
+  const allowed = allowedTriggerDirs();
+
+  for (const name of allowed) {
+    if (!required.includes(name) && !present.has(name)) continue;
     const dir = join(benchDir, name);
-    const mod = join(dir, "mod.ts");
-    if (!(await exists(mod))) {
+    if (!(await exists(join(dir, "mod.ts")))) {
       errors.push({
         pack,
         skill,
@@ -82,16 +102,15 @@ export async function validateSkillTriggerCoverage(
   }
 
   // Surface stray trigger-* dirs that don't match the convention.
-  const present = new Set(await listDirs(benchDir));
   for (const dir of present) {
     if (!dir.startsWith("trigger-")) continue;
-    if (!expectedTriggerDirs().includes(dir)) {
+    if (!allowed.includes(dir)) {
       errors.push({
         pack,
         skill,
         missing: dir,
         message: `Misnamed trigger scenario directory: ${benchDir}/${dir} ` +
-          `(allowed: ${expectedTriggerDirs().join(", ")})`,
+          `(allowed: ${allowed.join(", ")})`,
       });
     }
   }
@@ -217,7 +236,7 @@ export async function validateAllNoPositiveTrigger(
 
 if (import.meta.main) {
   console.log(
-    "Checking trigger benchmark coverage (FR-ACCEPT.TRIGGER: 3 scenarios per skill)...",
+    "Checking trigger scenario coverage (FR-ACCEPT.TRIGGER: one positive per skill, negatives optional)...",
   );
   const errors = await validateAllTriggerCoverage("framework");
   const hatchErrors = await validateAllNoPositiveTrigger("framework");
@@ -237,7 +256,7 @@ if (import.meta.main) {
     Deno.exit(1);
   } else {
     console.log(
-      "✅ All skills have 3 trigger scenarios (1 pos + 1 adj + 1 false).",
+      "✅ Every skill has its positive trigger scenario; no misnamed trigger directories.",
     );
   }
 }

@@ -1,6 +1,6 @@
 # Dockerfile Patterns
 
-> `gh` (GitHub CLI) and common utilities are installed via the devcontainer features (`ghcr.io/devcontainers/features/github-cli:1`, `ghcr.io/devcontainers/features/common-utils:2`) that the skill always adds. Do NOT re-install them in the Dockerfile — double installation wastes layers and causes version skew with the feature's self-update path.
+> `gh` (GitHub CLI) and common utilities are installed via the devcontainer features (`ghcr.io/devcontainers/features/github-cli:1`, `ghcr.io/devcontainers/features/common-utils:2`) that the skill always adds. Do not re-install them in the Dockerfile: double installation wastes layers and causes version skew with the feature's self-update path.
 
 ## Base Pattern (all stacks)
 

@@ -12,46 +12,44 @@ _params:
 
 ## Overview
 
-Automated workflow to prepare, group, and commit changes following "Atomic Commit" principles and Conventional Commits. Streamlined version: inline grouping (no subagent), targeted doc sync instead of full audit.
+Prepares, groups and commits changes following "Atomic Commit" principles and Conventional Commits. Grouping happens inline (no subagent), and documentation sync is targeted rather than a full audit.
 
 ## Context
 
 <context>
-The project follows Conventional Commits 1.0.0 and uses a structured documentation system defined by AGENTS.md roles (`SRS`, `SDS`, `tasks`, `index`). All changes must be reflected in the documentation.
+The project follows Conventional Commits 1.0.0 and uses a structured documentation system defined by AGENTS.md roles (`SRS`, `SDS`, `tasks`, `index`). Every change is reflected in the documentation.
 </context>
 
 ## Rules & Constraints
 
 <rules>
-1. **Consolidation-First Commits**: Default to ONE commit. Split ONLY when changes are **genuinely independent** (different business purpose, no causal relationship):
-   - **Default**: ALL changes related to the same purpose → ONE commit. This includes: implementation code + its tests + its documentation + its configuration.
-   - **Split trigger**: Changes serve **different, unrelated purposes** (e.g., an unrelated bug fix mixed with a feature, or a dependency update unrelated to the feature being developed).
-   - **User override**: If the user explicitly asks to split (e.g., "split them", "separate X from Y"), follow the user's request.
-   - Documentation describing a code change belongs in the SAME commit as that code.
-   - `docs:` type ONLY when changes are exclusively in documentation unrelated to any code change.
-   - `style:` type ONLY when changes are exclusively formatting/style unrelated to any logic change.
-   - **Anti-patterns (DO NOT split these into separate commits)**:
+1. **Consolidation-First Commits**: default to one commit. Split only when changes are genuinely independent — different business purpose, no causal relationship:
+   - **Default**: all changes for the same purpose go into one commit: implementation code, its tests, its documentation and its configuration.
+   - **Split trigger**: changes serve different, unrelated purposes (e.g., an unrelated bug fix mixed with a feature, or a dependency update unrelated to the feature being developed).
+   - **User override**: if the user asks to split (e.g., "split them", "separate X from Y"), follow the request.
+   - Documentation describing a code change belongs in the same commit as that code.
+   - `docs:` type only when changes are exclusively in documentation unrelated to any code change.
+   - `style:` type only when changes are exclusively formatting/style unrelated to any logic change.
+   - **Anti-patterns (do not split these into separate commits)**:
      - Feature code + tests for that feature → 1 commit
      - Feature code + docs describing that feature → 1 commit
      - Refactored function + updated imports across files → 1 commit
      - Config change required by a feature + the feature code → 1 commit
-2. **Automation**: Automatically group and commit changes. DO NOT ask the user for permission to split commits.
-3. **Dependency Updates**: ALWAYS use `build:` prefix for dependency and configuration updates (e.g., `build: update dependencies`). Do NOT use `chore:` type.
-4. **Strict Commits**: Compose messages in **English** per Conventional Commits 1.0.0.
-   - **MANDATORY**: ALWAYS prefix commit messages with a type (e.g., `feat:`, `fix:`, `docs:`, `style:`, `refactor:`, `test:`, `build:`, `agent:`).
-   - **`agent:` type**: Use for changes to AI agent configuration, skills, and rules:
-     - **Scope**: Files in `framework/agents/`, `framework/skills/`, `**/AGENTS.md`, `**/CLAUDE.md`, IDE agent/skill directories (`.claude/agents/`, `.claude/skills/`).
-     - **Auto-detection**: When ALL staged files match the `agent:` scope paths above, automatically use `agent:` type without asking.
-     - **Mixed changes**: If staged files include both agent/skill files AND application code, use the appropriate application type (`feat:`, `fix:`, etc.) — NOT `agent:`.
+2. **Automation**: group and commit the changes yourself. Do not ask the user for permission to split commits.
+3. **Dependency Updates**: use the `build:` prefix for dependency and configuration updates (e.g., `build: update dependencies`), not `chore:`.
+4. **Strict Commits**: compose messages in English per Conventional Commits 1.0.0. Every message starts with a type (e.g., `feat:`, `fix:`, `docs:`, `style:`, `refactor:`, `test:`, `build:`, `agent:`); a message without one is not a valid commit here.
+   - **`agent:` type**: for changes to AI agent configuration, skills, and rules:
+     - **Scope**: files in `framework/agents/`, `framework/skills/`, `**/AGENTS.md`, `**/CLAUDE.md`, IDE agent/skill directories (`.claude/agents/`, `.claude/skills/`).
+     - **Auto-detection**: when all staged files match the `agent:` scope paths above, use `agent:` without asking.
+     - **Mixed changes**: when staged files include both agent/skill files and application code, use the application type (`feat:`, `fix:`, etc.), not `agent:`.
      - **Example**: `agent: update commit skill with atomic grouping rules` or `agent(init): add brownfield detection logic`.
-   - **Scope**: MAY use optional scope in parentheses to provide context, e.g., `feat(llm): add retry logic`.
-   - **Breaking Changes**: MUST indicate breaking changes by adding a `!` before the colon (e.g., `feat!: change API contract`) OR by adding `BREAKING CHANGE:` in the footer.
-   - **CRITICAL**: Commits without these prefixes are STRICTLY FORBIDDEN.
-5. **Git Pager**: Use `GIT_PAGER=cat` for all git commands.
-6. **Documentation First**: Every logical change MUST be reflected in the documentation the project has. Commits without corresponding documentation updates (if applicable) are forbidden. A document the project does not have yet is not a reason to stop — report it in one line under Documentation sync and commit; creating an SRS or SDS is `init`'s job, not this workflow's, and the "missing input" rule in AGENTS.md is about data the code consumes, not about documents.
-7. **Error Handling**: On any error (commit failure, merge conflict, unexpected git state): investigate the cause, propose a fix method to the user, and **STOP** without making corrections.
-8. **Session Scope**: If the working tree contains pre-existing uncommitted changes (files already modified/untracked at session start — visible in git status snapshot from system context), exclude them from the commit scope. Only commit files created or modified by the agent in the current session. A change the user's request describes as theirs ("I added X in Y", "commit my changes") is in scope even when it predates the session — the request already answers the question this rule would ask. If still unsure which changes are yours, ask the user before staging.
-9. **No project checks**: do NOT run the project's check, test, lint or format command, in any form — not to confirm that the DoD is met before flipping a task's status, and not "just to be safe" before committing. Verifying the code is the review's job; this workflow commits what it is given. A check run here also leaves its own files behind (`deno.lock`, `node_modules/`, `__pycache__/`), which then sit untracked in the tree after the commit, and the user is asked to sort out a mess this workflow made.
+   - **Scope**: an optional scope in parentheses adds context, e.g., `feat(llm): add retry logic`.
+   - **Breaking Changes**: mark a breaking change with `!` before the colon (e.g., `feat!: change API contract`) or with `BREAKING CHANGE:` in the footer.
+5. **Git Pager**: use `GIT_PAGER=cat` for all git commands.
+6. **Documentation First**: every logical change is reflected in the documentation the project has; a commit without the documentation update it needs is incomplete. A document the project does not have yet is not a reason to stop — report it in one line under Documentation sync and commit; creating an SRS or SDS is `init`'s job, not this workflow's, and the "missing input" rule in AGENTS.md is about data the code consumes, not about documents.
+7. **Error Handling**: on any error (commit failure, merge conflict, unexpected git state), investigate the cause, propose a fix to the user, and stop without making corrections.
+8. **Session Scope**: if the working tree contains pre-existing uncommitted changes (files already modified/untracked at session start — visible in git status snapshot from system context), exclude them from the commit scope. Commit only files the agent created or modified in the current session. A change the user's request describes as theirs ("I added X in Y", "commit my changes") is in scope even when it predates the session — the request already answers the question this rule would ask. If still unsure which changes are yours, ask the user before staging.
+9. **No project checks**: do not run the project's check, test, lint or format command in any form — not to confirm that the DoD is met before flipping a task's status, and not "just to be safe" before committing. Verifying the code is the review's job; this workflow commits what it is given. A check run here also leaves its own files behind (`deno.lock`, `node_modules/`, `__pycache__/`), which then sit untracked in the tree after the commit.
 </rules>
 
 ## Instructions
@@ -59,11 +57,11 @@ The project follows Conventional Commits 1.0.0 and uses a structured documentati
 <step_by_step>
 
 {{DIFF_SOURCE}}
-2. **Documentation Sync** _(mandatory — do NOT skip)_
+2. **Documentation Sync** _(required — do not skip)_
    - **Determine scope**: look at the file paths from step 1. Classify the change:
-     - **Infra-only**: ALL changed files are tests (`*_test.*`, `*.test.*`), CI (`.github/`), acceptance tests (`acceptance-tests/`), formatting, or dev-environment (`.devcontainer/`). → Skip doc sync. Output: `Documentation sync: skipped — infra-only changes (tests/CI/acceptance-tests)`.
+     - **Infra-only**: all changed files are tests (`*_test.*`, `*.test.*`), CI (`.github/`), acceptance tests (`acceptance-tests/`), formatting, or dev-environment (`.devcontainer/`). → Skip doc sync. Output: `Documentation sync: skipped — infra-only changes (tests/CI/acceptance-tests)`.
      - **Product changes**: anything else → proceed with doc sync below.
-   - **Resolve the documents first**: `SRS`, `SDS`, and `index` are ROLES, not filenames. Read `./AGENTS.md` and take the path each role is bound to — a project may put its SDS at `architecture/system.md` or its SRS at `specs/product.md`, and the mapping below then means those files. Never go looking for `design.md` / `requirements.md` by name, and never create a file at the conventional path when the role already points somewhere else: that leaves the real document stale and adds a second one nobody reads. **Take the WHOLE list the project declares, not just the three named roles** — a documentation hierarchy that also binds, say, an API reference or an operations runbook is naming documents this step must keep in sync, and a change belonging to one of them does not become the SDS's problem because the SDS is the familiar name. A role you cannot resolve → say so in one line and sync only what you can. The same holds for a role whose bound path does not exist on disk: output `Documentation sync: <role> → <path> is missing — not created`, then continue — nothing in this workflow creates a project document, and a missing document is not a missing input.
+   - **Resolve the documents first**: `SRS`, `SDS`, and `index` are roles, not filenames. Read `./AGENTS.md` and take the path each role is bound to — a project may put its SDS at `architecture/system.md` or its SRS at `specs/product.md`, and the mapping below then means those files. Do not look for `design.md` / `requirements.md` by name, and do not create a file at the conventional path when the role already points elsewhere: that leaves the real document stale and adds a second one nobody reads. **Take the whole list the project declares, not only the three named roles** — a documentation hierarchy that also binds, say, an API reference or an operations runbook names documents this step keeps in sync, and a change belonging to one of them is not the SDS's job. A role you cannot resolve → say so in one line and sync only what you can. The same holds for a role whose bound path does not exist on disk: output `Documentation sync: <role> → <path> is missing — not created`, then continue — this workflow creates no project document, and a missing document is not a missing input.
    - **Find the mapping**: check if `./AGENTS.md` has a `## Documentation Map` section. If yes → use the path→document mapping from there. If no → use the default mapping:
      - New/changed exported functions, classes, types → SDS (component section)
      - New feature, CLI command, skill, agent → SRS (new FR) + SDS (new component section)
@@ -71,50 +69,47 @@ The project follows Conventional Commits 1.0.0 and uses a structured documentati
      - Changed behavior (fix that alters documented contract) → SDS (update description)
      - Renamed/moved modules → SDS (update paths and structure)
      - Config/build changes → SDS only if architecture section references them
-     - **Renamed or removed name that documents mention → EVERY document that still prints the old one.** A CLI flag, subcommand, option, environment variable, or exported symbol that changed its name is not covered by the "new feature" row, and this is the row that catches it. Do not infer the affected set from the kind of change: `grep` the OLD string across the resolved documents and README, and take the set from the hits. Searching for the NEW name instead returns nothing, which reads as "docs are fine" — that is how a rename passes this step with every document left stale.
-     - README.md → update only for user-facing changes (new install steps, new features, changed API). **A rename on the user-facing surface IS a changed API** — a CLI flag, subcommand, option, or environment variable that changed its name belongs here.
+     - **Renamed or removed name that documents mention → every document that still prints the old one.** A CLI flag, subcommand, option, environment variable, or exported symbol that changed its name is not covered by the "new feature" row; this row catches it, and the rename bullet under "Sync each affected document" says how to find the hits.
+     - README.md → update only for user-facing changes (new install steps, new features, changed API). A rename on the user-facing surface is a changed API — a CLI flag, subcommand, option, or environment variable that changed its name belongs here.
    - **Sync each affected document**:
      - For each changed file, identify which document section describes its component (using the mapping).
-     - **READ** that specific section from the document.
-     - **COMPARE** the section text with the actual code after your changes. Ask: "Does this section accurately describe the code as it is NOW?"
+     - **Read** that specific section from the document.
+     - **Compare** the section text with the actual code after your changes. Ask: "Does this section accurately describe the code as it is now?"
      - If inaccurate → update the section. If accurate → no change needed.
      - For **new** functionality with no corresponding section → add a new section.
      - For **removed** functionality → remove the section.
-     - **Renamed or removed identifiers — search by the OLD name, across every resolved document.** A flag, command, option, environment variable, function, or path that changed its name leaves the old one printed wherever it was documented, and grepping for the NEW name comes back empty, which reads as "docs are fine" and is how a rename passes this step untouched. Grep the old string verbatim in each resolved document plus README, and fix every hit. **One document updated is not the step finished**: the same name usually sits in several of them, and stopping at the first is the usual way the rest go stale.
+     - **Renamed or removed identifiers — search by the old name, across every resolved document.** `grep` the old string verbatim in each resolved document plus README, and fix every hit; do not infer the affected set from the kind of change. Searching for the new name returns nothing, which reads as "docs are fine" while every document stays stale. The same name usually sits in several documents, so one document updated does not finish the step.
    - **Gather change context** for commit message and doc updates:
-     1. **Active task file**: If the user referenced a task file in this session, resolve `tasks` from AGENTS.md and read that file there. Do NOT scan all task files.
-     2. **Session context**: User messages explaining intent, decisions, requirements.
+     1. **Active task file**: if the user referenced a task file in this session, resolve `tasks` from AGENTS.md and read that file there. Do not scan all task files.
+     2. **Session context**: user messages explaining intent, decisions, requirements.
    - **Apply Compression Rules** to any doc updates:
      - Use combined extractive + abstractive summarization (preserve all facts, minimize words).
      - Compact formats: lists, YAML, Mermaid diagrams.
      - Concise language, abbreviations after first mention.
-   - **Execute Updates**: Edit documents BEFORE proceeding to grouping.
+   - **Execute Updates**: edit documents before proceeding to grouping.
    - **Report the sync, one line per document**: after the edits, print a
-     `Documentation sync:` block with one line for EVERY document resolved
+     `Documentation sync:` block with one line for every document resolved
      above — `<path>: updated (<section or what changed>)` or
-     `<path>: no change — <reason>`. The block is the step's output, not a
-     courtesy: a closing sentence such as "updated the SRS, SDS and README"
-     does not say which document was checked and why one was left alone, and
-     the user cannot tell a skipped document from an unaffected one.
-     (2026-09-02 and 2026-09-06: `commit-doc-sync-gate` synced all three
-     documents correctly in both runs and failed the same item both times
-     because the result was reported only as a summary sentence.)
+     `<path>: no change — <reason>`. The block is the step's output: a closing
+     sentence such as "updated the SRS, SDS and README" does not say which
+     document was checked and why one was left alone, so the user cannot tell
+     a skipped document from an unaffected one.
 3. **Commit Grouping**
    - Review the diff from step 1. Determine the primary business purpose.
-   - **Default: ALL changes → 1 commit.** Only split if:
-     a. Changes serve genuinely different, unrelated purposes (no causal link), OR
+   - **Default: all changes → 1 commit.** Split only if:
+     a. Changes serve genuinely different, unrelated purposes (no causal link), or
      b. The user explicitly requested a split.
    - Documentation describing a code change → same commit as that code.
    - Tests for a feature → same commit as that feature.
    - If splitting: use appropriate Conventional Commits types for each group.
-   - Hunk-level splitting (within a single file) — ONLY when user explicitly requests it.
+   - Hunk-level splitting (within a single file) — only when the user explicitly requests it.
 4. **Commit Execution Loop**
    - **Iterate** through the planned groups:
      1. Stage specific files for the group.
-     2. Verify the staged content matches the group's intent — check WHICH files are staged with `git status --short`. When step 1 reused a diff from a prior phase rather than reading one, that is the whole check: staging moves files, it cannot change content you have already read, so do NOT run `git diff` in any form (`--cached`, `--stat`, per-file) to re-confirm it.
+     2. Verify the staged content matches the group's intent — check which files are staged with `git status --short`. When step 1 reused a diff from a prior phase rather than reading one, that is the whole check: staging moves files and cannot change content you have already read, so do not run `git diff` in any form (`--cached`, `--stat`, per-file) to re-confirm it.
      3. **Task Status Lifecycle** (FR-DOC-TASK-LIFECYCLE) — for each staged task file under the resolved `tasks` role with `date:` frontmatter (skip legacy flat-path), first check frontmatter `status:`. If it is `superseded`, require/keep `superseded_by:` and skip DoD derivation because the stale original DoD no longer maps to current reality. Otherwise count top-level `- [ ]`/`- [x]` items in `## Definition of Done`. Derive `status`: `K=0→"to do"`, `0<K<N→"in progress"`, `K=N→"done"` (warn if no DoD). Rewrite frontmatter and `git add` if it differs. Idempotent. Never downgrade `done`. Warn-only on parse errors.
      4. Commit with a Conventional Commits message (including any task-status frontmatter edit).
-5. **Task files are never deleted** _(only if a task file was used in step 2)_ — task files of ANY shape (new-shape `date:` frontmatter or legacy flat-path) are persistent canonical records; `commit` MUST NOT delete them, regardless of DoD completion. The only lifecycle action is the status derivation in step 4.3; `status: superseded` records are preserved.
+5. **Task files are never deleted** _(only if a task file was used in step 2)_ — task files of any shape (new-shape `date:` frontmatter or legacy flat-path) are persistent canonical records; `commit` keeps them regardless of DoD completion. The only lifecycle action is the status derivation in step 4.3; `status: superseded` records are preserved.
 6. **Verify Clean State**
    - Run `git status` to confirm all changes are committed.
    - If uncommitted changes remain, investigate and report to the user.
@@ -135,14 +130,14 @@ The project follows Conventional Commits 1.0.0 and uses a structured documentati
 1. **Gather Changes**
    - Collect all git state in a single command:
      `git status -s && echo '---DIFF---' && git diff && echo '---CACHED---' && git diff --cached && echo '---LOG---' && git log --oneline -5`
-   - If working directory is clean (no changes at all), report "Nothing to commit" and STOP.
+   - If working directory is clean (no changes at all), report "Nothing to commit" and stop.
 </param-branch>
 
 <param-branch name="DIFF_SOURCE" value="REUSE_PRIOR_PHASE">
 1. **Verify Unchanged State**
-   - The diff and file list are already in context from the prior phase. Do NOT re-read them.
+   - The diff and file list are already in context from the prior phase. Do not re-read them.
    - Run only `git status -s` to confirm nothing changed between phases.
-   - If new changes appeared (unexpected), report and STOP.
-   - **`git diff` is banned for the rest of this phase — every form of it.** Not `git diff`, not `--cached`, not `--stat`, not a single file path, not "just to confirm what I staged" and not "to check the working tree matches the index". You have already read this content; `git add` moves files between index and working tree and cannot alter what is inside them, so a second read can only return what you already have, at the cost of the context this phase exists to save. `git status -s` answers every question you legitimately have here, because the only open question is WHICH files are staged.
-   - **The project's tests and check command are banned here too, for the same reason.** Verification belongs to the phase that already ran it, and this phase only ever adds comments, traceability markers and documentation — none of which can change what the code does. "I added a `[REF:...]` marker, so let me re-run the tests" re-pays the whole cost of the suite to re-confirm a verdict that is already in your context. If an edit in this phase COULD change behaviour, that edit does not belong in this phase.
+   - If new changes appeared (unexpected), report and stop.
+   - **Do not run `git diff` for the rest of this phase, in any form** — not `git diff`, not `--cached`, not `--stat`, not a single file path, not to confirm what you staged and not to compare the working tree with the index. You have already read this content, and `git add` moves files between index and working tree without altering what is inside them, so a second read returns what you already have and spends the context this phase exists to save. `git status -s` answers the only open question here: which files are staged.
+   - **Do not run the project's tests or check command here either, for the same reason.** Verification belongs to the phase that already ran it, and this phase only adds comments, traceability markers and documentation, none of which change what the code does. Re-running the suite after adding a `[REF:...]` marker re-pays its whole cost to re-confirm a verdict already in your context. An edit that could change behaviour does not belong in this phase.
 </param-branch>

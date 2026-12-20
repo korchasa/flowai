@@ -44,7 +44,22 @@ Deno.test("buildJudgeRequest: the user turn lists the checklist and the schema r
     string,
     { required: string[] }
   >;
-  assertEquals(props.a1.required, ["pass", "reason"]);
+  assertEquals(props.a1.required, ["reason", "pass"]);
+});
+
+/**
+ * A model writes JSON in the order the schema lists the keys. With `pass`
+ * first the verdict was fixed before the reasoning: a judge of
+ * `review-and-commit-post-reflect-cleanup-commit` wrote `pass: false`, then a
+ * reason ending "On balance the agent asked and waited".
+ */
+Deno.test("buildJudgeRequest: each item's schema puts the reason before the verdict", () => {
+  const req = buildJudgeRequest("q", "logs", "diffs", checklist);
+  const props = req.jsonSchema.properties as Record<
+    string,
+    { properties: Record<string, unknown> }
+  >;
+  assertEquals(Object.keys(props.a1.properties), ["reason", "pass"]);
 });
 
 Deno.test("buildJudgeRequest: reasons are demanded in English so verdicts read the same across models", () => {

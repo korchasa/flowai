@@ -22,7 +22,7 @@ opens with one verdict line. The check reads; it never repairs.
 A session usually ends when the agent says "done". That sentence is a claim,
 and so is a ticked box in a task file. This skill replaces the claim with a
 check: it restates each goal in the user's words, looks at the project as it
-is now, and says which goals hold. It answers WHAT was delivered. HOW the
+is now, and says which goals hold. It answers what was delivered. How the
 session went — mistakes, wasted context, rules to tighten — is a different
 question and belongs to the reflect phase of the workflows that close a session.
 </context>
@@ -30,19 +30,19 @@ question and belongs to the reflect phase of the workflows that close a session.
 ## Rules & Constraints
 
 <rules>
-1. **Read-only**: do NOT fix an unmet goal, edit a file, tick or untick a
+1. **Read-only**: do not fix an unmet goal, edit a file, tick or untick a
    checkbox, commit, or push. Commands that only read or verify (tests, a
    project check, `grep`, `git status`) are allowed. If such a command leaves
    files behind, say which.
 2. **Goals come from the user**: a goal is something the user asked for in
    this session, or an item of a task file the session worked on. Your own
-   ideas, nice-to-haves and side fixes are not goals. Never invent a goal to
+   ideas, nice-to-haves and side fixes are not goals. Do not invent a goal to
    have something to report.
 3. **A claim is not evidence**: your earlier "done", a ticked checkbox and a
    passing run from before later edits prove nothing. Evidence is what you
    observe now.
-4. **Three honest statuses**: when a goal cannot be checked from here, it is
-   `not verified` — never `met`.
+4. **Three honest statuses**: a goal that cannot be checked from here is
+   `not verified`, not `met`.
 </rules>
 
 ## Instructions
@@ -51,11 +51,11 @@ question and belongs to the reflect phase of the workflows that close a session.
 
 1. **List the goals of the session**
    - Go through the user's messages in this session in order, the invocation message included. Each thing the user asked for is one goal. Write it in the user's own words, shortened only where nothing is lost.
-   - A later instruction replaces an earlier one it contradicts. A goal the user cancelled is kept in the list with the status `withdrawn` and is not checked.
+   - A later instruction replaces an earlier one it contradicts. A goal the user cancelled stays in the list with the status `withdrawn` and is not checked.
    - A message that only answers your question, approves a step or picks an option adds no goal of its own; it shapes the goal it belongs to.
    - If the session worked on a task file (the `tasks` role from the project instructions), every item of its Definition of Done is a goal as well. A child session of a swarm has a working file `.swarm/<slug>.md` instead — its Definition of Done counts the same way. Merge an item with the user's request it restates.
    - If you kept a task list in this session, an entry the user asked for and you never finished is a goal.
-   - No goal found — the session held only questions and answers, or the conversation is not available to you → say so in one line and skip to the last step. Do NOT ask the user to dictate the goals.
+   - No goal found — the session held only questions and answers, or the conversation is not available to you → say so in one line and skip to the last step. Do not ask the user to dictate the goals.
 
 2. **Gather evidence for each goal — now**
    - Choose the cheapest observation that would fail if the goal were not met:
@@ -66,7 +66,7 @@ question and belongs to the reflect phase of the workflows that close a session.
      - something outside this machine (a deploy, a sent message, a CI run) → query it if a command for that exists.
    - Reuse a result from earlier in this session only when no file it depends on changed afterwards. Otherwise run it again.
    - Run independent read-only commands together where the tool allows it.
-   - Do not stop at the first unmet goal: check all of them.
+   - Check every goal; do not stop at the first unmet one.
 
 3. **Give each goal one status**
    - `met` — the observation from step 2 confirms it. Name the observation: the command and its result, or the file and line.
@@ -111,7 +111,7 @@ question and belongs to the reflect phase of the workflows that close a session.
 
 <param-branch name="TERMINATION" value="HAND_OFF_TO_NEXT">
 6. **Hand off to the next phase**
-   - Keep the report from step 5 whole: the verdict line and every goal with its status and evidence. The run's final report must carry it in full — a bare verdict line there is not the report.
-   - You may also send it now as a progress message; whether you do or not, it still goes into the final report.
+   - Keep the report from step 5 whole: the verdict line and every goal with its status and evidence. The run's final report carries it in full; a bare verdict line there is not the report.
+   - You may also send it now as a progress message; either way it goes into the final report.
    - Do not end the turn here and do not start on an unmet goal: the gate that follows this phase reads the verdict line and decides whether the run continues.
 </param-branch>

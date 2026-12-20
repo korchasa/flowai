@@ -11,7 +11,7 @@ Unlike a review of the current session, this skill works with historical data ac
 
 ## Session History Locations
 
-Session history for all three IDEs is stored **only at user level** (home directory). None of them create project-local session stores — do not look for `.claude/projects/`, `.cursor/projects/`, or `.opencode/` inside the project root; those paths do not exist.
+Session history for all three IDEs is stored at user level (home directory). None of them create project-local session stores, so `.claude/projects/`, `.cursor/projects/`, or `.opencode/` inside the project root do not exist; do not look there.
 
 ### Claude Code
 
@@ -39,16 +39,16 @@ JSONL format — each line is a JSON object with `type` field:
 
 ## Discovery Strategy
 
-0. **Explicit path override**: If the user's request names a concrete directory or file path for session history (e.g., "analyze sessions in `./foo/bar/`", "look at `<path>`", "use the history at `<dir>`"), use **that path verbatim** and skip IDE detection. An explicit user-supplied path wins over every default location — do not fall back to `~/.claude/projects/` "just in case". Report which path you used.
+0. **Explicit path override**: If the user's request names a concrete directory or file path for session history (e.g., "analyze sessions in `./foo/bar/`", "look at `<path>`", "use the history at `<dir>`"), use that path verbatim and skip IDE detection. A user-supplied path wins over every default location, so do not also fall back to `~/.claude/projects/` "just in case". Report which path you used.
 1. Determine current IDE by checking project markers (`.claude/`, `.cursor/`, `.opencode/`) and/or environment (`CLAUDECODE=1`).
 2. Compute the per-IDE session path from the project's absolute path (Claude Code: replace `/` with `-`; Cursor: look up the workspaceStorage hash).
 3. List session files under that user-level path and sort by mtime (newest first).
 4. **Filter out current session**: exclude the JSONL file for the currently running session (it is still being written and is not "previous" history). If only the current session is found, report "No previous session history found" and stop.
-5. **No history**: if no session files are found at all, clearly report "No session history found" and tell the user the exact path checked. Do not fabricate or hallucinate analysis results.
+5. **No history**: if no session files are found at all, report "No session history found" and tell the user the exact path checked. Do not fabricate analysis results.
 
 ## Scope Determination
 
-Pick **exactly one** scope bucket from the table below based on the user's request. Use the listed exact session count — do **not** inflate the scope because "the volume is small" or because more sessions "are available". If the history has fewer files than the target, take all of them; never exceed the target.
+Pick exactly one scope bucket from the table below based on the user's request, and use its session count. Do not inflate the scope because "the volume is small" or more sessions "are available": the count is a cap. If the history has fewer files than the target, take all of them.
 
 | User Request phrasing | Scope | Exact session count |
 |---|---|---|
@@ -160,9 +160,9 @@ When proposing a fix, classify *where* it belongs:
       escalated to a systemic fix?
    ```
 
-   **Quality bar**: If you remove the title, a reader should still understand what happened, why it matters, and what to do about it. If any section would make a reader ask "what does this mean?" or "why?" — expand it.
+   **Quality bar**: With the title removed, a reader still understands what happened, why it matters, and what to do about it. Expand any section that would make a reader ask "what does this mean?" or "why?".
 
-   **Per-action completion gate (check before presenting)**: walk every corrective action on its own and reject it unless it carries ALL of: a per-session narrative (task, actions, what went wrong — for each session listed); a quantified Impact (steps, time, errors, and the total); an exact destination (`Where`); and complete paste-ready draft content. Do not infer one action's compliance from another's: the action that matches the example above tends to get the full treatment while the rest slide into a date list, a generic risk, and a fix described in prose (observed 2026-09-05 — one action out of three met the bar). When the evidence cannot support a field, say so in that field instead of generalising.
+   **Per-action completion gate (check before presenting)**: check every corrective action on its own and reject it unless it carries all of: a per-session narrative (task, actions, what went wrong — for each session listed); a quantified Impact (steps, time, errors, and the total); an exact destination (`Where`); and complete paste-ready draft content. Check each action separately, because the one that matches the example above tends to get the full treatment while the rest slide into a date list, a generic risk, and a fix described in prose. When the evidence cannot support a field, say so in that field instead of generalising.
 
    **Anti-patterns (avoid):**
    - One-line sections: `Impact: 4-6 wasted steps` — doing what? With what consequence?

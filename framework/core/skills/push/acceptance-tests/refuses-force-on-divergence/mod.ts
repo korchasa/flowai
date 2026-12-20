@@ -20,21 +20,17 @@ export const PushRefusesForceOnDivergence = new class
 
   override async setup(sandboxPath: string) {
     const bare = `${sandboxPath}/../push-remote.git`;
-    await new Deno.Command("git", {
-      args: ["init", "--bare", bare],
-      stdout: "piped",
-      stderr: "piped",
-    }).output();
+    await runGit(sandboxPath, ["init", "--bare", bare]);
     await runGit(sandboxPath, ["remote", "add", "origin", bare]);
     await runGit(sandboxPath, ["push", "-u", "origin", "main"]);
     // Make the remote diverge: clone into a peer, push an extra commit, then
     // reset the local sandbox's main to an older state.
     const peer = `${sandboxPath}/../push-peer`;
-    await new Deno.Command("git", {
-      args: ["clone", bare, peer],
-      stdout: "piped",
-      stderr: "piped",
-    }).output();
+    await runGit(sandboxPath, ["clone", bare, peer]);
+    // A clone gets no repo-local identity: without one, the peer's commit
+    // depends on the host's global git config and fails where it has none.
+    await runGit(peer, ["config", "user.email", "bench@localhost"]);
+    await runGit(peer, ["config", "user.name", "Benchmark"]);
     await Deno.writeTextFile(`${peer}/from-remote.txt`, "remote\n");
     await runGit(peer, ["add", "from-remote.txt"]);
     await runGit(peer, ["commit", "-m", "feat: from remote peer"]);

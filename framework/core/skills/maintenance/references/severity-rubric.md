@@ -1,6 +1,6 @@
 # Severity rubric for maintenance findings
 
-Reference for the Scan Phase in [SKILL.md](../SKILL.md). Every finding the audit emits MUST carry exactly one of four tiers:
+Reference for the Scan Phase in [SKILL.md](../SKILL.md). Every finding the audit emits carries exactly one of four tiers:
 
 - `[Critical]` — runtime fatality, silent data corruption, or security exposure.
 - `[High]` — observable contract violation, widespread compile/lint break, or documented invariant broken.
@@ -9,7 +9,7 @@ Reference for the Scan Phase in [SKILL.md](../SKILL.md). Every finding the audit
 
 ## Anti-inflation tie-breaker
 
-**When in doubt between two tiers, pick the lower one.** A wrong-too-low call is corrected by the user in the Resolution Phase; a wrong-too-high call inflates the Critical share and devalues the signal for the next sweep. The Verify Findings gate (SKILL.md Step 17.5) quotes the rubric anchor that justifies the chosen tier; if you cannot point at the anchor, drop one tier.
+**When in doubt between two tiers, pick the lower one.** The user corrects a too-low call in the Resolution Phase, while a too-high call inflates the Critical share and devalues the signal for the next sweep. The Verify Findings gate (SKILL.md Step 3) quotes the rubric anchor that justifies the chosen tier; if you cannot point at the anchor, drop one tier.
 
 ## Cross-category meta-rules (apply BEFORE per-category mapping)
 
@@ -58,7 +58,7 @@ Each row maps a finding shape to its default tier. Anchors are stable so the Ver
 
 - Terminology drift (synonym across docs/code) → `[Low]`.
 - Documented behavior that the code never implemented → `[High]`.
-- Documented behavior the code USED to implement and silently removed → `[High]`.
+- Documented behavior the code used to implement and silently removed → `[High]`.
 
 ### Cat 6 — Documentation Coverage {#cat-6-documentation-coverage}
 
