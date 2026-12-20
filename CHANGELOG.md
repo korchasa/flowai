@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.16.16](https://github.com/korchasa/flowai/compare/v0.16.15...v0.16.16) (2026-12-20)
+
+
+### Bug Fixes
+
+* **plan:** write the index row together with the FR section it points at ([4036282](https://github.com/korchasa/flowai/commit/40362828fe185f40aa1725b1e7f40bce9b0428cf))
+
+
+### Documentation
+
+* **tasks:** action points for the index-row task ([afd3232](https://github.com/korchasa/flowai/commit/afd32325bc57d39b1a9dcd80541a8b62d085dc5e))
+
 ### [0.16.15](https://github.com/korchasa/flowai/compare/v0.16.14...v0.16.15) (2026-12-20)
 
 
