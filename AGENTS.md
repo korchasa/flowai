@@ -282,7 +282,7 @@ When the root cause is outside your control (missing API keys/URLs, missing gene
 
 ### Lint Exclude / Test Ignore Drift
 
-- `deno.json` `lint.exclude`, `deno.json` `fmt.exclude`, and the `scripts/task-check.ts` `--ignore` flag must list the same paths (`framework/*/skills/*/acceptance-tests/`, `framework/*/agents/*/acceptance-tests/`, `framework/*/acceptance-tests/*/fixture/`). The three drift in practice, so a new ignore pattern goes into all three. Drift symptoms:
+- `deno.json` `lint.exclude` and the `scripts/task-check.ts` `--ignore` flag must list the same paths (`framework/*/skills/*/acceptance-tests/`, `framework/*/agents/*/acceptance-tests/`, `framework/*/acceptance-tests/*/fixture/`). `fmt.exclude` is narrower on purpose: it skips only the `fixture/` directories, so a scenario's `mod.ts` is formatted and `deno task check` fails on an unformatted one — run `deno fmt <path>/mod.ts` after writing a scenario. The lists drift in practice, so a new ignore pattern goes into each list it belongs to. Drift symptoms:
   - A (lint vs test): lint passes, but the test phase imports fixtures as production code (`no-explicit-any` errors in `*/fixture/*.ts`).
   - B (lint vs fmt): pre-flight `deno fmt --check` fails on intentionally malformed fixture files (e.g. a fixture seeded with formatting drift to exercise a scope-violation gate).
 - A fixture path passed to `deno fmt` explicitly overrides `fmt.exclude`, so `deno fmt <fixture-dir>` reformats every foreign fixture file in it. Format only the whitelist — `deno fmt scripts framework deno.json` — and let the config decide what is skipped.
