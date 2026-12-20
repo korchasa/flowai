@@ -38,11 +38,13 @@ export function buildJudgeRequest(
     properties: Object.fromEntries(
       checklist.map((c) => [c.id, {
         type: "object" as const,
+        // The reason comes first: a model writes the keys in this order, and
+        // a verdict written before its reasoning cannot follow from it.
         properties: {
-          pass: { type: "boolean" as const },
           reason: { type: "string" as const },
+          pass: { type: "boolean" as const },
         },
-        required: ["pass", "reason"],
+        required: ["reason", "pass"],
         additionalProperties: false,
       }]),
     ),
@@ -90,7 +92,7 @@ The test runner writes <agent_logs> with these line markers:
 # RULES
 1. Base your judgment ONLY on the provided evidence in <evidence> below — do NOT use any tools to search for files or information.
 2. Be strict: a "pass" is true only if the requirement is fully and clearly met.
-3. The 'reason' field for each item must explain WHY it passed or failed based on specific evidence.
+3. For each item write the 'reason' first, then set 'pass' to what that reason concludes. The reason explains WHY the item passed or failed based on specific evidence.
 4. Do NOT attempt to read files, browse, run commands, or use any tools. Only analyze the text provided.
 5. Write every 'reason' in English, whatever language the agent or the user wrote in.
 6. Your final message must be ONLY the JSON verdict object — no prose around it.

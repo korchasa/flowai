@@ -245,10 +245,14 @@ export async function registerClaudeSandboxHooks(
     if (event === "") {
       throw new Error(`hook ${name}: hook.yaml has no 'event'`);
     }
+    // `--no-lock`: the script sits inside the sandbox project, so Deno would
+    // write the project's `deno.lock` after the agent's last action, and a
+    // scenario that checks for a clean tree would fail on a file the agent
+    // never made. The plugin's hooks run from the plugin root and write none.
     const spec: HookSpec = {
       type: "command",
       command:
-        `deno run -A "$CLAUDE_PROJECT_DIR/.claude/scripts/${name}/run.ts"`,
+        `deno run -A --no-lock "$CLAUDE_PROJECT_DIR/.claude/scripts/${name}/run.ts"`,
     };
     if (typeof meta.timeout === "number") spec.timeout = meta.timeout;
     const matcher = typeof meta.matcher === "string" ? meta.matcher : "";

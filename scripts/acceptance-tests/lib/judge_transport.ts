@@ -354,7 +354,10 @@ async function claudeChatCompletion(
  * Extract the JSON object from a model reply and validate it against the
  * subset of JSON Schema the harness uses: `type` (object, boolean, string,
  * number, integer, array), `properties`, `required`, `additionalProperties:
- * false` and `items`. Throws with the path of the first offending field.
+ * false` and `items`. Throws with the path of the first offending field. A key
+ * that `additionalProperties: false` excludes is dropped instead: the harness
+ * reads only the keys the schema names, and a judge that wrote one stray key
+ * next to a complete verdict wrote the same reply on every retry.
  */
 export function parseStructuredReply(
   text: string,
@@ -378,21 +381,24 @@ export function parseStructuredReply(
       }): ${text.slice(0, 200)}`,
     );
   }
-  validate(value, schema, "");
-  return value;
+  return validate(value, schema, "");
 }
 
 /** The characters JSON allows after a backslash. */
 const JSON_ESCAPES = new Set(['"', "\\", "/", "b", "f", "n", "r", "t", "u"]);
 
 /**
- * `JSON.parse`, plus one repair when that fails: a backslash before a character
+ * `JSON.parse`, plus two repairs when that fails. The first: a backslash before a character
  * JSON cannot escape is dropped. A model quoting Markdown in a string puts a
  * backslash before a backtick, an asterisk or an underscore, the way Markdown
  * escapes them; JSON forbids those escapes, and the backslash carries no meaning
  * there, so the character it precedes is kept as written. The scan reads two
- * backslashes as one pair, so an escaped backslash is never split. A reply that is valid JSON is parsed untouched, and one that is still
- * invalid after the repair throws the original error.
+ * backslashes as one pair, so an escaped backslash is never split. The second:
+ * a quote inside a string that is not followed by what may follow a closing
+ * quote (`,` `:` `}` `]` or the end) is escaped, because a model quoting an
+ * identifier such as `` `"off"` `` in a reason leaves its quotes bare. A reply
+ * that is valid JSON is parsed untouched, and one that is still invalid after
+ * the repairs throws the original error.
  */
 function parseJsonWithLooseEscapes(raw: string): unknown {
   try {
@@ -400,17 +406,53 @@ function parseJsonWithLooseEscapes(raw: string): unknown {
   } catch (e) {
     // implements [FR-ACCEPT.JUDGE-ACP](../../../documents/requirements.md#fr-accept.judge-acp-a-claude-judge-runs-over-a-prewarmed-claude-acp-bridge-ancfraccept.judge-acp):
     // an invalid escape in the judge's prompt-shaped JSON reply is repaired.
-    const repaired = raw.replace(
+    const unescaped = raw.replace(
       /\\([\s\S])/g,
       (pair, c: string) => JSON_ESCAPES.has(c) ? pair : c,
     );
-    if (repaired === raw) throw e;
-    try {
-      return JSON.parse(repaired);
-    } catch {
-      throw e;
+    for (const repaired of [unescaped, escapeInnerQuotes(unescaped)]) {
+      if (repaired === raw) continue;
+      try {
+        return JSON.parse(repaired);
+      } catch { /* try the next repair */ }
     }
+    throw e;
   }
+}
+
+/**
+ * Escapes every quote inside a JSON string that cannot be its closing quote:
+ * one whose next non-blank character is not `,` `:` `}` `]` or the end of the
+ * text. Escaped characters inside strings are copied as they are.
+ */
+function escapeInnerQuotes(raw: string): string {
+  let out = "";
+  let inString = false;
+  for (let i = 0; i < raw.length; i++) {
+    const c = raw[i];
+    if (!inString) {
+      if (c === '"') inString = true;
+      out += c;
+      continue;
+    }
+    if (c === "\\") {
+      out += c + (raw[i + 1] ?? "");
+      i++;
+      continue;
+    }
+    if (c === '"') {
+      const next = raw.slice(i + 1).match(/\S/)?.[0];
+      if (next === undefined || ",:}]".includes(next)) {
+        inString = false;
+        out += c;
+      } else {
+        out += '\\"';
+      }
+      continue;
+    }
+    out += c;
+  }
+  return out;
 }
 
 function at(path: string, key: string): string {
@@ -427,7 +469,7 @@ function validate(
   value: unknown,
   schema: Record<string, unknown>,
   path: string,
-) {
+): unknown {
   const where = path || "<root>";
   const type = schema.type;
   const fail = (msg: string): never => {
@@ -446,39 +488,37 @@ function validate(
       for (const key of (schema.required ?? []) as string[]) {
         if (!(key in obj)) fail(`missing required key "${at(path, key)}"`);
       }
+      const kept: Record<string, unknown> = {};
       for (const [key, v] of Object.entries(obj)) {
-        if (key in props) validate(v, props[key], at(path, key));
-        else if (schema.additionalProperties === false) {
-          fail(`unexpected key "${at(path, key)}"`);
-        }
+        if (key in props) kept[key] = validate(v, props[key], at(path, key));
+        else if (schema.additionalProperties !== false) kept[key] = v;
       }
-      return;
+      return kept;
     }
     case "array": {
       if (!Array.isArray(value)) {
         fail(`"${where}" must be array, got ${typeOf(value)}`);
       }
       const items = schema.items as Record<string, unknown> | undefined;
-      if (items) {
-        (value as unknown[]).forEach((v, i) =>
+      return items
+        ? (value as unknown[]).map((v, i) =>
           validate(v, items, at(path, String(i)))
-        );
-      }
-      return;
+        )
+        : value;
     }
     case "integer":
       if (!Number.isInteger(value)) {
         fail(`"${where}" must be integer, got ${typeOf(value)}`);
       }
-      return;
+      return value;
     case "boolean":
     case "string":
     case "number":
       if (typeOf(value) !== type) {
         fail(`"${where}" must be ${type}, got ${typeOf(value)}`);
       }
-      return;
+      return value;
     default:
-      return;
+      return value;
   }
 }
