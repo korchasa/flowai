@@ -307,7 +307,8 @@ export class AcpAgent {
         },
         // Drain stderr (claude-code-acp logs there) for diagnostics.
         onStderr: (text) => {
-          if (text.trim()) this.#log.push(`[stderr] ${text}`);
+          const lines = formatStderrForLog(text);
+          if (lines) this.#log.push(lines);
         },
       });
     } catch (e) {
@@ -573,6 +574,22 @@ export function composePartialTrace(
     parts.push(`\n[tool-calls] ${toolCallLines.join("\n             ")}\n`);
   }
   return parts.join("");
+}
+
+/**
+ * Turns one stderr chunk of the bridge into trace lines: each line on its own
+ * `[stderr]` line ending in a newline, so the next marker of the trace still
+ * starts a line. Blank lines and the bridge's `Unexpected case:` lines are
+ * dropped: those report SDK message types the bridge does not handle, and the
+ * ones it logs carry Claude Code's own summaries of the agent's replies, which
+ * a judge reads as a reply the agent never sent.
+ */
+export function formatStderrForLog(text: string): string {
+  return text.split("\n")
+    .map((line) => line.trimEnd())
+    .filter((line) => line.trim() && !line.startsWith("Unexpected case:"))
+    .map((line) => `[stderr] ${line}\n`)
+    .join("");
 }
 
 /**
