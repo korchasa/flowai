@@ -8,6 +8,13 @@ related_tasks: []
 ---
 # Index row is written together with the SRS section it points at [ANC:task:2026-12-index-row-with-srs-section]
 
+## Action Points
+
+1. [x] Rename the plan scenario and rewrite its checklist — 2026-12-20, FAILED on the old atom in run `2026-12-20T10-27-06`
+2. [x] Add the commit regression scenario — 2026-12-20, PASSED on the unchanged atom in run `2026-12-20T10-32-42`, so `commit.md` is not changed
+3. [x] Change plan rules 1(b), 8, step 5b and the verification lines — 2026-12-20, scenario PASSED in run `2026-12-20T10-33-31`
+4. [x] Rewrite FR-DOC-INDEX in the SRS and the SDS index line — 2026-12-20, `deno task check` green
+
 ## Goal
 
 A row in the documentation index always points at a requirement section that exists, so the index never carries a dead reference and the anchor check at turn end has nothing to reject.
