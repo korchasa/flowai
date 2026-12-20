@@ -45,7 +45,7 @@ At each gate marked "CRITIC GATE" below, spawn a READ-ONLY subagent (e.g. a gene
 Run the Long-Run Safety preflight first. See [references/commands.md](references/commands.md) for exact commands, the resumable orchestrator pattern, and the output layout.
 
 - One `(arm, instance)` per `--out` dir; skip instances whose prediction JSONL already exists (resumable).
-- Concurrency ≤ 4; per-session `--step-timeout 1200000`.
+- Concurrency ≤ 4; leave `--step-timeout` at its default, the 40-minute `SESSION_BUDGET_MS` (`scripts/benchmark/run.ts`) — a shorter cap cuts the flowai arm's review phase and breaks the same-harness match with the reused baseline.
 - Console log per instance — needed later for root-causing.
 - Run detached, poll the orchestrator's `_exits.log`; do not block the session.
 

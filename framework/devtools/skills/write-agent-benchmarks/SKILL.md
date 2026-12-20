@@ -342,5 +342,5 @@ For cross-platform compatibility, benchmark results follow a standard JSON schem
 
 ## 9. Assets & References
 
-- **[examples/scenario-example.md](assets/scenario-example.md)**: Template for defining scenarios.
-- **[acceptance-tests/config.json](acceptance-tests/config.json)**: Main configuration file for models and presets.
+- **[assets/scenario-example.md](assets/scenario-example.md)**: Template for defining scenarios.
+- **Runner configuration** (agent, judge and simulated-user models and presets): flowai's own runner keeps it in `acceptance-tests/config.json` at the repository root; another runner keeps it wherever its harness reads it.
