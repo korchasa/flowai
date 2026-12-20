@@ -21,9 +21,11 @@ import {
   cacheFilePath,
   computeCacheKey,
   computeCacheKeyInputs,
+  isRoutingOnlyTriggerScenario,
   MAX_REASON_LEN,
   readCache,
   resultFromCache,
+  routingFrontmatter,
   trimResultForCache,
   writeCache,
 } from "./cache.ts";
@@ -1069,4 +1071,379 @@ Deno.test("maybeWriteScenarioCache: an infrastructure error writes no verdict", 
     Deno.chdir(origCwd);
     await Deno.remove(tmp, { recursive: true });
   }
+});
+
+// ---------------------------------------------------------------------------
+// Trigger scenarios: the key follows what decides skill selection (v4)
+// ---------------------------------------------------------------------------
+
+/** A SKILL.md with the given description and body. */
+function skillMd(name: string, description: string, body: string): string {
+  return `---\nname: ${name}\ndescription: ${description}\n---\n\n${body}\n`;
+}
+
+/**
+ * Builds a throwaway repo under `root` with three packs:
+ *   - `core`  — always installed; skill `commit`, agent `helper`
+ *   - `p`     — the scenario's pack; skill `s` (under test) and sibling `t`
+ *   - `q`     — installed only through `extraPacks`; skill `x`
+ *   - `z`     — never installed; skill `w`
+ * plus the AGENTS template. The scenario lives at
+ * `framework/p/skills/s/acceptance-tests/<scenarioDir>/` and uses relative
+ * paths, so the test must run with `root` as the working directory.
+ */
+async function makeTriggerRepo(
+  root: string,
+  opts: {
+    scenarioDir?: string;
+    checklistIds?: string[];
+    extraPacks?: string[];
+  } = {},
+): Promise<BenchmarkScenario> {
+  const scenarioDir = opts.scenarioDir ?? "trigger-pos-1";
+  const write = async (rel: string, text: string) => {
+    await Deno.mkdir(join(root, dirname(rel)), { recursive: true });
+    await Deno.writeTextFile(join(root, rel), text);
+  };
+  for (const pack of ["core", "p", "q", "z"]) {
+    await write(`framework/${pack}/pack.yaml`, `name: ${pack}\n`);
+  }
+  await write(
+    "framework/core/skills/commit/SKILL.md",
+    skillMd("commit", "Use when committing.", "commit body v1"),
+  );
+  await write(
+    "framework/core/agents/helper.md",
+    "---\nname: helper\ndescription: Helps.\n---\n\nhelper body v1\n",
+  );
+  await write("framework/core/assets/AGENTS.template.md", "# rules v1\n");
+  await write(
+    "framework/p/skills/s/SKILL.md",
+    skillMd("s", "Use when doing s.", "s body v1"),
+  );
+  await write("framework/p/skills/s/references/notes.md", "notes v1\n");
+  await write(
+    "framework/p/skills/t/SKILL.md",
+    skillMd("t", "Use when doing t.", "t body v1"),
+  );
+  await write(
+    "framework/q/skills/x/SKILL.md",
+    skillMd("x", "Use when doing x.", "x body v1"),
+  );
+  await write(
+    "framework/z/skills/w/SKILL.md",
+    skillMd("w", "Use when doing w.", "w body v1"),
+  );
+  const scenarioRel = `framework/p/skills/s/acceptance-tests/${scenarioDir}`;
+  await write(`${scenarioRel}/mod.ts`, "// mod.ts v1\n");
+
+  return {
+    id: `s-${scenarioDir}`,
+    name: "Trigger",
+    pack: "p",
+    extraPacks: opts.extraPacks,
+    skill: "s",
+    targetAgentPath: "framework/p/skills/s/SKILL.md",
+    fixturePath: `${scenarioRel}/fixture`,
+    sandboxState: { commits: [], expectedOutcome: "" },
+    setup: () => Promise.resolve(),
+    userQuery: "do s",
+    agentsTemplateVars: { PROJECT_NAME: "X" },
+    checklist: (opts.checklistIds ?? ["skill_invoked"]).map((id) => ({
+      id,
+      description: id,
+      critical: true,
+    })),
+  };
+}
+
+/**
+ * Runs `fn` with `root` as the working directory and returns the key before
+ * and after it — the cache resolves `framework/` against `Deno.cwd()`.
+ */
+async function keyAroundEdit(
+  root: string,
+  scenario: BenchmarkScenario,
+  edit: () => Promise<void>,
+): Promise<{ before: string; after: string }> {
+  const origCwd = Deno.cwd();
+  Deno.chdir(root);
+  try {
+    const args = {
+      scenario,
+      ide: "claude",
+      agentModel: "m",
+      runs: 1,
+      ideCliVersion: "",
+      agentEffort: "medium",
+      judge: JUDGE,
+    };
+    const before = await computeCacheKey(args);
+    await edit();
+    const after = await computeCacheKey(args);
+    return { before, after };
+  } finally {
+    Deno.chdir(origCwd);
+  }
+}
+
+/** Runs `body` against a fresh trigger repo and removes it afterwards. */
+async function withTriggerRepo(
+  opts: Parameters<typeof makeTriggerRepo>[1],
+  body: (root: string, scenario: BenchmarkScenario) => Promise<void>,
+): Promise<void> {
+  const root = await Deno.makeTempDir({ prefix: "cache-trigger-" });
+  try {
+    await body(root, await makeTriggerRepo(root, opts));
+  } finally {
+    await Deno.remove(root, { recursive: true });
+  }
+}
+
+Deno.test("trigger key: a body-only edit of the skill under test keeps the key", async () => {
+  await withTriggerRepo({}, async (root, scenario) => {
+    const { before, after } = await keyAroundEdit(root, scenario, async () => {
+      await Deno.writeTextFile(
+        join(root, "framework/p/skills/s/SKILL.md"),
+        skillMd("s", "Use when doing s.", "s body v2 — rewritten workflow"),
+      );
+      await Deno.writeTextFile(
+        join(root, "framework/p/skills/s/references/notes.md"),
+        "notes v2\n",
+      );
+    });
+    assertEquals(after, before);
+  });
+});
+
+Deno.test("trigger key: a description edit of the skill under test moves the key", async () => {
+  await withTriggerRepo({}, async (root, scenario) => {
+    const { before, after } = await keyAroundEdit(root, scenario, async () => {
+      await Deno.writeTextFile(
+        join(root, "framework/p/skills/s/SKILL.md"),
+        skillMd("s", "Use when doing s, and also s-prime.", "s body v1"),
+      );
+    });
+    assertNotEquals(after, before);
+  });
+});
+
+Deno.test("trigger key: a description edit of another installed skill moves the key", async () => {
+  for (const rel of ["framework/core/skills/commit", "framework/p/skills/t"]) {
+    await withTriggerRepo({}, async (root, scenario) => {
+      const name = rel.split("/").at(-1)!;
+      const { before, after } = await keyAroundEdit(
+        root,
+        scenario,
+        async () => {
+          await Deno.writeTextFile(
+            join(root, rel, "SKILL.md"),
+            skillMd(name, "A different description.", `${name} body v1`),
+          );
+        },
+      );
+      assertNotEquals(
+        after,
+        before,
+        `${rel}: description edit must move the key`,
+      );
+    });
+  }
+});
+
+Deno.test("trigger key: a body-only edit of another installed skill keeps the key", async () => {
+  await withTriggerRepo({}, async (root, scenario) => {
+    const { before, after } = await keyAroundEdit(root, scenario, async () => {
+      await Deno.writeTextFile(
+        join(root, "framework/core/skills/commit/SKILL.md"),
+        skillMd("commit", "Use when committing.", "commit body v2"),
+      );
+    });
+    assertEquals(after, before);
+  });
+});
+
+Deno.test("trigger key: a skill mounted through extraPacks enters the key, an unmounted pack does not", async () => {
+  await withTriggerRepo({ extraPacks: ["q"] }, async (root, scenario) => {
+    const mounted = await keyAroundEdit(root, scenario, async () => {
+      await Deno.writeTextFile(
+        join(root, "framework/q/skills/x/SKILL.md"),
+        skillMd("x", "A different description.", "x body v1"),
+      );
+    });
+    assertNotEquals(mounted.after, mounted.before);
+    const unmounted = await keyAroundEdit(root, scenario, async () => {
+      await Deno.writeTextFile(
+        join(root, "framework/z/skills/w/SKILL.md"),
+        skillMd("w", "A different description.", "w body v1"),
+      );
+    });
+    assertEquals(unmounted.after, unmounted.before);
+  });
+});
+
+Deno.test("trigger key: an installed agent's frontmatter moves the key, its body does not", async () => {
+  await withTriggerRepo({}, async (root, scenario) => {
+    const agent = join(root, "framework/core/agents/helper.md");
+    const body = await keyAroundEdit(root, scenario, async () => {
+      await Deno.writeTextFile(
+        agent,
+        "---\nname: helper\ndescription: Helps.\n---\n\nhelper body v2\n",
+      );
+    });
+    assertEquals(body.after, body.before);
+    const frontmatter = await keyAroundEdit(root, scenario, async () => {
+      await Deno.writeTextFile(
+        agent,
+        "---\nname: helper\ndescription: Helps with x.\n---\n\nhelper body v2\n",
+      );
+    });
+    assertNotEquals(frontmatter.after, frontmatter.before);
+  });
+});
+
+Deno.test("trigger key: the AGENTS template stays in the key", async () => {
+  await withTriggerRepo({}, async (root, scenario) => {
+    const { before, after } = await keyAroundEdit(root, scenario, async () => {
+      await Deno.writeTextFile(
+        join(root, "framework/core/assets/AGENTS.template.md"),
+        "# rules v2\n",
+      );
+    });
+    assertNotEquals(after, before);
+  });
+});
+
+Deno.test("trigger key inputs: frontmatter of every installed skill, no primitive dir", async () => {
+  await withTriggerRepo({}, async (root, scenario) => {
+    const origCwd = Deno.cwd();
+    Deno.chdir(root);
+    try {
+      const inputs = await computeCacheKeyInputs({
+        scenario,
+        ide: "claude",
+        agentModel: "m",
+        runs: 1,
+        ideCliVersion: "",
+        agentEffort: "medium",
+        judge: JUDGE,
+      });
+      const keys = Object.keys(inputs);
+      assertEquals(keys.filter((k) => k.startsWith("primitive:")), []);
+      assertEquals(
+        keys.filter((k) => k.startsWith("skill.frontmatter:")).sort(),
+        [
+          "skill.frontmatter:framework/core/skills/commit/SKILL.md",
+          "skill.frontmatter:framework/p/skills/s/SKILL.md",
+          "skill.frontmatter:framework/p/skills/t/SKILL.md",
+        ],
+      );
+      assert(
+        keys.includes("agent.frontmatter:framework/core/agents/helper.md"),
+      );
+      assert(
+        keys.includes(
+          "agents.template:framework/core/assets/AGENTS.template.md",
+        ),
+      );
+      assert(
+        keys.includes(
+          "scenario:framework/p/skills/s/acceptance-tests/trigger-pos-1/mod.ts",
+        ),
+      );
+    } finally {
+      Deno.chdir(origCwd);
+    }
+  });
+});
+
+Deno.test("behaviour key: a body-only edit of the skill under test still moves the key", async () => {
+  await withTriggerRepo(
+    { scenarioDir: "basic", checklistIds: ["did_the_work"] },
+    async (root, scenario) => {
+      const { before, after } = await keyAroundEdit(
+        root,
+        scenario,
+        async () => {
+          await Deno.writeTextFile(
+            join(root, "framework/p/skills/s/SKILL.md"),
+            skillMd("s", "Use when doing s.", "s body v2"),
+          );
+        },
+      );
+      assertNotEquals(after, before);
+    },
+  );
+});
+
+Deno.test("trigger-named scenario with a judge-graded item keeps the full key", async () => {
+  await withTriggerRepo(
+    { checklistIds: ["skill_invoked", "explains_choice"] },
+    async (root, scenario) => {
+      const { before, after } = await keyAroundEdit(
+        root,
+        scenario,
+        async () => {
+          await Deno.writeTextFile(
+            join(root, "framework/p/skills/s/SKILL.md"),
+            skillMd("s", "Use when doing s.", "s body v2"),
+          );
+        },
+      );
+      assertNotEquals(after, before);
+    },
+  );
+});
+
+Deno.test("routingFrontmatter: the frontmatter block, or the whole file without one", () => {
+  const fm = "---\nname: a\ndescription: d\n---\n";
+  assertEquals(routingFrontmatter(`${fm}\nbody\n`), fm);
+  const crlf = "---\r\nname: a\r\n---\r\n";
+  assertEquals(routingFrontmatter(`${crlf}body`), crlf);
+  assertEquals(
+    routingFrontmatter("# Title\n\nFirst paragraph.\n"),
+    "# Title\n\nFirst paragraph.\n",
+  );
+});
+
+Deno.test("isRoutingOnlyTriggerScenario: trigger directory AND deterministic-only checklist", () => {
+  const item = (id: string) => ({ id, description: id, critical: true });
+  const at = (dir: string) =>
+    `framework/p/skills/s/acceptance-tests/${dir}/fixture`;
+  for (const dir of ["trigger-pos-1", "trigger-adj-1", "trigger-false-1"]) {
+    assert(
+      isRoutingOnlyTriggerScenario({
+        fixturePath: at(dir),
+        checklist: [item("skill_invoked")],
+      }),
+      dir,
+    );
+  }
+  assert(
+    isRoutingOnlyTriggerScenario({
+      fixturePath: at("trigger-adj-1"),
+      checklist: [item("skill_not_invoked")],
+    }),
+  );
+  assertEquals(
+    isRoutingOnlyTriggerScenario({
+      fixturePath: at("basic"),
+      checklist: [item("skill_invoked")],
+    }),
+    false,
+  );
+  assertEquals(
+    isRoutingOnlyTriggerScenario({
+      fixturePath: at("trigger-pos-1"),
+      checklist: [],
+    }),
+    false,
+  );
+  assertEquals(
+    isRoutingOnlyTriggerScenario({
+      fixturePath: undefined,
+      checklist: [item("skill_invoked")],
+    }),
+    false,
+  );
 });

@@ -64,6 +64,7 @@ these eleven.
 - [x] FR-ACCEPT.TRIGGER: the scenarios that named a removed neighbour pass
   - Benchmark: `engineer-plugin-marketplace-trigger-adj-1`, `engineer-skill-trigger-adj-1`, `engineer-plugin-marketplace-basic`
   - Evidence: `deno task acceptance-tests -f <scenario-id> --no-cache` for each of the three
+  - Note (2026-12-20): `engineer-plugin-marketplace-trigger-adj-1` was removed when FR-ACCEPT.TRIGGER made negative trigger scenarios optional (its query forbade the skill outright); the verdict above stays as recorded, and the command no longer finds that scenario.
 - [x] FR-PACKS: the project gate is green
   - Test: `deno task check`
   - Evidence: `deno task check > check.log 2>&1; grep -E 'passed \|' check.log`
