@@ -43,6 +43,7 @@ export const DEFAULT_PACKS = [
   "devtools",
   "engineering",
   "swarm",
+  "modes",
 ] as const;
 const DEFAULT_OWNER_NAME = "korchasa";
 const DEFAULT_REPO = "https://github.com/korchasa/flowai";

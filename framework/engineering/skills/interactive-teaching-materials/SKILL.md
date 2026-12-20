@@ -15,16 +15,16 @@ When one-word labels on arrows are enough — use Mermaid (`draw-mermaid-diagram
 ## Principles
 
 1. **All states and transitions are explicit** — nothing implicit, nothing merged
-2. **Every element has substance** — a node or edge without description is an error. If you can't explain what happens at this step — you don't understand the process yet
+2. **Every element has substance** — a node or edge without description is an error: if you can't explain what happens at a step, you don't understand the process yet
 3. **Details are rich text** — HTML with paragraphs, code blocks, lists, config snippets. The detail panel is where the real teaching happens
 4. **Transitions are first-class** — edges carry description and details, not just a label
 5. **Minimalist chrome** — toolbar contains only: title, optional doc link, item counter. Navigation lives in the inspector panel
 6. **Single self-contained HTML file** — all CSS + JS + data inline. SVG.js v3 (~16KB) loaded from CDN for cleaner SVG code, but is optional — templates work as a reference and can be rewritten with raw `document.createElementNS` if offline use is required
-7. **Affordance** — interactive elements must look clickable: hover highlights, first element auto-selected on load. Navigation buttons in inspector with keyboard hints teach interaction instantly
+7. **Affordance** — interactive elements look clickable: hover highlights, first element auto-selected on load. Navigation buttons in the inspector with keyboard hints teach interaction at once
 
 ## Anti-patterns
 
-- Empty description or `details: {}` — every element must teach something
+- Empty description or `details: {}` — every element teaches something
 - Details as raw JSON without explanation — JSON shows WHAT, text explains WHY
 - 3-4 simple steps with one-sentence descriptions — Mermaid is enough for that
 - Overloaded diagram (40+ elements) — split into phases, one diagram each
@@ -114,7 +114,7 @@ Node types and their shapes:
 
 ## Design Constraints (do not change)
 
-- CSS variables define the palette — never override inline
-- Inspector: always right sidebar, never modal or tooltip
+- CSS variables define the palette — do not override them inline
+- Inspector: a right sidebar, not a modal or tooltip
 - Active element: blue stroke + blue text; everything else gray
-- Navigation buttons live in the inspector panel (after details), not in toolbar. Flowchart follows graph topology: node -> edge -> node. On branching, buttons show choices with number keys (1, 2, ...). Space always clicks the first/only option
+- Navigation buttons live in the inspector panel (after details), not in toolbar. Flowchart follows graph topology: node -> edge -> node. On branching, buttons show choices with number keys (1, 2, ...). Space clicks the first/only option

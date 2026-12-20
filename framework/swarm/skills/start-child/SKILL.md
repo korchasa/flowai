@@ -24,7 +24,7 @@ the manager's own task file (the `tasks` role from the project instructions):
 - `## Swarm` — one plain bullet per child: title, session reference, the
   child's working file, branch and worktree, the manager's Definition-of-Done
   item it serves; nested under it, as plain bullets, the child's contract —
-  its goal, its done-when items, the files it owns. The child's state is NOT
+  its goal, its done-when items, the files it owns. The child's state is not
   copied here; it is read from the child's working file every time.
 - `## Decisions` — dated facts and decisions sent to children, with recipients.
 - `## Follow-ups` — where the children's follow-ups end up when they are closed.
@@ -45,7 +45,7 @@ each knows exactly which files are its own.
 
 <rules>
 1. **No task file for a child.** A child is a row in the manager's task file
-   and a working file under `.swarm/`. Never write a task file for it, under
+   and a working file under `.swarm/`. Do not write a task file for it, under
    the `tasks` role or anywhere else.
 2. **Row first, session second.** The row and the `.gitignore` line are
    written and committed before the session is started. A worktree is cut from
@@ -63,7 +63,7 @@ each knows exactly which files are its own.
 6. **Start only on the operator's word.** A child is started on a turn the
    operator began, for a part the operator asked to delegate. Do not start
    children on your own initiative, and do not let a child start children.
-7. **Never answer for the operator.** A child's question that needs the
+7. **Do not answer for the operator.** A child's question that needs the
    operator goes to the operator, not into an answer invented by the manager.
 8. **A host tool that refuses is reported verbatim.** Leave the files as they
    are and say what the host answered.
@@ -83,7 +83,7 @@ each knows exactly which files are its own.
      Create empty `## Decisions` and `## Follow-ups` sections if they are missing.
    - First child only — add an unticked Definition-of-Done item: `Swarm closed: every child row is marked closed and nothing is lost` with the evidence "no open row under `## Swarm`; the closing skill's nothing-lost list is empty". The manager's `finish-session` settles every child before it checks this item, and ticks it once every row is closed.
    - Pick a short kebab-case slug for the child; its working file is `.swarm/<slug>.md`.
-   - Add one plain bullet (not a checkbox) for the child: title — session reference (`not started yet` for now); `working file .swarm/<slug>.md`; `shared checkout` with the branch, or its own branch and worktree path; the manager's Definition-of-Done item it serves. Nest under it, as plain bullets (never checkboxes):
+   - Add one plain bullet (not a checkbox) for the child: title — session reference (`not started yet` for now); `working file .swarm/<slug>.md`; `shared checkout` with the branch, or its own branch and worktree path; the manager's Definition-of-Done item it serves. Nest under it, as plain bullets (not checkboxes):
      - `Goal:` the child's goal in one sentence;
      - `Done when:` each acceptance criterion, with its evidence command where one exists;
      - `Owns:` the files it owns in the shared checkout, or `its own worktree`.
@@ -108,7 +108,7 @@ each knows exactly which files are its own.
 
 6. **Start the session**
    - Look at the tools of this session for one that starts another session (e.g. a start-session tool in the Claude desktop app). Decide from the tool list alone.
-   - A tool that runs a subagent inside THIS session is not one: a subagent has no session the operator can open, message or archive. Do not hand the child's work to a subagent instead.
+   - A tool that runs a subagent inside this session is not one: a subagent has no session the operator can open, message or archive. Do not hand the child's work to a subagent instead.
    - Such a tool exists → start the child with the brief, a title that names the part of the task, a fresh context, and its own worktree when step 2 assigned one. Write the returned session reference into the child's bullet and commit the manager's file by explicit path.
    - No such tool → print the brief as one ready block, and say in one line that this host cannot start a session from here and the operator starts the child by hand with that brief. The row is already written and committed; that part is done.
 

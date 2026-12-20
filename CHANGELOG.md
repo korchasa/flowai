@@ -2,6 +2,135 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.16.16](https://github.com/korchasa/flowai/compare/v0.16.15...v0.16.16) (2026-12-20)
+
+
+### Bug Fixes
+
+* **plan:** write the index row together with the FR section it points at ([4036282](https://github.com/korchasa/flowai/commit/40362828fe185f40aa1725b1e7f40bce9b0428cf))
+
+
+### Documentation
+
+* **tasks:** action points for the index-row task ([afd3232](https://github.com/korchasa/flowai/commit/afd32325bc57d39b1a9dcd80541a8b62d085dc5e))
+
+### [0.16.15](https://github.com/korchasa/flowai/compare/v0.16.14...v0.16.15) (2026-12-20)
+
+
+### Bug Fixes
+
+* **write-agent-benchmarks:** drop the broken config.json link ([c3ba395](https://github.com/korchasa/flowai/commit/c3ba3955b7d4aa7450a65d6f3516582fcc14cffc))
+
+
+### Agent Changes
+
+* match timeout and model facts in dev instructions to the code ([b9020a7](https://github.com/korchasa/flowai/commit/b9020a72872d6af9c5a862191fe7a37d19df5912))
+
+### [0.16.14](https://github.com/korchasa/flowai/compare/v0.16.13...v0.16.14) (2026-12-20)
+
+
+### Features
+
+* **tasks:** action points kept current in every task file ([5d7e1f9](https://github.com/korchasa/flowai/commit/5d7e1f947a1a8bae0f32e349f572e7e448539a37))
+
+
+### Tests
+
+* **push:** give the divergence scenario's peer clone a git identity ([402fd33](https://github.com/korchasa/flowai/commit/402fd33760ff20fc27dd4baa8924556d19e6e038))
+
+
+### Code Refactoring
+
+* **core:** drop the plan-tracking rule from short skills ([3fef777](https://github.com/korchasa/flowai/commit/3fef777fb744362fc893512ed11e456068d85f6a))
+
+### [0.16.13](https://github.com/korchasa/flowai/compare/v0.16.12...v0.16.13) (2026-12-20)
+
+
+### Bug Fixes
+
+* **acceptance:** stop judge and sandbox defects failing correct runs ([ca1dadc](https://github.com/korchasa/flowai/commit/ca1dadc9792e6b5870062223b9be201c2db24ffc))
+* **skills:** correct stale counts, step refs and paths in skill texts ([b1c7114](https://github.com/korchasa/flowai/commit/b1c7114d6cea73ba4ca832258f31c95848c9cd3b))
+
+
+### Code Refactoring
+
+* **framework:** rewrite instructions and skills in a plainer register ([1f16fc6](https://github.com/korchasa/flowai/commit/1f16fc6cbb5f29b76f836ba6775475d11ef5370a))
+
+### [0.16.12](https://github.com/korchasa/flowai/compare/v0.16.11...v0.16.12) (2026-12-20)
+
+
+### Features
+
+* **session-status:** name the session, keep found work, set status the project's way ([bdf769b](https://github.com/korchasa/flowai/commit/bdf769b9876ff29efb8927c5be8002b51460bc6e))
+
+### [0.16.11](https://github.com/korchasa/flowai/compare/v0.16.10...v0.16.11) (2026-12-20)
+
+
+### Bug Fixes
+
+* **acceptance:** key trigger scenarios on installed skill frontmatter ([0d0d3f7](https://github.com/korchasa/flowai/commit/0d0d3f766f7573f3b584fe644d5e84a610ba5d23))
+
+
+### Tests
+
+* **acceptance:** make negative trigger scenarios optional ([bc54da6](https://github.com/korchasa/flowai/commit/bc54da6adac5aea37b8cd927f739eeae89032544))
+
+### [0.16.10](https://github.com/korchasa/flowai/compare/v0.16.9...v0.16.10) (2026-12-19)
+
+
+### Features
+
+* **finish-session:** push without questions ([7a4311e](https://github.com/korchasa/flowai/commit/7a4311e651868b567aae8820eaaea90ca6cc1978))
+
+
+### Agent Changes
+
+* load .env in the acceptance-test hand-off command ([5590d1d](https://github.com/korchasa/flowai/commit/5590d1d3e11ebbc5bb7772479faa301367545977))
+
+### [0.16.9](https://github.com/korchasa/flowai/compare/v0.16.8...v0.16.9) (2026-12-19)
+
+
+### Features
+
+* **session-status:** tick every checklist and derive the task header ([a00cc3e](https://github.com/korchasa/flowai/commit/a00cc3ef9f58a957c10b12b8ab9fa75f70c8bb73))
+
+### [0.16.8](https://github.com/korchasa/flowai/compare/v0.16.7...v0.16.8) (2026-12-19)
+
+
+### Bug Fixes
+
+* **acceptance:** repair invalid JSON escapes in the claude judge reply ([ebfbe0e](https://github.com/korchasa/flowai/commit/ebfbe0ea60b230695d83d0422295d7f665438b90))
+
+
+### Documentation
+
+* **modes:** close FR-MODES and the reply-modes-pack task ([b9a974e](https://github.com/korchasa/flowai/commit/b9a974e3d94cd65ea157e9a880f1ae210e8fc00e))
+* **modes:** record that concise-mode gets no answer-length cap ([20f4f0f](https://github.com/korchasa/flowai/commit/20f4f0f48c8984024e3ca851f6aa460670796d3d))
+
+
+### Agent Changes
+
+* note that slash commands leave no skill call in a scenario trace ([e04a986](https://github.com/korchasa/flowai/commit/e04a986a5f39f8f21e0d700c12f859e4a12588fd))
+
+### [0.16.7](https://github.com/korchasa/flowai/compare/v0.16.6...v0.16.7) (2026-12-19)
+
+
+### Features
+
+* **modes:** add the modes pack to switch the session's reply mode ([a353f91](https://github.com/korchasa/flowai/commit/a353f9181b3eda4978f2008f4d90183b05aa8ba7))
+
+
+### Continuous Integration
+
+* bump the pinned Deno version to 2.9.9 ([28d56f0](https://github.com/korchasa/flowai/commit/28d56f00840b7b84172d8c5a8151318d7b1c5d1c))
+
+### [0.16.6](https://github.com/korchasa/flowai/compare/v0.16.5...v0.16.6) (2026-12-03)
+
+
+### Bug Fixes
+
+* **core:** block chat links the desktop app cannot open ([3ea62d2](https://github.com/korchasa/flowai/commit/3ea62d21ac15ca37758306959bbb2836397a8acd))
+
 ### [0.16.5](https://github.com/korchasa/flowai/compare/v0.16.4...v0.16.5) (2026-12-01)
 
 

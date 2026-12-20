@@ -8,20 +8,18 @@ description: Draw and edit Mermaid diagrams in Markdown. Use when the user wants
 ## Overview
 
 Writing Mermaid is not the hard part; producing Mermaid that renders is.
-Measured on 2026-08-30/31 over twelve agent-written diagrams: without the
-check below, three of three broke on a task whose labels carried parentheses
-and whose sequence messages carried semicolons — and every draft written
-_with_ the skill broke the same way at first. The diagrams that shipped
-correct were the ones where the check ran and the agent fixed what it
-reported. That is what this skill is for.
+Labels with parentheses and sequence messages with semicolons break first
+drafts, with or without this skill; the diagrams that ship correct are the
+ones where the check below ran and the agent fixed what it reported. That is
+what this skill is for.
 
 ## Rules & Constraints
 
 <rules>
 1. **The check is not optional.** Every diagram you write or edit is checked
    before you present it, however simple it looks and however confident you
-   are. This is a precondition on showing the diagram, not a step you may skip
-   when the diagram seems easy — the drafts that broke were all easy-looking.
+   are: it is a precondition on showing the diagram, and easy-looking drafts
+   break as often as hard ones.
 2. **Fix and re-check.** A reported problem is repaired and the check is run
    again, until it reports nothing. Reporting the problem to the user instead
    of fixing it is not a substitute.
@@ -65,12 +63,11 @@ reported. That is what this skill is for.
 
 ## What the check covers
 
-It is a hazard list, not a full parser. It catches the constructs measured to
+It is a hazard list, not a full parser. It catches the constructs known to
 stop a diagram rendering — unquoted brackets in node labels, edge labels and
 subgraph titles; a literal quote inside a label; reserved words used as node
 identifiers; a semicolon in a sequence message; a stray pipe in an edge label.
-Across 43 synthetic probes and 12 agent-written diagrams it agreed with the
-official Mermaid parser on all 55, with no misses and no false alarms.
+On these constructs it agrees with the official Mermaid parser.
 
 It will not catch a novel syntax error outside that list. When a diagram uses
 a shape or directive you are not sure of, check Mermaid's own reference —

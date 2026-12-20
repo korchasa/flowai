@@ -21,7 +21,7 @@ Multi-stage research: plan → sequential search (with per-direction review) →
 - Contradictions between sources are reported, not suppressed
 - Single-source facts are marked `[unverified — single source]`
 - Gaps (what was searched but not found) are listed explicitly
-- **Worker sub-agents MUST NOT spawn further sub-agents** — all spawning is done by the main agent only
+- **Worker sub-agents never spawn further sub-agents** — all spawning is done by the main agent only
 - **Max directions: 6** — if topic requires more, group related angles into one direction
 
 ---
@@ -37,7 +37,7 @@ Before planning, detect the available search/fetch method. Try each in order, st
 | 3 | Playwright MCP | Check tool list for `browser_navigate` + `browser_snapshot` tools |
 | 4 | Other MCP search/fetch tools | Check tool list for any MCP tool that accepts a query string and returns results |
 
-**Output of this phase** — printed in chat BEFORE the plan (one line: `Search method: <name> — <detection evidence>`, e.g. `built-in — WebSearch present in the tool list` or `playwright-cli — playwright-cli --version → 1.4x`), and two variables passed to every worker. The detection is an observable step, not a private conclusion: a run that names the method only inside worker prompts has skipped this phase (observed 2026-09-06, `deep-research-plan`).
+**Output of this phase** — printed in chat before the plan (one line: `Search method: <name> — <detection evidence>`, e.g. `built-in — WebSearch present in the tool list` or `playwright-cli — playwright-cli --version → 1.4x`), and two variables passed to every worker. The detection is an observable step, not a private conclusion: a run that names the method only inside worker prompts has skipped this phase.
 
 - `search_method`: short name, e.g. `built-in`, `playwright-cli`, `playwright-mcp`, `mcp_brave`
 - `search_instructions`: a brief how-to for that method (see examples below)
@@ -104,7 +104,7 @@ mktemp -d "${TMPDIR:-/tmp}/deep-research-XXXXXX"
 ```
 Save the returned path as `tmp_dir` — pass it to all workers and use in Phase 4–5.
 
-Output the plan as a markdown list before proceeding — the COMPLETE plan: every direction with its full 3–5 query list, its acceptance criteria (source types + recency) and its output file, in the shape of the example below. Printing the plan is a precondition on spawning the first worker: a chat plan that lists only the direction names, with the queries appearing later inside worker prompts, is not the plan (observed 2026-09-06, `deep-research-plan`: three direction names printed, 15 queries visible only to the workers). Do not ask for approval — proceed automatically.
+Output the plan as a markdown list before proceeding — the complete plan: every direction with its full 3–5 query list, its acceptance criteria (source types + recency) and its output file, in the shape of the example below. Printing the plan is a precondition on spawning the first worker: a chat plan that lists only the direction names, with the queries appearing later inside worker prompts, is not the plan. Do not ask for approval — proceed automatically.
 
 **Example direction definition:**
 ```
@@ -148,7 +148,7 @@ search_instructions: |
 - **All checks pass** → launch next direction's worker.
 - **Any check fails** → run Phase 3 escalation for this direction first, then continue.
 
-**Workers are NOT launched simultaneously.** Sequential execution allows the main agent to adjust remaining directions based on what earlier workers found.
+Sequential execution lets the main agent adjust the remaining directions based on what earlier workers found.
 
 ---
 
@@ -205,7 +205,7 @@ Produce the final report using `assets/report_template.md`.
    - Contains `## Findings`, `## Gaps`, `## Bibliography` sections
    - Bibliography entry count matches `[N]` citation count in body
    - No unfilled template placeholders (strings like `[direction name]`, `[url]`)
-   - If any check fails: stop, print error, do NOT delete `<tmp_dir>/`
+   - If any check fails: stop, print error, do not delete `<tmp_dir>/`
 3. **Print executive summary** in chat (3–5 sentences: what was researched, key findings, confidence level, gaps).
 4. **Print report path.**
 5. **Delete** `<tmp_dir>/` directory — only after step 2 passes.
@@ -227,8 +227,8 @@ Full report: [file path]
 |---|---|
 | Sub-agent finds 0 accepted sources | Retry with 3 alternative queries; if still 0 → mark gap |
 | Sub-agent fails/crashes | Note in report; continue with remaining directions |
-| Contradictory sources on key fact | Report both sides; do NOT pick one silently |
-| Topic too broad to decompose | Split into sub-topics; cap at 6 directions total; workers MUST NOT spawn sub-workers |
+| Contradictory sources on key fact | Report both sides; do not pick one silently |
+| Topic too broad to decompose | Split into sub-topics; cap at 6 directions total; workers spawn no sub-workers |
 
 ---
 

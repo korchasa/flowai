@@ -58,7 +58,7 @@ Jump to your IDE:
 - **Cursor** → [build and copy](#cursor)
 - **OpenCode** → [build and copy](#opencode)
 
-All four packs — `core`, `devtools`, `engineering` and `swarm` — ship the same way.
+All five packs — `core`, `devtools`, `engineering`, `swarm` and `modes` — ship the same way.
 
 ### Claude Code
 
@@ -71,6 +71,7 @@ Install flowai as a native plugin from the [korchasa/flowai-plugins](https://git
 # Optional:
 /plugin install flowai-engineering@flowai-plugins
 /plugin install flowai-devtools@flowai-plugins
+/plugin install flowai-modes@flowai-plugins
 /reload-plugins
 ```
 
@@ -92,6 +93,7 @@ codex plugin add flowai@flowai-plugins
 # Optional:
 codex plugin add flowai-engineering@flowai-plugins
 codex plugin add flowai-devtools@flowai-plugins
+codex plugin add flowai-modes@flowai-plugins
 ```
 
 `plugin add` materializes the plugin payload under `~/.codex/plugins/cache/` and writes `[plugins."<name>@flowai-plugins"] enabled = true`; start a **fresh Codex thread** to load newly installed skills and hooks. Codex receives the same generated `skills/` payload through `.agents/plugins/marketplace.json` and per-pack `.codex-plugin/plugin.json`.
@@ -204,7 +206,7 @@ Base workflows for development (commit, plan, review, push, ship, init, etc.). E
 - `setup-ai-ide-devcontainer` — AI IDE devcontainer setup
 - `configure-deno-commands` — configure Deno tasks
 - `tasks-overview` — current state of the project's tasks, archived ones hidden, via a project-local status script the agent writes for the project's own task storage
-- `write-gods-tasks` — the accepted task format (GODS: Goal, Overview, Definition of Done, Solution) and its file template
+- `write-gods-tasks` — the accepted task format (GODS: Goal, Overview, Definition of Done, Solution, opened by a list of action points kept current) and its file template
 
 **Agents:**
 - `console-expert` — complex console tasks and command execution
@@ -253,6 +255,17 @@ One manager session and the child sessions it starts, run on files: the manager'
 - `children-status` — one board of all children from their working files, branches and the host's session list, ending with what you must do next
 - `close-swarm` — while the manager keeps working: check that no child work is lost, move follow-ups into the manager's task file, settle branches and worktrees, archive the sessions, list what is still open
 
+### modes
+
+Reply modes for the current session, on any host. Claude Code has similar built-in output styles chosen in its settings; these skills switch the mode from the conversation and work in every IDE the framework supports. A mode lasts until another mode skill or `default-mode`. No mode relaxes a rule about safety, confirmation of destructive actions or verification.
+
+**Skills:**
+- `concise-mode` — result first, no narration, short by default, full detail on request; errors and warnings are never shortened
+- `explanatory-mode` — the task plus short insights about the implementation choices and the codebase's own patterns
+- `learning-mode` — explanatory, and at a key decision the agent leaves one `TODO(human)` for you to write and waits
+- `proactive-mode` — start at once and assume instead of asking on routine choices; data loss and outside actions still need your word
+- `default-mode` — turn off any mode switched on earlier
+
 ## Developer Workflow
 
 ### 1. Project Setup
@@ -299,6 +312,7 @@ framework/              # THE PRODUCT — rendered into the plugin marketplace
   engineering/          #   Procedural engineering knowledge
   devtools/             #   Skill/agent authoring tools
   swarm/                #   Manager session + child sessions on working files
+  modes/                #   Reply modes for the session (concise, explanatory, learning, proactive)
   atoms/ composites/    #   Composite-skill generator sources (not distributed)
 documents/              # Project documentation (SRS, SDS, tasks)
 scripts/                # Deno task scripts + acceptance test infrastructure + tasks-overview.py (project-local status script)

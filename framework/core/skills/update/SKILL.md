@@ -8,12 +8,12 @@ argument-hint: "[--instructions|--scaffolds|--all]"
 
 ## Overview
 
-Reconcile project-owned flowai artifacts with the currently installed framework templates. This command does **not** manage the flowai CLI, does **not** sync or rewrite installed primitives, and does **not** adapt skills or agents. CLI lifecycle belongs to the standalone flowai CLI repository. Primitive adaptation belongs to `adapt`.
+Reconcile project-owned flowai artifacts with the currently installed framework templates. This command does not manage the flowai CLI, sync or rewrite installed primitives, or adapt skills or agents. CLI lifecycle belongs to the standalone flowai CLI repository. Primitive adaptation belongs to `adapt`.
 
 ## Context
 
 <context>
-Most users receive flowai through an IDE plugin or a user-level install. Project-local installs still exist, but they are no longer the assumed path. Therefore this command treats framework sources as read-only inputs and writes only project-owned artifacts in the current working tree.
+Most users receive flowai through an IDE plugin or a user-level install. Project-local installs still exist but are no longer the assumed path, so this command treats framework sources as read-only inputs and writes only project-owned artifacts in the current working tree.
 
 Project-owned artifacts:
 - `AGENTS.md`
@@ -26,7 +26,7 @@ Read-only framework sources:
 - user-level assets such as `~/.claude/assets/AGENTS.template.md` or `~/.codex/assets/AGENTS.template.md`
 - plugin cache files
 
-If project-local flowai primitives exist under `.{ide}/skills/`, `.{ide}/agents/`, hooks, or scripts, this command reports that they can be adapted with `adapt`. It must not rewrite them.
+If project-local flowai primitives exist under `.{ide}/skills/`, `.{ide}/agents/`, hooks, or scripts, this command reports that they can be adapted with `adapt` and leaves them unchanged.
 </context>
 
 ## Rules & Constraints
@@ -34,11 +34,11 @@ If project-local flowai primitives exist under `.{ide}/skills/`, `.{ide}/agents/
 <rules>
 1. **No installer lifecycle.** Do not run an installer or a sync tool, and do not parse its output; this command edits project-owned files only.
 2. **Project writes only.** Modify only current-project artifacts (`AGENTS.md`, `CLAUDE.md`, scaffolded docs/config). Never write plugin cache files, user-level skill directories, or installed primitive files.
-3. **Read-only sources.** Read templates/assets wherever installed, including plugin/user-level locations, but treat those files as immutable. Read-only limits what you do to the file; it does not disqualify a copy that already shows local or uncommitted changes. Such a copy is still the template for this run: name its state in the report and compare against its current contents.
+3. **Read-only sources.** Read templates/assets wherever installed, including plugin/user-level locations, but treat those files as immutable. Read-only limits what you do to the file, not which copy counts: a copy with local or uncommitted changes is still the template for this run — name its state in the report and compare against its current contents.
 4. **Preserve user content.** Update framework-originated sections only. Keep project-specific sections and local conventions unless the user explicitly approves a change.
 5. **Diff before write.** Show proposed per-file changes and ask for confirmation before writing.
 6. **Cross-IDE.** Detect Claude Code, Cursor, OpenCode, and Codex config dirs when looking for project-local sources.
-7. **Mandatory tracking.** Use a task management tool (todo write, TodoWrite, etc.) to track execution steps.
+7. **Tracking.** Use a task management tool (todo write, TodoWrite, etc.) to track execution steps.
 8. **No auto-commit.** Leave changes unstaged unless the user explicitly asks to stage or commit.
 </rules>
 

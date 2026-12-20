@@ -1,34 +1,28 @@
 # Verification Gate — Per-Shape Checklist
 
-Reference for Step 17.5 of the maintenance skill. The Verify Findings gate
+Reference for Step 3 (Verify Findings + Severity) of the maintenance skill. The Verify Findings gate
 ground-truths every finding (especially subagent-supplied ones) before the
 summary. Use one targeted check per finding from the shape table below.
 
 ## Why this gate exists
 
 Subagent-style scans (`Explore`, `Task`, `Agent`) are summarization passes,
-not measurements. They routinely produce sharp-looking findings that turn
-out to be off in specific, recurring ways:
+not measurements. Their findings look sharp but go wrong in recurring ways:
 
-- **Numeric metrics estimated, not counted.** "~90 lines" reported for a
-  function that is actually 42; "largest function ~40 lines" reported
-  without a measurement.
-- **Cross-implementation conflation.** With 3+ sibling rows (e.g. the
-  `ACP_AGENTS` IDE registry) in context, subagents apply one sibling's
-  attributes to another. "The cursor row authenticates via API key" —
-  actually `cursor` is `authMode: "native"`; only the `codex` row is
-  `"api-key"`. "Every row spawns via an `npx` wrapper" — only `claude` does;
-  cursor/codex/opencode launch their native binary directly.
-- **Missed inline documentation.** "Undocumented env override" — when the
-  `claude` row carries an explicit `// Allow spawning claude inside a claude
-  session` comment right above its `CLAUDECODE: ""` env. "authMode is an
-  unexplained string" — when it is spelled out in JSDoc on the interface.
+- **Numeric metrics estimated, not counted** — a function reported as
+  "~90 lines" that is actually 42.
+- **Cross-implementation conflation** — with several sibling rows in
+  context (e.g. an IDE registry such as `ACP_AGENTS`), one sibling's
+  attributes get applied to another: "every row spawns via an `npx`
+  wrapper" when only one does.
+- **Missed inline documentation** — "undocumented env override" when an
+  explicit comment sits right above it, or the contract is spelled out in
+  JSDoc on the interface.
 - **Round-number debt and complexity estimates** never measured against
   the actual file.
 
-The gate's cost is bounded — one targeted read per finding, typically
-<20 reads per audit — vs. the cost of presenting phantom findings (user
-round-trip to correct, or worse, applying fixes for non-bugs).
+One targeted read per finding is cheap next to presenting phantom findings,
+which cost the user a round-trip to correct, or worse, fixes for non-bugs.
 
 ## Per-shape verification checklist
 

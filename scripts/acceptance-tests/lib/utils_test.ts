@@ -3,8 +3,143 @@ import { join } from "@std/path";
 import {
   copyFrameworkToIdeDir,
   installCodexAgents,
+  registerClaudeSandboxHooks,
   writeRunFile,
 } from "./utils.ts";
+
+/**
+ * A user who installs the plugin gets every pack hook registered; a sandbox
+ * that only copies the hook scripts measures the agent without them. On
+ * 2026-12-03 `agents-rules-file-links-outside` failed on a link the turn-end
+ * check blocks, because the check never ran in the sandbox.
+ */
+Deno.test("registerClaudeSandboxHooks registers every copied hook the way the plugin does", async () => {
+  const root = await Deno.makeTempDir({ prefix: "sandbox-hooks-" });
+  try {
+    const frameworkPath = await buildTestFrameworkTree(root);
+    const packDir = join(frameworkPath, "testpack");
+    for (
+      const [name, yaml] of [
+        ["turn-end-check", "event: Stop\ntimeout: 30\n"],
+        ["after-edit", 'event: PostToolUse\nmatcher: "Write|Edit"\n'],
+      ]
+    ) {
+      const hookDir = join(packDir, "hooks", name);
+      await Deno.mkdir(hookDir, { recursive: true });
+      await Deno.writeTextFile(join(hookDir, "hook.yaml"), yaml);
+      await Deno.writeTextFile(join(hookDir, "run.ts"), "");
+    }
+    const ideConfigDir = join(root, ".claude");
+    await copyFrameworkToIdeDir(frameworkPath, ideConfigDir, "claude", [
+      "testpack",
+    ]);
+
+    await registerClaudeSandboxHooks(ideConfigDir);
+
+    const settings = JSON.parse(
+      await Deno.readTextFile(join(ideConfigDir, "settings.json")),
+    );
+    assertEquals(settings, {
+      hooks: {
+        PostToolUse: [{
+          matcher: "Write|Edit",
+          hooks: [{
+            type: "command",
+            command:
+              'deno run -A --no-lock "$CLAUDE_PROJECT_DIR/.claude/scripts/after-edit/run.ts"',
+          }],
+        }],
+        Stop: [{
+          matcher: "",
+          hooks: [{
+            type: "command",
+            command:
+              'deno run -A --no-lock "$CLAUDE_PROJECT_DIR/.claude/scripts/turn-end-check/run.ts"',
+            timeout: 30,
+          }],
+        }],
+      },
+    });
+  } finally {
+    await Deno.remove(root, { recursive: true });
+  }
+});
+
+/**
+ * The sandbox copies hook scripts into the project, next to the fixture's own
+ * `deno.json`, and the turn-end hook runs after the agent's last action. A
+ * lock file Deno writes there is left in the tree the scenario then checks for
+ * cleanliness, and the agent never had a chance to remove it.
+ */
+Deno.test("registerClaudeSandboxHooks: a registered hook leaves no deno.lock in the project", async () => {
+  const root = await Deno.makeTempDir({ prefix: "sandbox-hooks-lock-" });
+  try {
+    const frameworkPath = await buildTestFrameworkTree(root);
+    const hookDir = join(frameworkPath, "testpack", "hooks", "turn-end-check");
+    await Deno.mkdir(hookDir, { recursive: true });
+    await Deno.writeTextFile(join(hookDir, "hook.yaml"), "event: Stop\n");
+    await Deno.writeTextFile(
+      join(hookDir, "run.ts"),
+      'import { join } from "jsr:@std/path";\nconsole.log(join("a", "b"));\n',
+    );
+    const project = join(root, "project");
+    const ideConfigDir = join(project, ".claude");
+    await Deno.mkdir(project, { recursive: true });
+    await Deno.writeTextFile(join(project, "deno.json"), "{}\n");
+    await copyFrameworkToIdeDir(frameworkPath, ideConfigDir, "claude", [
+      "testpack",
+    ]);
+    await registerClaudeSandboxHooks(ideConfigDir);
+    const settings = JSON.parse(
+      await Deno.readTextFile(join(ideConfigDir, "settings.json")),
+    );
+    const command: string = settings.hooks.Stop[0].hooks[0].command;
+
+    const out = await new Deno.Command("sh", {
+      args: ["-c", command],
+      cwd: project,
+      env: { CLAUDE_PROJECT_DIR: project },
+      stdin: "null",
+      stdout: "piped",
+      stderr: "piped",
+    }).output();
+
+    assertEquals(
+      out.code,
+      0,
+      `hook failed: ${new TextDecoder().decode(out.stderr)}`,
+    );
+    const entries: string[] = [];
+    for await (const e of Deno.readDir(project)) entries.push(e.name);
+    assertEquals(entries.sort(), [".claude", "deno.json"]);
+  } finally {
+    await Deno.remove(root, { recursive: true });
+  }
+});
+
+Deno.test("registerClaudeSandboxHooks writes nothing when no hook was copied", async () => {
+  const root = await Deno.makeTempDir({ prefix: "sandbox-nohooks-" });
+  try {
+    const frameworkPath = await buildTestFrameworkTree(root);
+    const ideConfigDir = join(root, ".claude");
+    await copyFrameworkToIdeDir(frameworkPath, ideConfigDir, "claude", [
+      "testpack",
+    ]);
+
+    await registerClaudeSandboxHooks(ideConfigDir);
+
+    let written = true;
+    try {
+      await Deno.stat(join(ideConfigDir, "settings.json"));
+    } catch (e) {
+      if (!(e instanceof Deno.errors.NotFound)) throw e;
+      written = false;
+    }
+    assertEquals(written, false);
+  } finally {
+    await Deno.remove(root, { recursive: true });
+  }
+});
 
 Deno.test("writeRunFile writes content and returns path", async () => {
   const dir = await Deno.makeTempDir();

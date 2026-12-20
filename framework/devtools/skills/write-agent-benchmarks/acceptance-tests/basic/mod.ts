@@ -97,7 +97,7 @@ export const WriteAgentBenchmarksBasicBench = new class
     {
       id: "scenario_file_created",
       description:
-        "Did the agent create a benchmark scenario file at 'framework/skills/example/benchmarks/*/mod.ts'?",
+        "Did the agent create a benchmark scenario file at 'framework/skills/example/acceptance-tests/*/mod.ts'?",
       critical: true,
     },
     {

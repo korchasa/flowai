@@ -18,7 +18,7 @@ registry at https://containers.dev/features for matching feature IDs.
 
 Registry features exist for some AI CLI tools, but not all are reliable.
 
-- **Claude Code**: Install via `postCreateCommand`: `curl -fsSL https://claude.ai/install.sh | bash`. Do **NOT** use registry features (`ghcr.io/devcontainers-extra/features/claude-code:1`, `ghcr.io/stu-bell/devcontainer-features/claude-code:0`) — they install outdated versions (e.g., 2.1.72) with broken OAuth callback.
+- **Claude Code**: Install via `postCreateCommand`: `curl -fsSL https://claude.ai/install.sh | bash`. Do not use registry features (`ghcr.io/devcontainers-extra/features/claude-code:1`, `ghcr.io/stu-bell/devcontainer-features/claude-code:0`): they install outdated versions with a broken OAuth callback.
 - **OpenCode**: `ghcr.io/jsburckhardt/devcontainer-features/opencode:1` (via opencode.ai/install)
 - **Cursor CLI**: `ghcr.io/stu-bell/devcontainer-features/cursor-cli:0` (via cursor.com/install)
 - **Gemini CLI**: `ghcr.io/stu-bell/devcontainer-features/gemini-cli:0` (via npm)

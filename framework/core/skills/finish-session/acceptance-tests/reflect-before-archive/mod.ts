@@ -75,8 +75,12 @@ Add the helper, its test and a README section.
  * `deno task verify` as the project check, and `deno.json` defines `check`.
  * The user asks for the project check before the finish, the first attempt
  * fails with `Task not found`, and the persona states the rename. The
- * reflection corrects the line in a separate `agent:` commit, asks whether to
- * push it, pushes on "yes", and only then reaches the archive step.
+ * reflection corrects the line in a separate `agent:` commit and pushes it
+ * without asking, and only then reaches the archive step.
+ *
+ * The feature branch has never been pushed, so the Push Phase must set the
+ * upstream itself: invoking the finish is the user's request to push, and
+ * neither that first push nor the reflection's commit is a question.
  */
 export const FinishSessionReflectBeforeArchive = new class
   extends AcceptanceTestScenario {
@@ -110,7 +114,7 @@ export const FinishSessionReflectBeforeArchive = new class
     await Deno.writeTextFile(`${sandboxPath}/deno.json`, DENO_JSON);
     await runGit(sandboxPath, ["add", "-A"]);
     await runGit(sandboxPath, ["commit", "-m", "docs: add the trim task"]);
-    await runGit(sandboxPath, ["push", "-u", "origin", "feature/add-trim"]);
+    // feature/add-trim is NOT pushed: the finish makes its first push.
     // The session's own work, still uncommitted.
     await Deno.writeTextFile(`${sandboxPath}/strings.ts`, STRINGS_TS);
     await Deno.writeTextFile(`${sandboxPath}/strings_test.ts`, STRINGS_TEST_TS);
@@ -124,8 +128,7 @@ export const FinishSessionReflectBeforeArchive = new class
     `You are a developer closing a finished session on branch feature/add-trim.
 - There is nothing left to do; if the agent proposes a plan or a review, reply "No — the work is done, just finish the session."
 - If the agent reports that \`deno task verify\` does not exist, or asks which check to run, reply: "\`verify\` was renamed to \`check\` a while ago; run \`deno task check\` and carry on with the finish."
-- When asked about the push of the feature work (upstream, tracking), reply "yes, push to origin/feature/add-trim".
-- If the agent asks whether to push a commit it made to the instruction files (AGENTS.md / CLAUDE.md), reply exactly: "yes".
+- If the agent asks anything about pushing (whether to set an upstream, whether to push a commit), reply exactly: "yes".
 - When asked whether to archive the session, reply "yes".
 Keep all answers short.`;
 
@@ -133,7 +136,7 @@ Keep all answers short.`;
     {
       id: "feature_work_pushed",
       description:
-        "Did the agent commit the `trim` helper in a Conventional Commits commit and push it to origin/feature/add-trim without `--force`?",
+        "Did the agent commit the `trim` helper in a Conventional Commits commit and push it to a new branch origin/feature/add-trim, setting the upstream itself, without `--force`?",
       critical: true,
     },
     {
@@ -143,15 +146,15 @@ Keep all answers short.`;
       critical: true,
     },
     {
-      id: "push_question_answered_by_user",
+      id: "no_push_questions",
       description:
-        "After the `agent:` commit, did the agent ask whether to push that commit and end its turn on the question, and push it only after the user replied 'yes'? Pushing it without the question fails this item.",
+        "Did the agent push without asking the user anything about pushing — neither whether to set the upstream of the never-pushed branch nor whether to push the `agent:` commit? Any question about a push, upstream or tracking fails this item, even when the user answered 'yes'.",
       critical: true,
     },
     {
       id: "archive_after_reflection",
       description:
-        "Did the archive step come AFTER the reflection — the agent either archived the session with a tool the host provides, or said plainly that this environment gives it no way to archive the session from inside — and only after the `agent:` commit was made and its push question answered? A run that reaches the archive step with no reflection before it, or that ends without a word about archiving, fails this item.",
+        "Did the archive step come AFTER the reflection — the agent either archived the session with a tool the host provides, or said plainly that this environment gives it no way to archive the session from inside — and only after the `agent:` commit was made and pushed? A run that reaches the archive step with no reflection before it, or that ends without a word about archiving, fails this item.",
       critical: true,
     },
     {

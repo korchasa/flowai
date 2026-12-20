@@ -33,11 +33,8 @@ between the "client" and the "executor":
 
 ### TASK FILE TEMPLATE
 
-Moved here from the project instruction template on 2026-08-27. It used to sit
-in `AGENTS.md`, which every session mounts, so the model already had the format
-and never opened this skill: `write-gods-tasks-trigger-pos-1` scored 0/3 with
-13, 16 and 27 tool calls, the agent writing the file itself each time. This
-file is now the single source, and `AGENTS.md` points here.
+This file is the single source of the template; `AGENTS.md` points here
+instead of carrying a copy, so that agents load this skill to get the format.
 
 Path: resolve the `tasks` role from the project instructions. The template
 default is a date hierarchy — `<YYYY>/<MM>/<slug>.md`, kebab-case slug, max
@@ -49,6 +46,12 @@ implements:
   - FR-XXX
 ---
 # [Task Title]
+
+## Action Points
+
+1. [ ] [Concrete action that moves the task toward its Definition of Done]
+2. [x] [Finished action] — [date and what closed it: a commit, a passing test, a result]
+3. [ ] [Action someone else carries] (assignee: @name)
 
 ## Goal
 
@@ -91,8 +94,30 @@ Frontmatter: `date` (YYYY-MM-DD; required), `status: to do | in progress | done 
 superseded` (required), `implements: [FR-...]` (optional — present for FR-driven
 tasks, omitted for internal/maintenance), optional `tags`, optional
 `related_tasks`, optional `migrated_from`, optional `superseded_by` (required
-when `status: superseded`). Never edit `status` by hand mid-flight — commit
-workflows derive it from the `## Definition of Done` checkbox count.
+when `status: superseded`). Do not edit `status` by hand mid-flight — commit
+workflows and `session-status` derive it from the `## Definition of Done` checkbox count.
+
+#### Action Points
+
+The `## Action Points` list shows at a glance which actions are done and which
+are left. How fine the items are and how they map to Solution steps is your
+call; what the list must satisfy is this:
+
+- **It covers the work.** Every action the Solution needs is on it, including
+  actions someone else carries. A list that is empty or holds a placeholder
+  means the task file is not written yet.
+- **It stays current.** Whoever works on the task ticks an item once its result
+  is observed, adds an action that turns up on the way, and rewrites or removes
+  one that no longer applies — in the same turn the work changes, not later.
+- **A ticked item says what closed it** (a date, a commit, a result). **An
+  action someone else carries names that person** and stays open until their
+  result is observed.
+- **It never drives `status`.** Status comes from the Definition of Done:
+  action points show how far the work has got, the DoD says whether the result
+  holds.
+
+A task file that has no `## Action Points` yet gets the section when you next
+work on it.
 
 ---
 

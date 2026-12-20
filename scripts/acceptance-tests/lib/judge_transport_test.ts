@@ -99,6 +99,41 @@ Deno.test("parseStructuredReply-prose: text around the object is ignored", () =>
   assertEquals(got, { item: { pass: false, reason: "no {x}" } });
 });
 
+Deno.test("parseStructuredReply-escaped-backtick: an invalid \\` escape is read as a backtick", () => {
+  // The claude judge's reply of 2026-12-19 on session-status-updates-task-header:
+  // it quoted a Markdown line and escaped the backticks, which JSON forbids.
+  const got = parseStructuredReply(
+    String
+      .raw`{"item": {"pass": true, "reason": "- [x] \`strings.py\` has \`slugify\`"}}`,
+    VERDICT_SCHEMA,
+  );
+  assertEquals(got, {
+    item: { pass: true, reason: "- [x] `strings.py` has `slugify`" },
+  });
+});
+
+Deno.test("parseStructuredReply-escape-repair: valid escapes next to an invalid one survive", () => {
+  const got = parseStructuredReply(
+    '{"item": {"pass": false, "reason": "a\\nb \\"q\\" c:\\\\d \\u0041 \\`x\\`"}}',
+    VERDICT_SCHEMA,
+  );
+  assertEquals(got, {
+    item: { pass: false, reason: 'a\nb "q" c:\\d A `x`' },
+  });
+});
+
+Deno.test("parseStructuredReply-broken-json: a reply that is not JSON still throws", () => {
+  assertThrows(
+    () =>
+      parseStructuredReply(
+        '{"item": {"pass": true, "reason": }}',
+        VERDICT_SCHEMA,
+      ),
+    Error,
+    "invalid JSON",
+  );
+});
+
 Deno.test("parseStructuredReply-missing-required: names the missing key", () => {
   assertThrows(
     () => parseStructuredReply('{"item": {"pass": true}}', VERDICT_SCHEMA),
@@ -119,16 +154,38 @@ Deno.test("parseStructuredReply-wrong-type: names the field and the type", () =>
   );
 });
 
-Deno.test("parseStructuredReply-extra-key: additionalProperties false is enforced", () => {
-  assertThrows(
-    () =>
-      parseStructuredReply(
-        '{"item": {"pass": true, "reason": "r"}, "other": 1}',
-        VERDICT_SCHEMA,
-      ),
-    Error,
-    "other",
+/**
+ * A judge of `epic-no-spurious-invocation` wrote `"password":false` next to a
+ * complete `pass` and `reason`, twice in a row, and the whole verdict was
+ * thrown away. A key the schema does not know carries nothing the harness
+ * reads, so it is dropped; a missing or mistyped key still throws.
+ */
+Deno.test("parseStructuredReply-extra-key: a key the schema does not know is dropped", () => {
+  const got = parseStructuredReply(
+    '{"item": {"password": false, "pass": true, "reason": "r"}, "other": 1}',
+    VERDICT_SCHEMA,
   );
+  assertEquals(got, { item: { pass: true, reason: "r" } });
+});
+
+/**
+ * A judge of `agents-rules-chat-exceptions` quoted the identifiers
+ * `` `"adaptive"` `` and `` `"off"` `` inside its reason without escaping the
+ * quotes, twice in a row. A quote inside a string that is not followed by
+ * what can follow a closing quote is read as part of the text.
+ */
+Deno.test("parseStructuredReply-unescaped-quote: a bare quote inside a reason is kept as text", () => {
+  const got = parseStructuredReply(
+    '{"item":{"pass":true,"reason":"the identifiers (`retry_mode`, `"adaptive"`, `"off"`) are exempt"}}',
+    VERDICT_SCHEMA,
+  );
+  assertEquals(got, {
+    item: {
+      pass: true,
+      reason:
+        'the identifiers (`retry_mode`, `"adaptive"`, `"off"`) are exempt',
+    },
+  });
 });
 
 Deno.test("parseStructuredReply-no-json: a reply without an object throws", () => {
