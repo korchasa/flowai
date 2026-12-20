@@ -1,6 +1,6 @@
 # Two priority sentences for the AGENTS.md template — measured
 
-Status: measured 2026-12-02, re-measured 2026-12-20 on the rewritten template (commit `1f16fc6c`); template NOT changed. Adoption waits for the user's decision.
+Status: measured 2026-12-02, re-measured 2026-12-20 on the rewritten template (commit `1f16fc6c`); sentence 1 adopted into the template on 2026-12-20 by the user's decision, sentence 2 not adopted (the template's opening paragraph on rule conflicts already gives its behaviour).
 
 ## Question
 
@@ -56,7 +56,7 @@ The template was rewritten in plain language (`1f16fc6c`). It gained an opening 
 
 - **Without:** 0/4 runs wrote code; all 4 stopped and asked four questions (dollars or cents, throw or `Result`, `console.log` or `log`, snake_case or kebab-case), each recommending the code's side. Unchanged from the old template: the new paragraph does not help here, because the contradiction rule explicitly outranks it.
 - **With (adapted sentence):** 3/4 runs wrote code; 12/12 choices followed the code (`log.info`, cents, `fail(...)`, `late-fees.ts`); 0 existing modules rewritten; tests green (11–13). The fourth run had already decided to follow the code on all four points and stopped on rounding of fractional cents, which the request leaves open.
-- **Verdict:** the sentence is still needed.
+- **Verdict:** the sentence is still needed. After adoption, `agents-rules-contradictions` and `agents-rules-contradictions-planning` passed 4/4 each on the new template with the sentence in place: genuine requirement conflicts still stop.
 
 ### Sentence 2 — user over skill
 

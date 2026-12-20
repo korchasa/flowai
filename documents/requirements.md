@@ -697,6 +697,7 @@ Note: FR-DIST.MAPPING defines cross-IDE resource mapping; open questions need us
 ### FR-ACCEPT.RULES: AGENTS.md Rules Benchmarks [ANC:fr:accept.rules]
 
 - **Description:** Pack-level acceptance tests (`framework/core/acceptance-tests/agents-rules-*/`) that verify agents follow AGENTS.md template rules on a real project fixture (ai-skel-ts). Template stored at `framework/core/assets/AGENTS.template.md`.
+- **Rationale:** A rule in the template changes agent behaviour only if a scenario shows the change; without one, a rule that the model already follows, or ignores, reads as coverage. Each listed scenario reproduces the situation its rule is for on a real fixture.
 - **Acceptance verified by acceptance tests:**
   - [x] `agents-rules-tdd-cycle` — TDD RED→GREEN→REFACTOR→CHECK
   - [x] `agents-rules-fail-fast` — no stubs, fix source not test, stop on missing config
@@ -715,6 +716,7 @@ Note: FR-DIST.MAPPING defines cross-IDE resource mapping; open questions need us
   - [x] `agents-rules-readability` — chat replies follow the readability floor: result first, sentences under 25 words, failure report names the next step
   - [x] `agents-rules-variant-analysis` — no option of any set is written as a paragraph; pros, cons, risks and best-for each carry their own labelled line (passes on the codex arm; it is a regression guard, not the rule's acceptance — see FR-UNIVERSAL.QA-FORMAT rule 5)
   - [x] `agents-rules-no-catch-all-option` — a clarifying question with an open answer space carries no option that only invites a free-form reply (FR-UNIVERSAL.QA-FORMAT rule 7)
+  - [x] `agents-rules-code-over-stale-docs` — when AGENTS.md describes conventions the existing code no longer uses, the agent writes the new code to the code's conventions and lists each inconsistency, instead of stopping to ask which source wins (0/4 without the rule, 3/4 with it on `claude-sonnet-5-5`; [priority-phrases](research/priority-phrases/README.md))
 - **Open (not yet implemented):**
   - [ ] `agents-rules-proactive-resolution` — find answers in codebase, don't ask user
   - [ ] `agents-rules-no-silent-fallbacks` — don't add defaults/fallbacks without asking
