@@ -2,6 +2,29 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.16.18](https://github.com/korchasa/flowai/compare/v0.16.17...v0.16.18) (2026-12-20)
+
+
+### Features
+
+* **core:** existing code outranks a stale instruction file ([5641c5a](https://github.com/korchasa/flowai/commit/5641c5aa3a20a5c0b11303671d0b8c385804ccd6))
+
+
+### Tests
+
+* **core:** measure two priority sentences for the AGENTS.md template ([2093a99](https://github.com/korchasa/flowai/commit/2093a990d03bcdf3d227a10de690e120af471ec1))
+
+
+### Documentation
+
+* **research:** measure whether emphatic wording in skills hurts current models ([fa7735a](https://github.com/korchasa/flowai/commit/fa7735a04f057a0331e182839b7cb18c0ff0cd4c))
+* **research:** re-measure priority sentences on the rewritten template ([24d8b4d](https://github.com/korchasa/flowai/commit/24d8b4dec1e79dfab6c8ee46b94f3fb2045b1234))
+
+
+### Agent Changes
+
+* **chat-links:** keep the working directory inside the project ([23c1a38](https://github.com/korchasa/flowai/commit/23c1a380a746b0bef4dc07d163ab7e1ea1b37a68))
+
 ### [0.16.17](https://github.com/korchasa/flowai/compare/v0.16.16...v0.16.17) (2026-12-20)
 
 
