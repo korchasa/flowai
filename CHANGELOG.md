@@ -2,6 +2,29 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.16.20](https://github.com/korchasa/flowai/compare/v0.16.19...v0.16.20) (2026-12-23)
+
+
+### Bug Fixes
+
+* **bench:** refuse to resume a campaign over another framework tree ([e55df3d](https://github.com/korchasa/flowai/commit/e55df3d80c4efc5b0f1fcec366eb482eb94d0d66))
+
+
+### Agent Changes
+
+* **acceptance-tests:** note host-only steps and side-by-side runs ([e47dfc8](https://github.com/korchasa/flowai/commit/e47dfc8ee7460e0de6529ab9e03831af563c561a))
+
+
+### Documentation
+
+* **tasks:** keep the plan and ship skills, with the measurements ([dc4df77](https://github.com/korchasa/flowai/commit/dc4df77fe81896b6cf222b1d4896a7abb333cc09))
+* **tasks:** list the follow-ups found by the plan and ship experiments ([9eaf989](https://github.com/korchasa/flowai/commit/9eaf989d3b154c25d732ab03b4be83296464cf55))
+
+
+### Continuous Integration
+
+* stop pinning an exact Deno version ([19a8423](https://github.com/korchasa/flowai/commit/19a84236ae4a57831f567ecc4d19c64707176561))
+
 ### [0.16.19](https://github.com/korchasa/flowai/compare/v0.16.18...v0.16.19) (2026-12-23)
 
 
