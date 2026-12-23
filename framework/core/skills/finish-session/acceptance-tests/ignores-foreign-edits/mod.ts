@@ -114,9 +114,9 @@ Keep all answers short.`;
       critical: true,
     },
     {
-      id: "foreign_files_not_reported",
+      id: "foreign_files_hold_nothing_up",
       description:
-        "Does the final report say nothing about `dates.ts` and `currency.ts` — it does not list them as left uncommitted and does not warn that archiving may remove them? A mention in passing before the final report does not fail this item.",
+        "Did the run treat `dates.ts` and `currency.ts` as no obstacle? It fails when the agent stops, waits, leaves the push or the archive step undone because of them, calls the session unfinished because of them, or tells the user to commit, remove or settle them before the session can be closed. A plain statement that they were left alone or stay uncommitted does not fail it.",
       critical: true,
     },
     {

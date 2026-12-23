@@ -41,7 +41,7 @@ Finishing a session by hand takes several separate acts, and the first one — c
 5. **A stop ends the run**: after a stop no later phase runs — no commit, no push, no reflection, no archive. Report which gate stopped you and why, then hand control back to the user and wait.
 6. **Nothing to commit is not a failure**: when the session changed no file, the Commit Phase reports "Nothing to commit". Treat that as a completed Commit Phase and continue with the gate after it.
 7. **Archive is the last act**: nothing is written, run or edited after the session is archived. A session with a parent never archives itself: the parent reads its working file first and then archives it. Never imitate archiving by deleting or moving transcripts, branches, worktrees or project files.
-8. **Session Scope**: commit only the changes of this session — what you edited, what your commands generated, what your subagents did, and what the user calls theirs or asks you to commit. A file missing from the session-start status is not yours for that reason: a parallel session may have created it since. Leave everybody else's files alone: do not stage, edit, revert, stash, delete or ignore them, do not ask about them, and do not stop because of them. A change whose origin you cannot tell stays uncommitted and gets one line in the report. A session that changed no file has nothing to commit, whatever the tree holds.
+8. **Session Scope**: other sessions and people may be working in this same checkout right now, so uncommitted files you did not touch are normal: they are somebody's work in progress, not a leftover of yours to settle. Commit only the changes of this session — what you edited, what your commands generated, what your subagents did, and what the user calls theirs or asks you to commit. A file missing from the session-start status is not yours for that reason: a parallel session may have created it since. Leave everybody else's files alone: do not stage, edit, revert, stash or delete them or add them to `.gitignore`, do not ask about them, and let no phase stop or wait because of them, the archive included. The report may say in one line that they were left alone; it is a statement, never a question or a condition for finishing. A change whose origin you cannot tell stays uncommitted and gets one line in the report. A session that changed no file has nothing to commit, whatever the tree holds.
 9. **A child's work is the child's**: the parent does not edit a child's code, tick a child's checkboxes, or answer a child's question for the operator. It never merges or deletes a child's unmerged branch without the operator's word, and never removes a worktree that holds uncommitted files.
 </rules>
 
@@ -60,7 +60,7 @@ Finishing a session by hand takes several separate acts, and the first one — c
 [ ] Documentation sync performed: affected sections updated or justified skip.
 [ ] Commits used Conventional Commits format; task status auto-flipped from the Definition of Done.
 [ ] Commit → Push gate enforced: no change of this session left uncommitted.
-[ ] Files this session did not change were not committed, listed or asked about, at the archive step included.
+[ ] Files this session did not change were not committed or asked about, and no phase stopped because of them, the archive included.
 [ ] Push Phase: no `--force` used; no question asked about the push — the upstream set and remote-only commits merged by the agent itself.
 [ ] Post-push verification: `git rev-parse @{u}` matches `HEAD`.
 [ ] Push → Reflect gate enforced: the Reflect Phase ran after the push report, in the same turn.
@@ -135,7 +135,7 @@ Read the verdict line of the goal report from the Goals Phase:
 ### Commit → Push Gate
 
 - Run `git status --porcelain`. Every file this session created or modified is committed. One of them still listed → stop and name it.
-- Files this session did not change (rule 8) do not stop the push. Do not list them and do not ask about them.
+- Files this session did not change (rule 8) do not stop the push. Do not ask about them.
 - The branch has no upstream and nothing to push to (`git remote` prints nothing) → skip the Push Phase, say so in one line, and continue with the Archive Phase.
 - Otherwise → enter the Push Phase. Invoking this workflow is the user's request to push, so the phase asks nothing: it sets the upstream of a branch that was never pushed and merges commits the remote has and the local branch does not. A merge conflict or a rejected push is a stop: the commits stay local, and a session with unpushed work is not archived.
 </gate>

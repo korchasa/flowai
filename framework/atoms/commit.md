@@ -57,10 +57,10 @@ The project follows Conventional Commits 1.0.0 and uses a structured documentati
 <step_by_step>
 
 {{DIFF_SOURCE}}
-   - **Pick out this session's changes — the later steps work on them alone.** "The changes", "the diff" and "changed files" below mean this set.
+   - **Pick out this session's changes — the later steps work on them alone.** "The changes", "the diff" and "changed files" below mean this set. Other sessions and people may be working in this same tree right now, so uncommitted changes you did not make are normal: they are somebody's work in progress, not a leftover of yours to settle.
      - Yours: what this session did — your own edits, the files your commands generated, the work of subagents you started — and any change the user calls theirs or asks you to commit ("I added X in Y", "commit my changes"), even when it predates the session. In a session that edited nothing, a request to commit the current changes covers the whole uncommitted set; a request to finish the session does not.
      - A file missing from the git status of the session start is not yours for that reason: a parallel session may have created it since. Go by what you did.
-     - Everything else belongs to somebody else. Do not stage, edit, revert, stash, delete or ignore it, do not ask about it, and do not list it.
+     - Everything else belongs to somebody else. Do not stage, edit, revert, stash, delete or ignore it, and do not ask about it.
      - You cannot tell whose a change is → leave it uncommitted, name it in one line of the report, and go on.
      - Nothing of yours → report "Nothing to commit" and end this workflow's commit steps, whatever else the tree holds.
 2. **Documentation Sync** _(required — do not skip)_
@@ -120,7 +120,7 @@ The project follows Conventional Commits 1.0.0 and uses a structured documentati
 5. **Task files are never deleted** _(only if a task file was used in step 2)_ — task files of any shape (new-shape `date:` frontmatter or legacy flat-path) are persistent canonical records; `commit` keeps them regardless of DoD completion. The only lifecycle action is the status derivation in step 4.3; `status: superseded` records are preserved.
 6. **Verify That Nothing of Yours Is Left**
    - Run `git status` to confirm that every change of this session is committed. One is left → commit it, or say why it stays.
-   - Other people's changes are still there, as they were before. That is the expected end state: do not investigate or report them.
+   - Other people's changes are still there, as they were before. That is the expected end state: do not investigate them.
 </step_by_step>
 
 ## Verification
