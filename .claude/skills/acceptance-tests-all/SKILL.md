@@ -29,14 +29,13 @@ Report results as they appear. After completion, summarize pass/fail counts.
 ```bash
 deno eval "
 import { dirname, join } from '@std/path';
-import { existsSync, walk } from '@std/fs';
+import { walk } from '@std/fs';
 const fw = join(Deno.cwd(), 'framework');
 const ids = [];
 for await (const pe of Deno.readDir(fw)) {
   if (!pe.isDirectory) continue;
-  const sd = join(fw, pe.name, 'skills');
-  if (!existsSync(sd)) continue;
-  for await (const e of walk(sd, { maxDepth: 10, includeFiles: true, match: [/mod\.ts$/] })) {
+  // Whole pack: scenarios also live under agents/ and the pack's own acceptance-tests/.
+  for await (const e of walk(join(fw, pe.name), { maxDepth: 10, includeFiles: true, match: [/mod\.ts$/] })) {
     if (!e.path.includes('/acceptance-tests/') || e.path.includes('/fixture/')) continue;
     try {
       const m = await import('file://' + e.path);
