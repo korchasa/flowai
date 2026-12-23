@@ -278,4 +278,3 @@ Selected on 2026-11-10: the full cycle on a swarm ledger, in a separate pack, wi
 - Cost and budget of a swarm — usage per child, a cap on how many children start at once — are not in this task. The transcripts show fan-outs of 10 to 13 children in two minutes before two limit hits, but no measured threshold to build a cap on.
 - In-session subagents are out of scope: a subagent has no session of its own to list, message or archive.
 - Superseding the operator's personal `/child` skill in both config roots, and enabling the new plugin in both accounts, are the operator's steps after the set ships.
-- `FR-SWARM` SRS section pending — its task back-pointer and its index row are deferred to the develop and commit phase: an index row written now points at an anchor that does not exist yet, and the reference check rejects it (`dead REF "fr:swarm"`, checked 2026-11-10).
