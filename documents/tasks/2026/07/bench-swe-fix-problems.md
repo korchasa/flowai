@@ -434,7 +434,7 @@ needs a small CLI addition first. Opus cost unknown (pricier than Sonnet's
 ~$0.97/sess) — meter the first probe session before committing all 26.
 
 > **Path retired 2026-08-08:** `runs/pool2-baseline/` was deleted with the rest
-> of the pre-cell run layout (commit `318fed26`). The 3 Sonnet reps it held
+> of the pre-cell run layout (commit `0ce006ca`). The 3 Sonnet reps it held
 > survive as 201 rows in
 > `scripts/benchmark/cells/claude-baseline-none-sonnet-high/tasks.jsonl`, and the
 > derived per-instance rep counts in `scripts/benchmark/pool2_headroom.json`
@@ -455,7 +455,7 @@ instance `pypa__twine-1309` (1131 B patch) into a SEPARATE
 graded. Watching for cost + verdict before committing the other 25.
 
 > **Path retired 2026-08-08:** `runs/pool2-opus-probe/` was deleted with the rest
-> of the pre-cell run layout (commit `318fed26`). The probe's verdicts survive in
+> of the pre-cell run layout (commit `0ce006ca`). The probe's verdicts survive in
 > `scripts/benchmark/pool2_headroom.json`: all 26 queued instances carry an
 > `opus_resolved` field, and `.provenance.opusProbe` records the outcome
 > (`queueSize: 26`, `resolved: 0`). Only the raw session transcripts are gone,

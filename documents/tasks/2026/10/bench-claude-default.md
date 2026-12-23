@@ -61,7 +61,7 @@ User decisions (2026-10-21), asked as two questions:
   `claude*` models over the claude ACP bridge; its bridges are pooled per
   `[model, effort, cwd, env]` and closed only all at once.
 - `metrics.ts`, `webaudit.ts`, `peek_audit.ts` parse codex rollouts only. The
-  retired Claude readers are in git at `8afba3d0^` (`usageFromTranscript`,
+  retired Claude readers are in git at `7ef9be76^` (`usageFromTranscript`,
   `accessesFromTranscript`).
 - Acceptance adapter (`scripts/acceptance-tests/lib/adapters/mod.ts`):
   `calculateUsage` is codex-only; claude returns null.

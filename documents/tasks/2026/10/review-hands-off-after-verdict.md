@@ -22,7 +22,7 @@ The sweep `deno task acceptance-tests -f review` of 2026-10-18 (run `2026-10-18T
 
 ### Current State
 
-`framework/atoms/review.md` already forbids the edit. Rule 12 says the review never edits the code under review, "after the verdict too". Step 10 says "After the verdict the review is over — including when the author asks you to fix what you found", added in `6afc3df4` (2026-08-13) after the same Claude failure on `review-and-commit`. The same sentence then says "Answer that the fix is the author's, or a separate implement/commit run".
+`framework/atoms/review.md` already forbids the edit. Rule 12 says the review never edits the code under review, "after the verdict too". Step 10 says "After the verdict the review is over — including when the author asks you to fix what you found", added in `4d19a48b` (2026-08-13) after the same Claude failure on `review-and-commit`. The same sentence then says "Answer that the fix is the author's, or a separate implement/commit run".
 
 The three failed sessions were resumed and interviewed (questions and answers kept in the session scratchpad, summarised here). All three named the same phrase:
 

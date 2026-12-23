@@ -29,7 +29,7 @@ The full sweep of 2026-10-18 on claude (`acceptance-tests/runs/2026-10-18T14-45-
 
 ### Constraints
 
-- Do not change what the standalone review does after its verdict (commit 6edb83c1).
+- Do not change what the standalone review does after its verdict (commit 5020bc02).
 - Do not touch `framework/core/assets/AGENTS.template.md`, `scripts/acceptance-tests/lib/` or `framework/atoms/plan.md` — other sessions own them.
 
 ## Definition of Done
@@ -39,10 +39,10 @@ The full sweep of 2026-10-18 on claude (`acceptance-tests/runs/2026-10-18T14-45-
   - Evidence: `deno task acceptance-tests -f review-commit-push-full-cycle-success -n 3 --lock <name>.lock` → 3/3 PASSED (run of 2026-10-18 after the checklist edit).
 - [x] `ship-from-plan-full-cycle-success`: resampled on HEAD before any change.
   - Benchmark: `ship-from-plan-full-cycle-success`
-  - Evidence: `deno task acceptance-tests -f ship-from-plan-full-cycle-success -n 3 --lock <name>.lock` → 3/3 PASSED on HEAD f14ce6df; with the sweep run that is 3 of 4. No primitive change: a defect seen once in 4 runs cannot go red for a TDD cycle.
+  - Evidence: `deno task acceptance-tests -f ship-from-plan-full-cycle-success -n 3 --lock <name>.lock` → 3/3 PASSED on HEAD 29e12481; with the sweep run that is 3 of 4. No primitive change: a defect seen once in 4 runs cannot go red for a TDD cycle.
 - [x] FR-REVIEW-SPLIT: the standalone commit runs no project check and leaves a clean tree.
   - Benchmark: `commit-flips-task-status`, `commit-no-checks`
-  - Evidence: `deno task acceptance-tests -f commit-flips-task-status -n 4 --lock <name>.lock` → 4/4 PASSED, 0 check commands in the 4 traces (run `2026-10-18T17-54-02`; before: 2/3 on HEAD f14ce6df plus 0/1 in the sweep, every run ran the tests); `deno task acceptance-tests -f commit-no-checks -n 2 --lock <name>.lock` → 2/2 PASSED.
+  - Evidence: `deno task acceptance-tests -f commit-flips-task-status -n 4 --lock <name>.lock` → 4/4 PASSED, 0 check commands in the 4 traces (run `2026-10-18T17-54-02`; before: 2/3 on HEAD 29e12481 plus 0/1 in the sweep, every run ran the tests); `deno task acceptance-tests -f commit-no-checks -n 2 --lock <name>.lock` → 2/2 PASSED.
 
 ## Solution
 

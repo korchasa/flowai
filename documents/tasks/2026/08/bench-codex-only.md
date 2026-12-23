@@ -75,7 +75,7 @@ than the pending item rewritten away.
   `documents/benchmarks/retired-approaches.md` §8 and §9 rather than left
   dangling; every deleted cell's per-rep counts are quoted in prose there and in
   `documents/tasks/2026/07/bench-result-cells.md`, and the rows are recoverable
-  from git at commit `a0cc26ae`. The frozen pool is unaffected —
+  from git at commit `f1a02835`. The frozen pool is unaffected —
   `loadFrozenPool` reads only the pool JSON.
 
 ## Definition of Done
@@ -95,7 +95,7 @@ than the pending item rewritten away.
       `webaudit.json` (0 accesses, 0 flagged; the session made no network call).
       The 2 rollouts are the agent AND the human emulator, which confirms the
       emulator now runs on codex under the same bench CODEX_HOME. The non-zero
-      tool count is the check that mattered: before `eb99272a` it would have
+      tool count is the check that mattered: before `4d5381d0` it would have
       been 0. Since the session itself touched no URL, extraction was verified
       separately against 192 real historical rollouts — 5 URLs found in shell
       commands, e.g. `https://raw.githubusercontent.com/...`.
@@ -178,7 +178,7 @@ One defect found and fixed after the first commit: tool calls were deduped by
 `payload.id`, which 94% of real records do not carry (measured over 1493 rollout
 files, 43669 records) — the counter would have reported ~0 tool calls while every
 unit test passed, because the fixtures came from the single record shape that has
-both fields. Fixed in `eb99272a` with a test on the dominant shape.
+both fields. Fixed in `4d5381d0` with a test on the dominant shape.
 
 ### Isolation: separation was tried, then replaced by a check
 
@@ -205,7 +205,7 @@ sessions stay readable after a campaign — and it grows:
     find ~/.flowai-dev/bench -maxdepth 1 -mindepth 1 -mtime +14 -exec rm -rf {} +
 
 A `prune-store` / `show-store` pair was written for this and reverted the same
-day (`102eba21`, reverted by `66ba4003`) after the user asked what it was for.
+day (`d3071688`, reverted by `ba27acf1`) after the user asked what it was for.
 The honest answer was nothing the two lines above do not: 388 lines across six
 files, whose safety guards — target must resolve under the root, age must not be
 negative — protected against failure modes the script itself introduced and

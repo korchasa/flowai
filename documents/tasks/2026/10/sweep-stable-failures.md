@@ -21,9 +21,9 @@ The sweep of 2026-10-07 over `plan`, `review` and `ship` passed 66 of 77 scenari
 ### Context
 
 - Only one of the four failures came from this session's own change: `plan-db` run B halted on the "where does the requirement text live" question that [no-dead-fr-ref](no-dead-fr-ref.md) introduced. The other three predate the session.
-- `plan-surface-degradation` simulates an environment with no subagents, but the runner installed codex roles into `CODEX_HOME/agents/` after `setup()` had run, so the scenario could not remove them (behaviour since `ebcf1e56`, 2026-09-05).
+- `plan-surface-degradation` simulates an environment with no subagents, but the runner installed codex roles into `CODEX_HOME/agents/` after `setup()` had run, so the scenario could not remove them (behaviour since `3fa9d5af`, 2026-09-05).
 - `review-decision-level-verdict`: the review atom's verdict line allowed a blocking finding to stand in for the design answer, so the report never said whether the design was sound (wording unchanged since 2026-06-05).
-- `review-catches-regression-via-jittests`: the review atom told the agent that the save/discard prompt "does not pause you", so a standalone review deleted the scratch directory before the user could answer (since `69774772`, 2026-08-15). Inside a composite that is the right behaviour; in a standalone review it is not.
+- `review-catches-regression-via-jittests`: the review atom told the agent that the save/discard prompt "does not pause you", so a standalone review deleted the scratch directory before the user could answer (since `4eaecb10`, 2026-08-15). Inside a composite that is the right behaviour; in a standalone review it is not.
 - `plan-db` run A: the scenario was non-interactive while the plan skill waits for a variant choice, so the Solution checklist could never be met.
 
 ### Current State

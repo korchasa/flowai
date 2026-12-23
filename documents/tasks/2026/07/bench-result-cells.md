@@ -25,9 +25,9 @@ Two harness bugs already shipped bad numbers, both invisible in the stored data:
 
 - the grading run id was rep-scoped, so the codex campaign replayed Sonnet's
   cached verdicts — 31/67 published for an agent that graded 2 instances
-  (fixed in `4e27bebc`, found only by reading `report.json` mtimes);
+  (fixed in `72c61f93`, found only by reading `report.json` mtimes);
 - a health-abort storm left 45 instances un-run; they vanished from the
-  predictions file rather than being recorded as un-measured (`e7aff6fe`).
+  predictions file rather than being recorded as un-measured (`ce440473`).
 
 User decision 2026-07-26: store results per CELL, keyed by
 `(ide, arm + flowai fingerprint, model, effort)`; record time, per-task
@@ -83,7 +83,7 @@ fingerprint belongs IN the key, not inside the cell (variant 1A) — so
 - [x] FR-BENCH-SWE.CELLS: `pool2-run` writes the cell as it goes (resume-safe)
   - Evidence: live smoke 2026-07-26 — `pool2-run --rep 9 --ide codex --model gpt-5.6-terra
     --effort medium --instance agronholm__anyio-1121 --cells <tmp>` exit 0; the cell holds a
-    header (`bridgeVersion 1.1.7`, `promptHash 946da8d8dd51fcad`, `commit ca432e92`,
+    header (`bridgeVersion 1.1.7`, `promptHash 946da8d8dd51fcad`, `commit 487c593e`,
     env `Mac-mini/aarch64/10cpu/docker 29.4.0/rosetta`, rep 9 start+finish, 0 aborts) and two
     rows for the instance — first the measured run (exit 0, 4125-byte patch, 1 turn,
     240082 ms), then the same row folded with swebench's verdict (resolved, F2P 1/1, P2P 32/0)

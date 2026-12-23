@@ -468,7 +468,7 @@ Five single-turn cases cover source prose, code, interface labels, Russian inter
 
 ### 3.4a Experiments Subsystem (RELOCATED) — FR-EXP [ANC:sds:3-4a]
 
-Relocated to [`flowai-experiments`](https://github.com/korchasa/flowai-experiments) on 2026-04-11 (provenance SHA `f311142`). That repo owns: the experiment runner/judge/noise/report/tokens libs, the `claude-md-length` variants and committed results, the `deno task experiment` CLI, and the `writeMemoryFile`/`getCleanroomEnv` adapter extensions that were experiment-only. The `AgentAdapter` contract in `flow` returns to regression acceptance-test responsibilities (no memory-file injection, no cleanroom env plumbing). `task-bench.ts` discovery was always scoped to `framework/<pack>/.../acceptance-tests/`, so no isolation logic changed.
+Relocated to [`flowai-experiments`](https://github.com/korchasa/flowai-experiments) on 2026-04-11 (provenance SHA `3039037`). That repo owns: the experiment runner/judge/noise/report/tokens libs, the `claude-md-length` variants and committed results, the `deno task experiment` CLI, and the `writeMemoryFile`/`getCleanroomEnv` adapter extensions that were experiment-only. The `AgentAdapter` contract in `flow` returns to regression acceptance-test responsibilities (no memory-file injection, no cleanroom env plumbing). `task-bench.ts` discovery was always scoped to `framework/<pack>/.../acceptance-tests/`, so no isolation logic changed.
 
 ### 3.5 Global Framework Distribution — FR-DIST (`scripts/build-plugins.ts`) [ANC:sds:3-5]
 

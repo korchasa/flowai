@@ -23,7 +23,7 @@ then re-measure.
 Findings from `scripts/benchmark/runs/pool2-flowai/rep1/`, 15 sessions:
 
 > **Path retired 2026-08-08:** `runs/pool2-flowai/` was deleted with the rest of
-> the pre-cell run layout (commit `318fed26`), and this arm produced no result
+> the pre-cell run layout (commit `0ce006ca`), and this arm produced no result
 > cell — Claude/Sonnet as the subject IDE was itself retired (see
 > `documents/benchmarks/retired-approaches.md`, approach 8). The session logs are
 > gone with no substitute; the findings distilled below ARE the surviving record

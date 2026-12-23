@@ -18,7 +18,7 @@ from the `AGENTS.md` template does.
 
 ### Context
 
-Commit 5d8780c2 rewrote rule 6 in `framework/core/assets/AGENTS.template.md`: name things in words on every option
+Commit 1c66ce83 rewrote rule 6 in `framework/core/assets/AGENTS.template.md`: name things in words on every option
 line, a label in parentheses is still bare, a percentage names its whole, and any group phrase (a count, a category, a
 superlative, a partial list) is replaced by all its members. `agents-rules-option-standalone` went from 0/3 to 2/3 and
 3/3 on `claude-sonnet-5-5`. Seven copies kept the old wording ("explain inside the option any id, name, number or
@@ -54,7 +54,7 @@ term..."), deliberately, because each is a primitive with its own acceptance cov
   - Benchmark: `plan-variants-complex`, `epic-basic`, `maintenance-basic`, `engineer-skill-basic`,
     `engineer-command-create`, `write-prd-basic`
   - Evidence: `deno task acceptance-tests -f <id> -n 3 --no-cache` on HEAD and after the edit (run dirs below)
-  - HEAD (5d8780c2), `claude-sonnet-5-5`: `plan-variants-complex` 2/3 (`acceptance-tests/runs/2026-10-18T20-03-23`),
+  - HEAD (1c66ce83), `claude-sonnet-5-5`: `plan-variants-complex` 2/3 (`acceptance-tests/runs/2026-10-18T20-03-23`),
     `epic-basic` 2/3 (`2026-10-18T20-03-28`, the failure an exit-124 timeout that also edited files outside the epic),
     `maintenance-basic` 3/3 (`2026-10-18T20-03-33`), `engineer-skill-basic` 3/3 (`2026-10-18T20-24-57`),
     `engineer-command-create` 3/3 (`2026-10-18T20-25-02`), `write-prd-basic` 3/3 (`2026-10-18T20-25-07`). None is red

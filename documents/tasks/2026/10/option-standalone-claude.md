@@ -23,7 +23,7 @@ claude arm: `calibrate.ts` built a codex judge home for a claude judge model, an
 
 ### Current State
 
-- `calibrate.ts` builds the judge home through `buildJudgeConfig` + `runClaudeJudgeHome` (commit 96c29dde).
+- `calibrate.ts` builds the judge home through `buildJudgeConfig` + `runClaudeJudgeHome` (commit 10fc6f59).
 - Calibration of the single `options_standalone` item, 12 fixed replies × 2 calls: right on every negative call, on
   3 of 10 clean-reply calls at judge effort `medium`, 6 of 10 after allowances; longer wordings got worse.
 - Six real replies from runs `2026-10-18T17-50-51` and `2026-10-18T17-30-11-3` were labelled by the rule text: 5 of
@@ -46,8 +46,8 @@ claude arm: `calibrate.ts` built a codex judge home for a claude judge model, an
 
 ## Solution
 
-1. Fix `calibrate.ts` to build the judge home the runner's way (done, 96c29dde).
-2. Add the six observed replies as controls labelled by the rule text (done, 96c29dde).
+1. Fix `calibrate.ts` to build the judge home the runner's way (done, 10fc6f59).
+2. Add the six observed replies as controls labelled by the rule text (done, 10fc6f59).
 3. Split `options_standalone` into `options_labels_explained`, `options_pointers_resolved` and
    `options_numbers_terms_explained`; relabel all 12 controls per item (the AND of the three equals the old label).
 4. Raise the judge effort to `high` in `acceptance-tests/config.json` on every IDE — the same checklist scored 9/24 at

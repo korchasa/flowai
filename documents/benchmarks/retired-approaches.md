@@ -136,7 +136,7 @@ around.
   can never be half of a comparison again. Its numbers are quoted in this file
   and in `documents/tasks/2026/07/bench-result-cells.md` (rep1 31/67, rep2
   30/67, rep3 31/67), and the rows themselves stay recoverable from git history
-  at commit `a0cc26ae`. Do not re-run it.
+  at commit `f1a02835`. Do not re-run it.
   Known consequence: codex campaigns run over a **Sonnet-selected** pool, so
   they are mechanism finders, never a recalibrated pool. Every codex report says
   so.
@@ -157,7 +157,7 @@ around.
   reference and never as a comparison arm. **Deleted 2026-08-09 (user
   decision).** Its counts survive here and in
   `documents/tasks/2026/07/bench-result-cells.md` (rep1 5/17, rep2 2/12 with 5
-  rows pending), and the rows in git history at commit `a0cc26ae`.
+  rows pending), and the rows in git history at commit `f1a02835`.
   `scripts/benchmark/pools/codex-terra-medium.json` still names it in
   `ceilingCellId`, and `codex-baseline-none-gpt-5-6-terra-medium` in
   `subjectCellId` — both pointers are now historical labels, not paths on disk.

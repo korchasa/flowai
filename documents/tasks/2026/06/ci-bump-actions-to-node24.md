@@ -41,7 +41,7 @@ Target node24 versions (verified via `action.yml` `runs.using: node24`):
   - Evidence: `deno task check` exits 0 — verified: EXIT=0
 - [x] FR-CICD.PIN: live CI run on the pushed commit is green (release job exercises the bumped action-gh-release).
   - Test: manual — korchasa
-  - Evidence: CI await reported green for SHA 11baadd8 — run 27885186279 (setup-deno v2.0.4 ran node24 in check + release jobs). action-gh-release v3.0.1 not exercised this run (release steps gated on feat/fix; commit is `ci:`); pin verified node24 upstream.
+  - Evidence: CI await reported green for SHA 06ac56bf — run 27885186279 (setup-deno v2.0.4 ran node24 in check + release jobs). action-gh-release v3.0.1 not exercised this run (release steps gated on feat/fix; commit is `ci:`); pin verified node24 upstream.
 
 ## Solution
 

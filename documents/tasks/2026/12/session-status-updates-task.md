@@ -79,13 +79,13 @@ Solution) that the skill never ticks.
 
 ## Follow-ups
 
-- The claude judge sometimes writes the invalid JSON escape `\`` and the verdict is lost (`scripts/acceptance-tests/lib/judge_transport.ts`, `parseStructuredReply`); fixed in `ebfbe0ea` (on origin/main) by a separate session.
+- The claude judge sometimes writes the invalid JSON escape `\`` and the verdict is lost (`scripts/acceptance-tests/lib/judge_transport.ts`, `parseStructuredReply`); fixed in `896600f9` (on origin/main) by a separate session.
 
 ## Status
 
 - State: done
 - Needs from the operator: nothing
 - Not verified: nothing for the skill — the operator's full sweep of 2026-12-19 passed 6 of 7 `session-status` scenarios; in the seventh, `session-status-updates-task-header`, the judge broke on its own reply (invalid JSON escape `\``), and the sandbox, read by hand, shows every checklist item satisfied; the scenario PASSED in the earlier run the same day
-- Branch: main, pushed; the judge fix `ebfbe0ea` is merged
+- Branch: main, pushed; the judge fix `896600f9` is merged
 - Told directly by the operator: write skill instructions as guidance for a peer, not as tight constraints
 - Updated: 2026-12-23

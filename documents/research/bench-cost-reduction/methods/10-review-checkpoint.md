@@ -64,7 +64,7 @@ Scripts, inputs and rebuilt files: `/private/tmp/claude-501/s/019009806038/scrat
 
 - At the start of review the sandbox held a finished fix (blob `c690429f9`, rebuilt byte for byte). The review ran `git stash` to repeat a flaky test 25 times on the parent revision, and the 40-minute budget ended the session before `git stash pop`. The recorded patch has 0 bytes.
 - The upstream test sends `[..., "44"]` for an integer query parameter. The lost patch reads each element as a wire string, so `"44"` becomes 44 and passes. The agent's full test run on the same code showed one new failure, `test_stateful_seed`, which failed once more alone and then passed three times in a row on the same code.
-- The cause is fixed: commit `0084f73c` (2026-10-22, one day after the campaign) forbids stashing in `/review`. In the campaign 8 of 40 reviews stashed; in the later `-record` and `-record2` runs, which loaded the new rule, 0 of 18 did.
+- The cause is fixed: commit `c8784f2f` (2026-10-22, one day after the campaign) forbids stashing in `/review`. In the campaign 8 of 40 reviews stashed; in the later `-record` and `-record2` runs, which loaded the new rule, 0 of 18 did.
 
 **Later runs.** `-record`: 0 of 9 reviews changed production code. `-record2`: 3 of 9 did; those were not rebuilt. The two runs use different `/implement` texts, so they are not a repeat of each other.
 

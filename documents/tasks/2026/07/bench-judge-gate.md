@@ -24,7 +24,7 @@ primitive improvement is measurable (loop4 STOP-ANALYSIS: every mechanism died o
   two plan-atom fix designs (V-A, V-B) rejected by critics; shared root: the bench
   operator (`scripts/benchmark/operator.ts` `implementTurn()`) auto-approves any
   recommendation, so plan-quality effects are invisible. H2 = fix the measuring
-  device (precedent: test-hunk stripping, commit a3ef4161).
+  device (precedent: test-hunk stripping, commit dc77503b).
 - The judge must see ONLY the problem statement + the plan-phase transcript output —
   never gold patches or FAIL_TO_PASS lists — to keep the measurement honest.
 - User selected direction A (H2 first, then H1 independent-extraction subagent in

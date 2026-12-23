@@ -35,7 +35,7 @@ The measurement history breaks in two places:
 
 1. **The last honest sweep predates the harness that now ships.** Sweep
    `acceptance-tests/runs/2026-08-31T00-43-39` scored 255/271 with 16 reds. It
-   ran the agent, the judge and the user emulator on Claude. Commit `a1098f92`
+   ran the agent, the judge and the user emulator on Claude. Commit `e8c19c8d`
    (2026-09-01) moved all three to codex, and the task that shipped it
    (`2026/09/acceptance-harness-on-codex.md`) says in so many words that the
    full sweep is the operator's to run. It has not been run. So there is no
@@ -64,7 +64,7 @@ Of the 16 reds in the last honest sweep, four are already retired: SRS
 FR-ACCEPT-GUARDS records `implement-tdd-cycle-completes`,
 `maintenance-tooling-relevance`, `maintenance-no-spurious-invocation` and
 `init-brownfield-update` as `system_health` spawn refusals, fixed by commit
-`66602309` (wait for memory instead of refusing). Twelve candidates remain, and
+`1df2be76` (wait for memory instead of refusing). Twelve candidates remain, and
 none of them has been re-measured on codex.
 
 Meanwhile the working tree holds 15 modified and 7 untracked paths that are not
@@ -307,17 +307,17 @@ This confirms and extends what a prior session already recorded in `documents/ta
       formatter-clean.
   - Evidence: on the merge commit, `git status --porcelain` prints nothing AND `deno fmt --check` exits 0
   - Result (2026-09-02): the post-sweep work went in as four commits on the
-    branch (`4106e77c`, group 2, `bfdfa9db`, `66df2a0c`); `git status --porcelain`
+    branch (`66a52674`, group 2, `7b4aaf6e`, `2523ca5d`); `git status --porcelain`
     printed nothing and `acceptance-tests/benchmarks.lock` was gone before the
-    fast-forward. `deno task check` on `66df2a0c` (which runs `deno fmt --check`)
+    fast-forward. `deno task check` on `2523ca5d` (which runs `deno fmt --check`)
     exited 0.
 - [x] FR-ACCEPT: the gate is green on the merge commit and CI agrees.
   - Evidence: `deno task check` exits 0, then `gh run list --commit "$(git rev-parse HEAD)" --limit 1 --json status,conclusion` reports `completed` / `success`
-  - Result (2026-09-02): `main` fast-forwarded to `66df2a0c` (233 commits);
+  - Result (2026-09-02): `main` fast-forwarded to `2523ca5d` (233 commits);
     `deno task check` on it: 783 + 182 passed, 0 failed, EXIT 0. CI run
     33599685794 on that SHA: `completed` / `success`
     (https://github.com/korchasa/flowai/actions/runs/33599685794); it cut
-    `chore(release): 0.14.1` (`c86cec7b`).
+    `chore(release): 0.14.1` (`a0effe0f`).
 
 ## Solution
 

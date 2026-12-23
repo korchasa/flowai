@@ -23,7 +23,7 @@ Two of the four original recommendations are out of scope:
   and `commit` as direct instructions and passed 47 of 48 runs, the same as the
   original text: `documents/research/skill-pressure-wording/README.md`.
 - **Adding the principles to the prompt-authoring skill.** The skill
-  `engineer-prompts-for-reasoning` was removed on 2026-11-10 (`2ae9e3d0`).
+  `engineer-prompts-for-reasoning` was removed on 2026-11-10 (`2b7d4a29`).
 
 ### Source
 

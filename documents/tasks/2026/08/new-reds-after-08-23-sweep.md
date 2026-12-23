@@ -19,7 +19,7 @@ branch can merge.
 
 ### Context
 
-The previous session committed `f352ac30` (ten behavioural reds) and `2f9db02a`
+The previous session committed `a4117208` (ten behavioural reds) and `23fe1d4a`
 (the cache key). Seven of the 14 new reds sit on primitives that commit touched:
 four on `review`, two on `plan`, one on `setup-ai-ide-devcontainer`. The other
 seven are independent and were diagnosed from the raw sessions.
@@ -96,7 +96,7 @@ All 14 measured at `-n 3` after the fixes; every one 3/3, plus the sibling
 Two findings outrank the individual fixes.
 
 **The `review`/`plan` cluster was load noise, not a regression.** Seven of the 14
-sat on primitives that `f352ac30` had touched, which read as one cause. Measured
+sat on primitives that `a4117208` had touched, which read as one cause. Measured
 on an unchanged tree, `review-clean-approve`, `review-no-grouping`,
 `plan-refactor` and `plan-variants-complex` came back 3/3 — the 2026-08-23 sweep
 ran with the swap file 94-98 % full. Only `review-and-commit-parallel-delegation`
@@ -141,7 +141,7 @@ first 200 ms sample landed inside the window, which is exactly what a load flake
 looks like. `scripts/acceptance-tests/lib/rss_bloat.py` now touches every page in
 a loop: RSS holds at ~86 MB, the trip fires in 370-450 ms across five standalone
 runs and inside a full `deno task check`, and the 8 s budget stays as 20x
-headroom (commit `6a182c8e`).
+headroom (commit `d6221854`).
 
 ## The 11 infrastructure failures of 2026-08-23, re-measured (2026-08-24)
 

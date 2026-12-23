@@ -47,7 +47,7 @@ way are fixed in the product, not in the tests.
   worktree is already clean (step 5 verified `@{u} == HEAD`)". That proves only
   that the commit reached the remote. With a dirty tree, `investigate`'s Clean
   Baseline rule refused the run. The scenario was fixed separately (commit
-  `028455bf`, setup now commits its files); the product defect remains. The user
+  `d7445d42`, setup now commits its files); the product defect remains. The user
   chose to run the investigation in a temporary `git worktree` of the pushed
   SHA.
 

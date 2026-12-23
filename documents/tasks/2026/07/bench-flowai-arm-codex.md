@@ -41,7 +41,7 @@ User decision 2026-07-27: park the Sonnet track, measure codex only.
 Missing link between the two: an arm-aware batch driver over pool2 instances,
 plus a grading id that carries the arm. Without the latter the flowai rep would
 find the baseline's cached `report.json` files and REPLAY them — the same class
-of bug as the rep-scoped run id fixed in `4e27bebc`.
+of bug as the rep-scoped run id fixed in `72c61f93`.
 
 ### Constraints
 

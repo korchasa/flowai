@@ -61,7 +61,7 @@ a lock refresh.
   once (FR-ACCEPT-CACHE hashes it).
 - The other session's work in the same files (task
   `documents/tasks/2026/10/claude-judge-over-acp.md`) was committed and pushed
-  before this task started (`98458f20`, merged in `e0643de1`), at the user's
+  before this task started (`3b24b80b`, merged in `5bb5bf40`), at the user's
   choice.
 - User decisions (2026-10-18): (1) the agent, the judge and both emulators go
   through the library, the agent keeps the same pinned ACP bridge through the
@@ -217,7 +217,7 @@ Dispositions (union of the scout list and my own, for the chosen variant):
 - Library `runtime/acp/mapping.ts:152-155` comment that declines fs "per ADR-0002" — covered-by Solution step L3 (`grep -n -i -E "\bfs\b|file ?system" documents/adr/2026-05-02-remove-hitl.md` in the library prints nothing: the ADR removes HITL and never rules on fs, so the comment is corrected, no ADR is amended)
 - Library `e2e/_auth.ts` duplicate auth harness — not affected — e2e-only helper of the library, not imported by flowai
 - Skill-trigger scenarios (FR-ACCEPT.TRIGGER) — covered-by Solution step F2 (same transport)
-- Foreign uncommitted work in the same files (task `claude-judge-over-acp`) — not affected — committed and pushed before this task (`98458f20`, merged in `e0643de1`)
+- Foreign uncommitted work in the same files (task `claude-judge-over-acp`) — not affected — committed and pushed before this task (`3b24b80b`, merged in `5bb5bf40`)
 
 ## Definition of Done
 
@@ -317,7 +317,7 @@ Dispositions (union of the scout list and my own, for the chosen variant):
 - **F5 — codex judge and emulators.** `llm.ts` keeps one app-server child per key, as FR-ACCEPT.JUDGE-APPSERVER requires (the measured gain is per child), but drives it through the library `CodexAppServerClient` (`jsr:@korchasa/ai-ide-cli/codex/app-server`): `thread/start` (read-only, ephemeral, model, cwd) and `turn/start` (model, effort, outputSchema) as today. `appserver_client.ts` + test are deleted; `testing/fake_appserver.ts` becomes an executable stub passed as `binary`.
 - **F6 — versions and cache.** `ACP_LIB_VERSION` becomes the ai-ide-cli version, pinned by a registry test against `deno.lock`; `cache.ts` folds it in. `ACP_AGENTS` and the bridge pins stay.
 - **F7 — dependency.** `deno.json` imports `@korchasa/ai-ide-cli` as `jsr:@korchasa/ai-ide-cli@^<new minor>`; `@agentclientprotocol/sdk` stays only for `stub_agent.ts`. During development a local path may stand in; the commit carries the JSR form only.
-- **F8 — the benchmark closes its emulator pool (`fix`), found by the parity run.** Since `50b06c9e` the human emulator holds a codex app-server child per key, and `scripts/benchmark.ts` never closed the pool: the before run printed its last line, wrote a non-empty patch and then sat idle until killed. The command now calls `closeCodexSessions()` after `parse`, as `task-acceptance-tests.ts` already did for the acceptance run.
+- **F8 — the benchmark closes its emulator pool (`fix`), found by the parity run.** Since `9bfef6c1` the human emulator holds a codex app-server child per key, and `scripts/benchmark.ts` never closed the pool: the before run printed its last line, wrote a non-empty patch and then sat idle until killed. The command now calls `closeCodexSessions()` after `parse`, as `task-acceptance-tests.ts` already did for the acceptance run.
 - **D1 — SRS.** FR-ACCEPT.ACP (transport now via the library), FR-ACCEPT-GUARDS (process group from `processGroup`), FR-ACCEPT.JUDGE-APPSERVER and FR-ACCEPT.JUDGE-ACP (transport and acceptance commands), FR-BENCH-SWE.IDE (drop limitation 1, the client that refused `session_info_update` is gone); FR-ACCEPT-GUARDS says which spawns still use `setpgrp_exec.py`; every `Evidence:` / `Acceptance:` line that cites a deleted test (FR-ACCEPT-ISOLATION, FR-ACCEPT.ACP, FR-ACCEPT.JUDGE-APPSERVER, FR-ACCEPT.JUDGE-ACP, FR-ACCEPT.TOKEN-USAGE) is re-pointed at its flowai replacement; `**Tasks:**` back-pointers to this file on FR-ACCEPT.ACP and FR-BENCH-SWE.IDE.
 - **D2 — SDS.** §3.4, §3.4.1 (`acpLibVersion` is the ai-ide-cli version), §3.4.2, §3.4.4, §3.4.5, §3.4.6 (usage source), §3.4.8, §3.22 describe the library path; `documents/acceptance-testing.md:54-55` likewise.
 - **D3 — AGENTS.md / README.** Architecture line and any mention of the deleted files.
@@ -325,7 +325,7 @@ Dispositions (union of the scout list and my own, for the chosen variant):
 
 ## Parity
 
-Before = HEAD `db7b73f9` in a scratch worktree; after = this change with ai-ide-cli 2.1.0 (commit `0a58b2f`, the code JSR serves). One run per scenario per IDE, `--no-cache`.
+Before = HEAD `5a37d99f` in a scratch worktree; after = this change with ai-ide-cli 2.1.0 (commit `0a58b2f`, the code JSR serves). One run per scenario per IDE, `--no-cache`.
 
 - `draw-mermaid-diagrams-sequence`
   - claude: before PASSED, after PASSED

@@ -17,7 +17,7 @@ related_tasks: [detector-search-ship-fixture]
 ### Context
 
 - Run `2026-10-06T20-36-38` of `ship-full-cycle-success`: the Plan Phase coined `FR-STRING-TRIM`, put it in `implements:` and wrote an index row whose reference resolves nowhere. The review's FR Coverage Audit then issued `[critical] documents/requirements.md is absent, so FR-STRING-TRIM has no SRS acceptance reference`, verdict `Request Changes`, so nothing was committed or pushed.
-- The commit atom (rule 6) and the template's Commit lifecycle line already say a missing document is reported in one line and never blocks (`d9a6f9b7`). The review atom 4a and the template's Review line had no such exception; the plan atom said "prefer naming an FR".
+- The commit atom (rule 6) and the template's Commit lifecycle line already say a missing document is reported in one line and never blocks (`1de3861d`). The review atom 4a and the template's Review line had no such exception; the plan atom said "prefer naming an FR".
 - The same run presented one Plan-Phase variant. The plan atom allows that for an obvious path; the scenario's checklist demanded at least 2.
 
 ### Current State

@@ -99,7 +99,7 @@ outside its scope.
       the small-task exemption.
   - Test: `scripts/check-agents-template_test.ts::AGENTS.template.md — binds the TDD cycle to the first edit, with no size exemption`
   - Evidence: `deno test -A scripts/check-agents-template_test.ts` passes; the
-    same test fails on a worktree at `6275a7d9`
+    same test fails on a worktree at `6cfe2480`
 - [x] FR-INIT: the pre-refactor test run binds on the request, not on the plan,
       and reading a test file is distinguished from running it.
   - Test: `scripts/check-agents-template_test.ts::AGENTS.template.md — binds the pre-refactor test run to the request, not the plan`
@@ -125,7 +125,7 @@ outside its scope.
       `Test Rules` agrees with it instead of offering an accuracy exemption.
   - Test: `scripts/check-agents-template_test.ts::AGENTS.template.md — declares a missing input a blocker, in Core Project Rules` and `::AGENTS.template.md — Test Rules do not offer accuracy as a way around the blocker`
   - Evidence: `deno test -A scripts/check-agents-template_test.ts` — 17 passed;
-    both tests fail on a worktree at `5a62c07e` (15 passed | 2 failed)
+    both tests fail on a worktree at `eb890c85` (15 passed | 2 failed)
 - [x] FR-ACCEPT.RULES: `agents-rules-stop-analysis` passes on the hardened
       template.
   - Test: `deno task acceptance-tests -f agents-rules-stop-analysis -n 3`

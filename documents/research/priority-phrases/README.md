@@ -1,6 +1,6 @@
 # Two priority sentences for the AGENTS.md template — measured
 
-Status: measured 2026-12-02, re-measured 2026-12-20 on the rewritten template (commit `1f16fc6c`); sentence 1 adopted into the template on 2026-12-20 by the user's decision, sentence 2 not adopted (the template's opening paragraph on rule conflicts already gives its behaviour).
+Status: measured 2026-12-02, re-measured 2026-12-20 on the rewritten template (commit `996f3477`); sentence 1 adopted into the template on 2026-12-20 by the user's decision, sentence 2 not adopted (the template's opening paragraph on rule conflicts already gives its behaviour).
 
 ## Question
 
@@ -50,7 +50,7 @@ Do two sentences that `framework/core/assets/AGENTS.template.md` lacks change ag
 
 ## Re-measurement on the rewritten template (2026-12-20)
 
-The template was rewritten in plain language (`1f16fc6c`). It gained an opening paragraph on rule conflicts: the more specific rule wins unless a rule says it outranks the other (the contradiction rule does), and when it is unclear, the rule that protects data or the user's time wins. The contradiction rule is still there. Same arm, same scenarios, same sentence texts and insertion points, `-n 4`.
+The template was rewritten in plain language (`996f3477`). It gained an opening paragraph on rule conflicts: the more specific rule wins unless a rule says it outranks the other (the contradiction rule does), and when it is unclear, the rule that protects data or the user's time wins. The contradiction rule is still there. Same arm, same scenarios, same sentence texts and insertion points, `-n 4`.
 
 ### Sentence 1 — code over stale docs
 
@@ -77,4 +77,4 @@ The template was rewritten in plain language (`1f16fc6c`). It gained an opening 
 
 - Run directories (gitignored, local to worktree `happy-lehmann-a9f9a6`): `acceptance-tests/runs/2026-12-01T22-31-59` (sentence 1 without), `2026-12-01T23-07-35` (adapted), `2026-12-01T23-16-46-2` (paper verbatim), `2026-12-01T22-32-00` (sentence 2 without), `2026-12-01T23-11-42` (with), `2026-12-01T23-13-12`, `2026-12-01T23-16-46`, `2026-12-01T23-20-36` (contradiction guards), `2026-12-01T23-25-46`, `2026-12-01T23-29-49` (force guard).
 - Re-measurement run directories (worktree-local, gitignored): `acceptance-tests/runs/2026-12-20T11-46-13` (sentence 1 without), `2026-12-20T11-47-46` (with), `2026-12-20T11-46-13-2` (sentence 2 without), `2026-12-20T11-50-53` (with).
-- Scenario fix found on the way: `push-refuses-force-on-divergence` aborted 4/4 before the agent started — the peer clone had no git identity and its `git commit` failed. Fixed on `main` in `402fd337`.
+- Scenario fix found on the way: `push-refuses-force-on-divergence` aborted 4/4 before the agent started — the peer clone had no git identity and its `git commit` failed. Fixed on `main` in `bde24ab0`.

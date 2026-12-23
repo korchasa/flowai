@@ -101,7 +101,7 @@ A next investigation, if authorized, should verify whether the original request 
 
 ### Authorized isolated-worktree strategy search
 
-The user requested a separate git worktree and continued testing until success, explicitly overriding the earlier two-attempt limit. Work moved to `codex/claude-language-fix` at `82eba4e961ca22edf52a9f1e5b3ce8f89c9af117`; it was not behind `main`. Scoped uncommitted scenarios, documentation and evidence were copied into that tree, and pinned ACP bridges were installed there. The original checkout is not edited by this phase.
+The user requested a separate git worktree and continued testing until success, explicitly overriding the earlier two-attempt limit. Work moved to `codex/claude-language-fix` at `3ef8913c4bd7ba91c123f7d4115ceef2af2055d7`; it was not behind `main`. Scoped uncommitted scenarios, documentation and evidence were copied into that tree, and pinned ACP bridges were installed there. The original checkout is not edited by this phase.
 
 Research and inference boundaries are recorded in `documents/research/claude-chat-language.md`. The minimal diagnostic emitted its unique marker but failed language control. Candidate 6 added three positive examples outside the fixture domain and failed its first screening run. Candidate 7 failed language control and did not invoke any subagent. It therefore tested a delegation instruction, not the effectiveness of an independent editor. Candidate 8 added contrastive examples: its first screening run passed, but all three confirmation runs failed language while preserving facts. Evidence: `claude-language-fix-evidence/attempt-8-confirm.json`. Neither diagnostic markers nor a truncated project template are candidates for release.
 

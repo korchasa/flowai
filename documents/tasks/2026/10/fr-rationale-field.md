@@ -64,7 +64,7 @@ The user's request, verbatim: «Нужно добавить обязательн
 
 ## Results
 
-- RED on HEAD `db27f24c`: `review-missing-rationale-blocks` failed on `missing_rationale_flagged` (the review graded the missing field as a `[nit]`) and `verdict_not_approve` (verdict `Approve`); `init-greenfield` failed on `fr_rationale_field` (FR-FUN-FACT written without the field).
+- RED on HEAD `2319c6e8`: `review-missing-rationale-blocks` failed on `missing_rationale_flagged` (the review graded the missing field as a `[nit]`) and `verdict_not_approve` (verdict `Approve`); `init-greenfield` failed on `fr_rationale_field` (FR-FUN-FACT written without the field).
 - GREEN after the edits: `review-missing-rationale-blocks`, `init-greenfield` and the control `review-doc-drift-is-warning` passed, one run each.
 - `deno task check`: exit 0, 0 failed.
 - Not run: the full sweep of every `init` and `review` scenario, handed to the user.

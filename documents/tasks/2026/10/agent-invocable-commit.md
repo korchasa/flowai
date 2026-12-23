@@ -22,7 +22,7 @@ review gate those primitives carry.
   `framework/<pack>/commands/` gets `disable-model-invocation: true` injected by
   `scripts/build-plugins.ts` and the CLI writer (FR-PACKS.CMD-INVARIANT). Moving
   a primitive to `framework/<pack>/skills/` is the whole switch.
-- The three were kept user-only on 2026-04-19 (commit `7b23b041`) with one line
+- The three were kept user-only on 2026-04-19 (commit `98ff65e1`) with one line
   of rationale: "High-risk commands stay as user-only". No measurement backed it.
 - All three `SKILL.md` files are generated (FR-SKILL-COMPOSE) and gitignored;
   their targets live in `framework/composites.yaml`, their text in

@@ -21,7 +21,7 @@ The full claude-arm sweep of 2026-10-18 (run `2026-10-18T14-45-21`, agent and ju
 
 ### Current State
 
-feature-discovery, on HEAD before the fix: 0 of 3 (run `2026-10-18T17-30-29-2`), and 0 of 2 earlier that day. In all five raw sessions the agent ends no turn before writing: it never shows the grouped list and never asks the Step 4 questions. One closing summary says "you didn't say, so there is no firewall and no custom Dockerfile". The Step 2 rule "Present it BEFORE writing any file" already existed (added in `f352ac30`, 3 of 3 on codex then). The request's "accept all suggested features" waives the wait, and with the Step 4 questions answered by their "(default)" labels nothing was left to stop for. The project rule "forward motion after authorization" in the sandbox AGENTS.md points the same way.
+feature-discovery, on HEAD before the fix: 0 of 3 (run `2026-10-18T17-30-29-2`), and 0 of 2 earlier that day. In all five raw sessions the agent ends no turn before writing: it never shows the grouped list and never asks the Step 4 questions. One closing summary says "you didn't say, so there is no firewall and no custom Dockerfile". The Step 2 rule "Present it BEFORE writing any file" already existed (added in `a4117208`, 3 of 3 on codex then). The request's "accept all suggested features" waives the wait, and with the Step 4 questions answered by their "(default)" labels nothing was left to stop for. The project rule "forward motion after authorization" in the sandbox AGENTS.md points the same way.
 
 The failed Claude sessions could not be interviewed: `claude -p --resume` was refused twice by the model's safeguard filter (`[reasoning_extraction]`), including a copy-edit phrasing.
 

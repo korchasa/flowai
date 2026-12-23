@@ -17,7 +17,7 @@ The turn-end hook and `deno task check` must give the same verdict on the same t
 ### Context
 
 - While working on [no-dead-fr-ref](no-dead-fr-ref.md), the hook reported a SALP token inside a template literal in an acceptance scenario's `mod.ts` as a dead reference on every turn, while `scripts/check-salp.ts` stayed green.
-- `scripts/check-salp.ts` moved to a character scan in `f352ac30`: in `.ts`/`.js` it keeps only comment text and blanks string and template-literal bytes, because scenarios write whole sandbox files out of template literals. The hook kept the older per-line test (a line starting with `//` counts as a comment), so it read the sandbox's tokens as this repo's.
+- `scripts/check-salp.ts` moved to a character scan in `a4117208`: in `.ts`/`.js` it keeps only comment text and blanks string and template-literal bytes, because scenarios write whole sandbox files out of template literals. The hook kept the older per-line test (a line starting with `//` counts as a comment), so it read the sandbox's tokens as this repo's.
 
 ### Current State
 

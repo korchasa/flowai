@@ -16,7 +16,7 @@ An agent working in a project without a requirements document must not reference
 
 ### Context
 
-- `no-srs-plan-review` (commit `ec33fec3`) told the plan to coin no FR when the `SRS` file is absent ("creating the requirements document is `init`'s job").
+- `no-srs-plan-review` (commit `bd78972e`) told the plan to coin no FR when the `SRS` file is absent ("creating the requirements document is `init`'s job").
 - Its review scenario `review-missing-srs-not-blocking` planted a code marker for `FR-TRIM` and a task naming `FR-TRIM` with the requirement text recorded nowhere. The doc-anchors Stop hook reported the marker as a dead ref on every turn.
 - The user's verdict (2026-10-07): a reference to nothing gives nothing, and the scenario showed it to the agent as normal. The agent decides where to record the requirement — ask the user, or write it into the README.
 
@@ -35,7 +35,7 @@ An agent working in a project without a requirements document must not reference
 
 - [x] FR-DOC-NO-SRS: the plan references no FR whose text is recorded nowhere, and it decides where the text lives.
   - Test: `Benchmark: plan-no-srs-no-dead-fr-ref`
-  - Evidence: `deno task acceptance-tests -f plan-no-srs-no-dead-fr-ref --no-cache` passes; it fails on the rules of `e21e6956`. FAILED in run `2026-10-07T12-04-41` (`no_dead_fr_ref`: `FR-STR-TRIM` defined nowhere), PASSED 4/4 in `2026-10-07T12-12-51` (`implements: []`, no FR-ID); `plan-updates-index-on-new-fr` still PASSED in `2026-10-07T12-16-18`.
+  - Evidence: `deno task acceptance-tests -f plan-no-srs-no-dead-fr-ref --no-cache` passes; it fails on the rules of `79d93322`. FAILED in run `2026-10-07T12-04-41` (`no_dead_fr_ref`: `FR-STR-TRIM` defined nowhere), PASSED 4/4 in `2026-10-07T12-12-51` (`implements: []`, no FR-ID); `plan-updates-index-on-new-fr` still PASSED in `2026-10-07T12-16-18`.
 - [x] FR-DOC-NO-SRS: the review approves a change whose FR text lives in the README, without an SRS file and without a dead reference in the scenario (regression guard: it passes on the pre-fix rules as well, see Constraints).
   - Test: `Benchmark: review-missing-srs-not-blocking`
   - Evidence: `deno task acceptance-tests -f review-missing-srs-not-blocking --no-cache` passes. PASSED 5/5 in `2026-10-07T12-15-03`.

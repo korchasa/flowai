@@ -155,7 +155,7 @@ in code for any `[x]` FR and makes the SRS the source of truth for every FR.
 
 ### Current State
 
-`b65952cb` was committed by a CONCURRENT session out of this working tree while
+`f91fb806` was committed by a CONCURRENT session out of this working tree while
 the work was in flight. It carries this session's `[ANC:fr:render]` heading and
 explanatory comment, plus its own resolution of the SALP finding — rewording the
 sandbox's `// [REF:fr:render]` into prose. That resolution deletes the very

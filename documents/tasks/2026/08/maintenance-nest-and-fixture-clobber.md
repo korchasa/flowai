@@ -40,7 +40,7 @@ scenarios whose `AGENTS.md` IS the schema being audited, and
 gate enforces. All seven were losing it.
 
 SDS §3.4 recorded the overwrite as intentional ("Legacy `agentsMarkdown` and
-fixture `AGENTS.md` are not supported", commit `4668f656`), while the seven
+fixture `AGENTS.md` are not supported", commit `d46ca49e`), while the seven
 fixtures predate that decision — 21 and 24 May 2026. The decision silently
 orphaned them. Resolved with the user: keep the fixture file, append it after
 the rendered template, and rewrite the SDS bullet. The same bullet also claimed

@@ -43,7 +43,7 @@ investigation — need not share a remedy.
   `` `[ANC:fr:readability.language]` ``.
 - Six scenarios live in `framework/core/acceptance-tests/agents-rules-chat-*`,
   plus the calibration harness `agents-rules-chat-calibration`. Committed in
-  `ad6763e2`.
+  `6012e682`.
 - Every scenario carries a `russian_prose` checklist item (language) and one or
   more meaning items (comprehension). `agents-rules-chat-dialogue` additionally
   carries `followup_occurred`, which verifies the second conversation turn

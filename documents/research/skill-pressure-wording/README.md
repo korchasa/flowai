@@ -1,6 +1,6 @@
 # Does emphatic wording in skills hurt current Claude models?
 
-Date: 2026-12-02. Revision measured: `6a2e6e53`. No skill was changed; the softened texts below lived only in a scratch worktree.
+Date: 2026-12-02. Revision measured: `4502f401`. No skill was changed; the softened texts below lived only in a scratch worktree.
 
 ## Question
 
@@ -84,4 +84,4 @@ If the skills are softened, do it in this order and keep the loophole paragraphs
 
 ## Reproduce
 
-From a worktree at `6a2e6e53` with `.acp-bridges` linked and `CLAUDE_CODE_OAUTH_TOKEN` exported, apply [soft-variant.diff](evidence/soft-variant.diff) in a second worktree, then run `drive.sh <worktree> <label> <model>` in each. `metrics.py` and `stats.py` read the logs the driver writes next to them.
+From a worktree at `4502f401` with `.acp-bridges` linked and `CLAUDE_CODE_OAUTH_TOKEN` exported, apply [soft-variant.diff](evidence/soft-variant.diff) in a second worktree, then run `drive.sh <worktree> <label> <model>` in each. `metrics.py` and `stats.py` read the logs the driver writes next to them.

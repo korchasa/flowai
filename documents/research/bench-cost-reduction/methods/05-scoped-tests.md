@@ -20,7 +20,7 @@ Four parts, judged separately.
    - On timeout the command is **not killed**. It moves to the background: binary text "did not complete within its Ns timeout and was moved to the background", and all 14 recorded timeouts carry a `backgroundTaskId`. A lower limit yields more background tasks and wait loops.
    - `CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1` stops that move (documented; the resulting kill was not run). It also removes `run_in_background`, which the `implement` skill needs for its baseline record. That changes the product under test.
 2. **Result reuse on an unchanged tree** (a pytest plugin in the venv through `PYTEST_ADDOPTS`; a `pytest` shim alone would miss `python -m pytest`, most invocations). Rejected: 24 repeats in 45 sessions. The agent still pays for the call.
-3. **Covering tests instead of the whole suite.** Already in the framework: `ac04b964` (review, 2026-10-23) and `bd9439a3` (implement, 2026-10-24), both after the campaign. Forcing it from the harness would hide what the benchmark measures.
+3. **Covering tests instead of the whole suite.** Already in the framework: `8472d1a6` (review, 2026-10-23) and `daa54c99` (implement, 2026-10-24), both after the campaign. Forcing it from the harness would hide what the benchmark measures.
 4. **Harness-computed baseline report.** The only part worth keeping, as a wall-clock and robustness option:
    - New `scripts/benchmark/baseline_report.ts`, called in `runArm` after `installProjectDeps` and before `runWithTimeout`, so it stays outside the 40-minute budget. It runs the suite once at `base_commit` with no fail-fast and `--continue-on-collection-errors`, and stores failing ids under `_repo-cache/_baseline/<instance>.txt`.
    - Never build it from `FAIL_TO_PASS`, `PASS_TO_PASS` or the test patch: those are the oracle.
@@ -59,7 +59,7 @@ The variant that cut test time by 3.6 min per session did not cut cost. The inst
 
 **Budget hits.** 10 sessions carry `[TIMEOUT]`: 4 solved, 6 not.
 - 3 are nicegui, solved by neither arm in the campaign; 1 is pennylane (baseline 0/3).
-- 2 are schemathesis-3933 (baseline 3/3). Rep 3 lost its fix in a `git stash` around 25 test runs, fixed since by `0084f73c`. Rep 2 had reset its source edits after 30 min and was waiting for a baseline run at the cutoff.
+- 2 are schemathesis-3933 (baseline 3/3). Rep 3 lost its fix in a `git stash` around 25 test runs, fixed since by `c8784f2f`. Rep 2 had reset its source edits after 30 min and was waiting for a baseline run at the cutoff.
 - So hits plausibly changed 2 verdicts, 3 at most: 17/45 could have been 19-20/45. This is a judgement from the transcripts, not a replay.
 - Cost follows active time, not test time: correlation 0.86 with wall minus test minutes, -0.21 with test minutes.
 

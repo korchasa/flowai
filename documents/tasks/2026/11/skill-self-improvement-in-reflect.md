@@ -187,7 +187,7 @@ phases, so the guard holds there; a free-standing automatic run outside any comp
 - Needs from the operator: nothing
 - Not verified: the changed chains were run on the default claude arm only, not on codex; the generated plugin
   marketplace repository was not inspected after release 0.16.0
-- Branch: main; committed (`22753bfb`, `ddd257e1`, `3ce98d71`); pushed, CI green; local `main` is level with
+- Branch: main; committed (`2766dca5`, `6e6d2586`, `cdceadce`); pushed, CI green; local `main` is level with
   `origin/main` after the CI releases up to 0.16.2
 - Told directly by the operator: no new user-facing skill, the instruction lives in the reflect phase; keep the
   order "edit, commit, ask whether to push", with a log of declined edits; remove the standalone `reflect` and

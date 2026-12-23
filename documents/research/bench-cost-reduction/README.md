@@ -101,7 +101,7 @@ No gross loss of accuracy. One warning: mempalace-1004 was solved by the baselin
 Checks without new benchmark sessions:
 
 - **Method 7, Haiku as emulator** ([output](evidence/live/haiku-emulator-replay.txt)): 193 recorded decisions replayed for $0.25. All 69 plan approvals matched. Only 51 of 58 hand-offs to review matched, 88% against the 98% threshold, and one baseline session would have ended early. No Sonnet control was run, so part of the gap may be ordinary variation. The step still fails its threshold.
-- **Method 10, patch before review** ([verdicts](evidence/live/pre-review-verdicts.txt)): 11 rebuilt patches graded by the hidden tests, 10 same, 1 different. The different one was solved before review and lost during it, to a `git stash`; `0084f73c` has since fixed that behaviour.
+- **Method 10, patch before review** ([verdicts](evidence/live/pre-review-verdicts.txt)): 11 rebuilt patches graded by the hidden tests, 10 same, 1 different. The different one was solved before review and lost during it, to a `git stash`; `c8784f2f` has since fixed that behaviour.
 - **Method 11, resume after `/plan`:** one recorded session was cut and resumed twice. Both named the approved variant. The first resume read 24,625 and wrote 65,110 tokens (about $0.26), the second read all 89,735 from cache. This shows the mechanism works, not that verdicts stay the same.
 
 ## Feasibility check of methods 1, 2, 7, 8 and 13
