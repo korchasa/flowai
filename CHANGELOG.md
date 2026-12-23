@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.16.21](https://github.com/korchasa/flowai/compare/v0.16.20...v0.16.21) (2026-12-23)
+
+
+### Features
+
+* **core:** keep the Definition of Done current beside the action points ([ce099fc](https://github.com/korchasa/flowai/commit/ce099fc31635a7ff79461cfe2a6c0f732c94cc5d))
+
+
+### Documentation
+
+* status follows the Definition of Done in the project rules too ([7a8e43f](https://github.com/korchasa/flowai/commit/7a8e43f84e6769985d0336ec951a4bac69cd5f3d))
+* **tasks:** record the merge of the two-lists branch ([f22bae4](https://github.com/korchasa/flowai/commit/f22bae47a2a299066cb7db8572280cc9fe4882df))
+
 ### [0.16.20](https://github.com/korchasa/flowai/compare/v0.16.19...v0.16.20) (2026-12-23)
 
 
