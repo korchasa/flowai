@@ -37,7 +37,7 @@ documentation, web) to understand the problem before asking the user.
 5. **Proactive Resolution**: Follow `Proactive Resolution` rule from `## Planning Rules` in AGENTS.md.
 6. **Stop-Analysis Protocol**: Follow Stop-Analysis rules from `# YOU MUST` in AGENTS.md.
 7. **AGENTS.md Planning Rules**: Follow all rules from `## Planning Rules` section in AGENTS.md.
-8. **Living Document**: Per-phase Status (`not-started` → `in-progress` → `done`) is updated during implementation. Top-level frontmatter `status` is auto-derived from epic-wide `## Definition of Done` checkboxes by `commit` / `review-and-commit`; do not update it manually.
+8. **Living Document**: Per-phase Status (`not-started` → `in-progress` → `done`) is updated during implementation. Top-level frontmatter `status` is derived from the tick count of the epic-wide `## Definition of Done`, never chosen: whoever changes one of those checkboxes sets it in the same edit, and `commit` / `review-and-commit` re-derive it.
 9. **Phase Size Guard**: Each phase contains ≤50 requirements and targets ≤5 files per task; split it when it exceeds either.
 10. **Implementation Hints Only in Notes**: Epic describes WHAT and WHY. HOW — only in Notes section as implementation hints (patterns, gotchas, references), not as code.
 11. **Traceability**: If task implements known FR-* requirements, add `implements:` YAML frontmatter with FR-* codes from the resolved `SRS`. Optional — omit if FR-* not yet defined.
@@ -117,7 +117,7 @@ The phase breakdown itself stays above the question: the phases are a dependency
 7. **Refine & Finalize**
    - Ask the user which critique points to address.
    - Update the resolved epic file with accepted improvements.
-   - Update the metadata table Status from "Draft" to "Ready". (Frontmatter `status:` is auto-derived from DoD; do not change it manually.)
+   - Update the metadata table Status from "Draft" to "Ready". (Frontmatter `status:` is derived from the DoD tick count, never chosen.)
 
 7a. **Write SRS-inline `**Tasks:**` Back-Pointer (FR-DOC-TASK-LINK)** — execute immediately, no permission needed. This is a write step.
    - For each FR-ID in the epic's `implements:` frontmatter, locate the heading `### <FR-ID>:` in the resolved `SRS`.

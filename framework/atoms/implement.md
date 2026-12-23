@@ -65,15 +65,17 @@ The user has already produced a plan. The plan file is resolved through the `tas
 
 4. **Repeat per Solution step**
    - After CHECK is green for the current Solution step, return to RED for the next step. Update the todo list status.
-   - Keep the plan file's `## Action Points` current in the same turn the work changes: tick an action once you have observed its result and note briefly what closed it (a date, the test or command that passed); add an action that turned up on the way; leave an action someone else carries open until their result is observed. If the plan file has no `## Action Points`, add the section. Editing the plan file this way is part of the work, not scope creep.
+   - Keep the plan file's `## Action Points` current in the same turn the work changes: tick an action once you have observed its result and note briefly what closed it (a date, the test or command that passed); add an action that turned up on the way; leave an action someone else carries open until their result is observed. If the plan file has no `## Action Points`, add the section.
+   - After ticking an action point, read the plan file's `## Definition of Done` and tick every open item whose evidence the CHECK that just passed already showed, writing the date and what you observed in the item's line. Run nothing extra for this between steps, and do not tick an item because its action points are ticked: a finished action is not evidence that the result holds. When a Definition-of-Done checkbox changes, set the plan file's `status:` to the value the tick count gives (none ticked → `to do`, some → `in progress`, all → `done`); leave `superseded` alone; the project's own task rules win. Editing the plan file this way — action points, Definition-of-Done ticks, `status:` — is part of the work, not scope creep.
    - When all Solution steps are implemented and CHECK is green, proceed to the final step.
 
 5. **Final Verification**
    - Run the project check command one last time on the full project (not just the changed file). It exits 0, or fails only on tests in the baseline record (step 2) or in files this session did not change and that do not depend on its change (another session may be writing them in the same tree) — list those as out-of-scope findings. A failure off the record is yours: fix it, then rerun the tests that failed and the modules covering the fix, not the whole suite.
    - Keep the baseline record file until the session ends: a review in the same session reads it instead of running the suite on the parent.
    - Confirm that you changed something (otherwise the Solution was a no-op — surface that and stop).
-   - Confirm no scope creep: every file you changed maps to a Solution bullet, apart from the plan file's action points. Files somebody else changed in the same tree do not count; leave them alone.
+   - Confirm no scope creep: every file you changed maps to a Solution bullet, apart from the plan file's action points, Definition-of-Done ticks and `status:`. Files somebody else changed in the same tree do not count; leave them alone.
    - Confirm the plan file's `## Action Points` match what you observed: every finished action ticked with what closed it, every unfinished one open.
+   - Go through the plan file's `## Definition of Done` once, by the result of this final check: tick an item it shows holding, with the date and what you observed in the item's line; untick a ticked item it shows not holding, with the reason. An item with an `Evidence:` command of its own that the check did not run → run that command once, here. An item whose evidence is expensive or belongs to someone else (a manual confirmation, a deploy) stays open: name it in the final summary with what it waits for. Then set `status:` to the value the tick count gives.
 
 6. **{{TERMINATION}}**
 
@@ -88,8 +90,9 @@ The user has already produced a plan. The plan file is resolved through the `tas
 - [ ] No lint/format suppression added (no `// deno-lint-ignore`, `eslint-disable`, `# noqa`, etc.).
 - [ ] Final project check exits 0 on the whole project, or fails only on tests in the baseline record or in files this session did not change.
 - [ ] The whole suite ran once on the unchanged code, in a separate tree in the background while the work went on (the baseline record), and once at the end; failures were classified from the record, and the parent revision ran only single tests the record could not explain.
-- [ ] This session changed something, and every file it changed maps to a Solution bullet, apart from the plan file's action points.
+- [ ] This session changed something, and every file it changed maps to a Solution bullet, apart from the plan file's action points, Definition-of-Done ticks and `status:`.
 - [ ] The plan file's `## Action Points` show every action observed done as ticked with what closed it, and every other action open.
+- [ ] The plan file's `## Definition of Done` shows every item observed holding as ticked with the date and the observation, every other item open and named in the summary, and `status:` equals the value the tick count gives.
 - [ ] Out-of-scope findings surfaced separately and not folded into this work.
 - [ ] STOP-ANALYSIS REPORT emitted on second-fix-failure (if any).
 - [ ] Final summary narrates requirements + class/method structure (names, responsibilities, relationships) in prose; the human can accept without reading code, and the diff is framed as optional.
@@ -98,12 +101,12 @@ The user has already produced a plan. The plan file is resolved through the `tas
 
 <param-branch name="TERMINATION" value="TOTAL_STOP">
 6. **TOTAL STOP**
-   - Narrate the result upward, not as a diff. Report: (a) which requirements / Solution steps are now satisfied; (b) the class/method structure you produced or changed — names, responsibilities, and how they relate — in prose the human can follow without reading the code; (c) every above-class/method decision you made or surfaced (or "none — purely local"); (d) the final check result. The human can accept the work from this summary alone; reading the diff is optional.
+   - Narrate the result upward, not as a diff. Report: (a) which requirements / Solution steps are now satisfied; (b) the class/method structure you produced or changed — names, responsibilities, and how they relate — in prose the human can follow without reading the code; (c) every above-class/method decision you made or surfaced (or "none — purely local"); (d) the final check result; (e) every Definition-of-Done item still open and what it waits for. The human can accept the work from this summary alone; reading the diff is optional.
 </param-branch>
 
 <param-branch name="TERMINATION" value="HAND_OFF_TO_NEXT">
 6. **Hand off to the next phase**
-   - Narrate the result upward, not as a diff: (a) requirements / Solution steps satisfied; (b) the class/method structure you produced or changed — names, responsibilities, relationships — in prose the human can follow without reading the code; (c) every above-class/method decision you made or surfaced (or "none — purely local"); (d) final check result.
+   - Narrate the result upward, not as a diff: (a) requirements / Solution steps satisfied; (b) the class/method structure you produced or changed — names, responsibilities, relationships — in prose the human can follow without reading the code; (c) every above-class/method decision you made or surfaced (or "none — purely local"); (d) final check result; (e) every Definition-of-Done item still open and what it waits for.
    - Announce: "Implementation complete; entering the next phase of the composite workflow."
    - Do not issue a TOTAL STOP. Continue immediately into the next phase.
 </param-branch>

@@ -56,6 +56,13 @@ The project follows Conventional Commits 1.0.0 and uses a structured documentati
 
 <step_by_step>
 
+0. **Definition of Done Ticks From the Preceding Report** _(only when a review or a goal check earlier in this run reported a state for Definition-of-Done items of this session's task file and no file of yours changed since that report; otherwise skip — a commit that no such report precedes writes no ticks)_
+   - The edits below go into the task file of this session only — for a child session of a swarm, its working file. Never edit a task file of another session: name it in the report and leave it.
+   - Tick every unticked Definition-of-Done item the report gave as `holds` or `met`, and write the date and what the report observed in the item's line. A goal that is `met` although its command is red only in files this session did not change is ticked with that note.
+   - Untick a ticked item the report gave as `does not hold` or `not met`, write the reason in its line, and name the item in the commit report.
+   - An item the report could not check (`cannot be checked from here`, `not verified`) keeps its box as it is.
+   - When a checkbox changed, set the frontmatter `status:` to the value the tick count gives (none ticked → `to do`, some → `in progress`, all → `done`); leave `superseded` alone; the project's own task rules win. An untick in a `done` task moves its status back here — the one place in this workflow where a task leaves `done`.
+   - This edit is the phase's own: it is not "a file of yours changed since the review" in step 1, and it is committed with the session's changes — in a commit of its own when it is the only change, which is why this step runs before step 1 can report "Nothing to commit". A task file git ignores is edited and not committed.
 {{DIFF_SOURCE}}
    - **Pick out this session's changes — the later steps work on them alone.** "The changes", "the diff" and "changed files" below mean this set.
      - Yours: what this session did — your own edits, the files your commands generated, the work of subagents you started — and any change the user calls theirs or asks you to commit ("I added X in Y", "commit my changes"), even when it predates the session. In a session that edited nothing, a request to commit the current changes covers the whole uncommitted set; a request to finish the session does not.
@@ -117,7 +124,7 @@ The project follows Conventional Commits 1.0.0 and uses a structured documentati
      2. Verify the staged content matches the group's intent — check which files are staged with `git status --short`. When step 1 reused a diff from a prior phase rather than reading one, that is the whole check: staging moves files and cannot change content you have already read, so do not run `git diff` in any form (`--cached`, `--stat`, per-file) to re-confirm it.
      3. **Task Status Lifecycle** (FR-DOC-TASK-LIFECYCLE) — for each staged task file under the resolved `tasks` role with `date:` frontmatter (skip legacy flat-path), first check frontmatter `status:`. If it is `superseded`, require/keep `superseded_by:` and skip DoD derivation because the stale original DoD no longer maps to current reality. Otherwise count top-level `- [ ]`/`- [x]` items in `## Definition of Done`. Derive `status`: `K=0→"to do"`, `0<K<N→"in progress"`, `K=N→"done"` (warn if no DoD). Rewrite frontmatter and `git add` if it differs. Idempotent. Never downgrade `done`. Warn-only on parse errors.
      4. Commit with a Conventional Commits message (including any task-status frontmatter edit).
-5. **Task files are never deleted** _(only if a task file was used in step 2)_ — task files of any shape (new-shape `date:` frontmatter or legacy flat-path) are persistent canonical records; `commit` keeps them regardless of DoD completion. The only lifecycle action is the status derivation in step 4.3; `status: superseded` records are preserved.
+5. **Task files are never deleted** _(only if a task file was used in step 2)_ — task files of any shape (new-shape `date:` frontmatter or legacy flat-path) are persistent canonical records; `commit` keeps them regardless of DoD completion. The only lifecycle actions are the Definition-of-Done ticks of step 0 and the status derivation in step 4.3; `status: superseded` records are preserved.
 6. **Verify That Nothing of Yours Is Left**
    - Run `git status` to confirm that every change of this session is committed. One is left → commit it, or say why it stays.
    - Other people's changes are still there, as they were before. That is the expected end state: do not investigate or report them.
@@ -132,7 +139,8 @@ The project follows Conventional Commits 1.0.0 and uses a structured documentati
 - [ ] Only this session's changes committed; other people's files, hunks and staged entries left as they were, with no question about them.
 - [ ] Commits executed automatically without user prompt.
 - [ ] Conventional Commits format used.
-- [ ] Task files preserved: no task file deleted (any shape); status derived from DoD (step 4.3) is the only lifecycle action.
+- [ ] Task files preserved: no task file deleted (any shape); the Definition-of-Done ticks of step 0 and the status derived from DoD (step 4.3) are the only lifecycle actions.
+- [ ] After a review or a goal check in this run: the items it found holding are ticked in this session's task file with the date and the observation, `status:` follows the tick count, and no other session's task file was edited.
 </verification>
 
 <param-branch name="DIFF_SOURCE" value="FRESH_READ">

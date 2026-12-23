@@ -44,7 +44,7 @@ Agent-maintained navigation aggregator across all linkable artifacts (FR / SDS /
 - [REF:fr:doc-rescue | FR-DOC-RESCUE] — Reflect surfaces decision passages for task capture — [x]
 - [REF:fr:doc-task-action-points | FR-DOC-TASK-ACTION-POINTS] — Action points kept current in every task file — [x]
 - [REF:fr:doc-task-context | FR-DOC-TASK-CONTEXT] — Plan skill loads related tasks into Step 2 — [x]
-- [REF:fr:doc-task-lifecycle | FR-DOC-TASK-LIFECYCLE] — Task status derived from DoD by commit skills — [x]
+- [REF:fr:doc-task-lifecycle | FR-DOC-TASK-LIFECYCLE] — Definition of Done kept current, task status derived from it — [x]
 - [REF:fr:doc-task-link | FR-DOC-TASK-LINK] — SRS-inline **Tasks:** back-pointer — [x]
 - [REF:fr:doc-tasks | FR-DOC-TASKS] — First-class committed tasks at documents/tasks/<YYYY>/<MM>/<slug>.md — [x]
 - [REF:fr:docs | FR-DOCS] — The system must define and enforce documentation schemas (SRS/SDS) to maintain project knowledge — [ ]
