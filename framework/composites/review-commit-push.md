@@ -11,7 +11,7 @@ effort: high
 User-invoked command for the tail of the SDLC cycle: the code is already written and sits uncommitted in the working tree, and the user wants it reviewed, committed, pushed to the remote and the session reflected on, in a single invocation.
 
 1. **Review Phase** — QA + lead-engineer review of the diff with a structured verdict.
-2. **Commit Phase** — targeted documentation sync + Conventional Commits + task-status auto-flip. Reuses the diff read in the Review Phase.
+2. **Commit Phase** — Definition-of-Done ticks from the review's report + targeted documentation sync + Conventional Commits + task-status auto-flip. Reuses the diff read in the Review Phase.
 3. **Push Phase** — safe `git push` with upstream and divergence gates.
 4. **Reflect Phase** — audit the session, criticise the findings, apply the corrective edits to the instruction files, show them, commit them, and ask whether to push that commit.
 
@@ -63,7 +63,7 @@ Output a combined summary:
 [ ] Documentation sync performed: affected sections updated or justified skip.
 [ ] Changes grouped by logical purpose.
 [ ] Commits used Conventional Commits format; task status auto-flipped per FR-DOC-TASK-LIFECYCLE.
-[ ] Task files preserved: no task file deleted (any shape); status derivation from DoD is the only lifecycle action.
+[ ] Task files preserved: no task file deleted (any shape); the Definition-of-Done ticks written from the review's report and the status derivation from DoD are the only lifecycle actions.
 [ ] Commit → Push gate enforced: no change of this run left uncommitted before the Push Phase; other people's files not touched, not asked about.
 [ ] Push Phase: no `--force` used; `--force-with-lease` only with explicit per-push authorization; first-push gate satisfied; protected-branch divergence handled before push attempt.
 [ ] Post-push verification: `git rev-parse @{u}` matches `HEAD`.

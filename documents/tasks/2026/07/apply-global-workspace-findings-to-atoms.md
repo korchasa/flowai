@@ -9,10 +9,21 @@ tags: [prompts, atoms, review, plan, prompt-engineering]
 
 Improve reasoning reliability of the framework's prompt atoms (`framework/atoms/`)
 by aligning them with the empirically demonstrated limits of LLM internal
-working memory — so that multi-lens review passes, long multi-phase atoms, and
-prohibition-style rules stop silently degrading under context pressure.
+working memory — so that multi-lens review passes and long multi-phase atoms
+stop silently degrading under context pressure.
 
 ## Overview
+
+### Scope narrowed 2026-12-23 (user decision)
+
+Two of the four original recommendations are out of scope:
+
+- **Pairing every prohibition with a positive alternative, in all atoms.** The
+  pressure-wording experiment of 2026-12-02 rewrote the prohibitions of `review`
+  and `commit` as direct instructions and passed 47 of 48 runs, the same as the
+  original text: `documents/research/skill-pressure-wording/README.md`.
+- **Adding the principles to the prompt-authoring skill.** The skill
+  `engineer-prompts-for-reasoning` was removed on 2026-11-10 (`2ae9e3d0`).
 
 ### Source
 
@@ -44,9 +55,6 @@ Key findings relevant to prompt authoring:
   in the same pass. This is exactly the concurrent-load pattern the paper shows
   to fail. Contrast: `maintenance` already delegates to 5 narrow single-bucket
   scan workers.
-- Prohibition density: 10–20 `do not / never / avoid` constructions per atom
-  (review.md: 20). Some are trigger guards (fine); some ban behavior without
-  prescribing the positive alternative.
 - `atoms/plan.md` is 24 KB with multi-phase structure; critical constraints
   live only in the global Rules block, far from the phase steps where they
   apply.
@@ -61,15 +69,8 @@ Key findings relevant to prompt authoring:
    diff-specialist), or minimally an "enumerate all suspicions one line each
    BEFORE expanding any finding" step, so assessments computed during reading
    are verbalized before the next lens evicts them.
-2. **All atoms**: audit prohibitions; every behavioral ban gets a paired
-   positive prescription ("Do NOT audit the whole project (that is
-   maintenance's job)" is the good existing pattern).
-3. **Long atoms (plan.md first)**: repeat phase-critical constraints inline in
+2. **Long atoms (plan.md first)**: repeat phase-critical constraints inline in
    the phase step where they fire, not only in the global Rules block.
-4. **Prompt-authoring guidance** (`engineer-prompts-for-reasoning` /
-   devtools skills): add the three principles above (question-before-material,
-   positive phrasing, one lens per pass + constraint locality) as sourced
-   rules citing the paper.
 
 ## Definition of Done
 
@@ -80,18 +81,9 @@ items carry acceptance references without an FR-ID until then.
       concurrently within a single reasoning pass; the chosen mechanism
       (sequential / subagent / enumerate-first) is explicit in the atom.
   - Evidence: `! grep -qi "in parallel, not sequentially" framework/atoms/review.md`
-    (still present at Rule 3 as of 2026-08-10 — the pattern the paper flags)
-- [ ] Every `do not / never / avoid` rule in `framework/atoms/*.md` either is a
-      trigger guard or is paired with a positive alternative.
-  - Evidence: manual — reviewer, one pass per atom. Baseline count 2026-08-10:
-    `commit` 12, `implement` 15, `plan` 19, `push` 19, `review` 24
-    (`grep -coiE "do not|never|avoid" framework/atoms/*.md`)
+    (still present at Rule 3 as of 2026-12-23 — the pattern the paper flags)
 - [ ] `atoms/plan.md` phase steps restate the constraints that apply to them.
   - Evidence: manual — reviewer
-- [ ] Prompt-authoring skill documents the three principles with a citation of
-      the source paper.
-  - Evidence: `grep -q "transformer-circuits.pub/2026/workspace"
-    framework/engineering/skills/engineer-prompts-for-reasoning/SKILL.md`
 - [ ] Existing acceptance tests / benchmark baseline pass unchanged; no atom
       loses existing behavior guarantees.
   - Evidence: `deno task check` && `deno task acceptance-tests -f review-`

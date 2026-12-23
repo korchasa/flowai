@@ -13,7 +13,7 @@ User-invoked command that picks up the SDLC cycle after the planning phase: the 
 
 1. **Implement Phase** — execute the Solution under TDD (RED → GREEN → REFACTOR → CHECK).
 2. **Review Phase** — QA + lead-engineer review of the diff with a structured verdict.
-3. **Commit Phase** — targeted documentation sync + Conventional Commits + task-status auto-flip.
+3. **Commit Phase** — Definition-of-Done ticks from the review's report + targeted documentation sync + Conventional Commits + task-status auto-flip.
 4. **Push Phase** — safe `git push` with upstream and divergence gates.
 5. **Reflect Phase** — audit the session, criticise the findings, apply the corrective edits to the instruction files, show them, commit them, and ask whether to push that commit.
 
@@ -81,7 +81,7 @@ Output a combined summary:
 
 - The project check is red because of this run's change, or you cannot tell → stop. Do not enter the Review Phase. Red only in files this run did not change → name the file and the error in the report and go on.
 - This run changed no file → stop: there is nothing to review. Report "Implement Phase produced no changes — task may be doc-only or no-op; nothing to commit or push."
-- You changed something outside the Solution's scope (tooling, formatting, unrelated docs) → stop. Revert those edits of yours and report. Never revert a change you did not make.
+- You changed something outside the Solution's scope (tooling, formatting, unrelated docs) → stop. Revert those edits of yours and report. Never revert a change you did not make. The task file's action points, Definition-of-Done ticks and `status:` field are part of the work, not such a change.
 - Otherwise → enter the Review Phase.
 </gate>
 
