@@ -110,7 +110,7 @@ archived.
      - every remaining worktree of the swarm (`git worktree list`);
      - every item of `Could be lost` that still holds.
    - `Still open: nothing` only when all four are empty.
-   - The manager's Definition-of-Done item `Swarm closed` is ticked only when `Still open` is empty — tick it and commit the manager's task file again, by explicit path. Otherwise leave it unticked.
+   - The manager's Definition-of-Done item `Swarm closed` is ticked only when `Still open` is empty — tick it, set the task file's `status:` to the value the tick count gives, and commit the manager's task file again, by explicit path. Otherwise leave it unticked.
    - Last line: when nothing is open, say that the manager's own final check and commit is `finish-session` in this session — it checks the manager's Definition of Done and commits the ledger. When something is open, say that `finish-session` in this session will ask the open children to finish and stop on whatever only the operator can settle.
    - Do not run `finish-session` yourself from here; the operator asks for it.
 

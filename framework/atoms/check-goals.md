@@ -74,6 +74,7 @@ question and belongs to the reflect phase of the workflows that close a session.
    - `not verified` — nothing available here can confirm or refute it. Say what the user can run or look at to settle it.
    - `withdrawn` — the user cancelled it in this session.
    - A ticked checkbox whose evidence command fails is `not met`, and the report says that the box is ticked.
+   - A goal that is a Definition-of-Done item is reported with the text of its line and whether its box is ticked. `met` while the box is open → add the note `holds, box not ticked`. Tick nothing here: a commit phase that follows this check writes the tick.
    - **A command that is red only because of files this session did not change** does not make a goal `not met`: another session may be writing them in the same tree. It counts only when every error sits in such a file and none of them comes from this session's change — run the command on this session's files alone, where it can take paths, to show that. Then the status is `met`, and the evidence names the command, the file and the error. Do not fix the file or ask about it. You cannot separate the errors → `not met`.
 
 4. **List the loose ends — apart from the goals**
@@ -87,7 +88,7 @@ question and belongs to the reflect phase of the workflows that close a session.
      - `Goals: NOT all met — <K> not met, <U> not verified, of <N>`
      - `Goals: none found in this session`
    - Withdrawn goals are not counted in `<N>`.
-   - Then one entry per goal: the goal in the user's words, its status, and the evidence. Put `not met` first, then `not verified`, then `met`, then `withdrawn`.
+   - Then one entry per goal: the goal in the user's words, its status, and the evidence; for a Definition-of-Done item, the text of its line and the note `holds, box not ticked` where it applies. Put `not met` first, then `not verified`, then `met`, then `withdrawn`.
    - Then the loose ends from step 4, or `Loose ends: none`.
    - Do not soften the verdict: no "essentially done", no "all met except". One unmet goal makes the first line `NOT all met`.
 

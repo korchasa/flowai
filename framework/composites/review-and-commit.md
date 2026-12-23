@@ -62,7 +62,7 @@ Output a combined summary:
 [ ] Changes grouped by logical purpose.
 [ ] Commits executed with Conventional Commits format.
 [ ] Task lifecycle: every staged non-superseded new-shape task had `status:` auto-derived from DoD checkboxes (`to do | in progress | done`) and rewritten if it differed. `status: superseded` records were preserved and checked for `superseded_by:`. Never downgrades `done`. Warn-only on parse errors.
-[ ] Task files preserved: no task file deleted (any shape); status derivation from DoD is the only lifecycle action.
+[ ] Task files preserved: no task file deleted (any shape); the Definition-of-Done ticks written from the review's report and the status derivation from DoD are the only lifecycle actions.
 [ ] Session complexity check performed; the Phase 3 reflection steps executed inline if signals detected.
 [ ] Post-reflect cleanup commit created when Phase 3 left uncommitted edits to project instructions; otherwise skipped.
 [ ] Both review and commit results reported to user.

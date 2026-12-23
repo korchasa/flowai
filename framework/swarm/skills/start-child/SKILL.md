@@ -81,7 +81,7 @@ each knows exactly which files are its own.
    - First child only — create `## Swarm` and open it with this rule line:
      `Rule: every decision or fact sent to children is appended to ## Decisions with its date and recipients; a changed assignment is also written into that child's row.`
      Create empty `## Decisions` and `## Follow-ups` sections if they are missing.
-   - First child only — add an unticked Definition-of-Done item: `Swarm closed: every child row is marked closed and nothing is lost` with the evidence "no open row under `## Swarm`; the closing skill's nothing-lost list is empty". The manager's `finish-session` settles every child before it checks this item, and ticks it once every row is closed.
+   - First child only — add an unticked Definition-of-Done item: `Swarm closed: every child row is marked closed and nothing is lost` with the evidence "no open row under `## Swarm`; the closing skill's nothing-lost list is empty". The manager's `finish-session` settles every child before it checks this item, and ticks it once every row is closed. Adding the item changes the tick count: set the task file's `status:` to the value it gives (none ticked → `to do`, some → `in progress`; a `done` task goes back to `in progress`), where the project keeps status there.
    - Pick a short kebab-case slug for the child; its working file is `.swarm/<slug>.md`.
    - Add one plain bullet (not a checkbox) for the child: title — session reference (`not started yet` for now); `working file .swarm/<slug>.md`; `shared checkout` with the branch, or its own branch and worktree path; the manager's Definition-of-Done item it serves. Nest under it, as plain bullets (not checkboxes):
      - `Goal:` the child's goal in one sentence;
@@ -104,6 +104,7 @@ each knows exactly which files are its own.
      - do not end a turn while background work it started is still running; do not end a turn only to report progress;
      - before the end of every turn run `session-status` on its working file, and begin the last message of the turn with its three opening lines;
      - a decision or an instruction it gets directly from the operator is written into its working file under `Told directly by the operator`;
+     - it ticks a Definition-of-Done item in its working file once it has observed that the item holds — by the item's evidence command when it has one — and writes the date and what it observed in the item's line; `session-status` records what was already seen and runs no command for an item;
      - when every Definition-of-Done item is ticked: write the state `done` and end the work with `finish-session` — it checks the goals against the working file, commits, pushes the child's branch and tells the manager session that the child finished. It does not archive itself: the manager archives it after reading its working file. When the manager asks it to finish, it does the same.
 
 6. **Start the session**

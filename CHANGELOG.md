@@ -2,6 +2,42 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.16.21](https://github.com/korchasa/flowai/compare/v0.16.20...v0.16.21) (2026-12-23)
+
+
+### Features
+
+* **core:** keep the Definition of Done current beside the action points ([ce099fc](https://github.com/korchasa/flowai/commit/ce099fc31635a7ff79461cfe2a6c0f732c94cc5d))
+
+
+### Documentation
+
+* status follows the Definition of Done in the project rules too ([7a8e43f](https://github.com/korchasa/flowai/commit/7a8e43f84e6769985d0336ec951a4bac69cd5f3d))
+* **tasks:** record the merge of the two-lists branch ([f22bae4](https://github.com/korchasa/flowai/commit/f22bae47a2a299066cb7db8572280cc9fe4882df))
+
+### [0.16.20](https://github.com/korchasa/flowai/compare/v0.16.19...v0.16.20) (2026-12-23)
+
+
+### Bug Fixes
+
+* **bench:** refuse to resume a campaign over another framework tree ([e55df3d](https://github.com/korchasa/flowai/commit/e55df3d80c4efc5b0f1fcec366eb482eb94d0d66))
+
+
+### Agent Changes
+
+* **acceptance-tests:** note host-only steps and side-by-side runs ([e47dfc8](https://github.com/korchasa/flowai/commit/e47dfc8ee7460e0de6529ab9e03831af563c561a))
+
+
+### Documentation
+
+* **tasks:** keep the plan and ship skills, with the measurements ([dc4df77](https://github.com/korchasa/flowai/commit/dc4df77fe81896b6cf222b1d4896a7abb333cc09))
+* **tasks:** list the follow-ups found by the plan and ship experiments ([9eaf989](https://github.com/korchasa/flowai/commit/9eaf989d3b154c25d732ab03b4be83296464cf55))
+
+
+### Continuous Integration
+
+* stop pinning an exact Deno version ([19a8423](https://github.com/korchasa/flowai/commit/19a84236ae4a57831f567ecc4d19c64707176561))
+
 ### [0.16.19](https://github.com/korchasa/flowai/compare/v0.16.18...v0.16.19) (2026-12-23)
 
 
