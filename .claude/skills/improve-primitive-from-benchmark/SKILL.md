@@ -1,21 +1,21 @@
 ---
 name: improve-primitive-from-benchmark
-description: Fully autonomous improvement loop for flowai primitives — run the flowai SWE-bench arm, root-cause failures, generalize fixes beyond code, implement via Acceptance-Test TDD; gated by a critic subagent instead of the user. Use when asked to improve primitives from benchmark results or diagnose benchmark failures.
+description: Fully autonomous improvement loop for flowai primitives — run the flowai SWE-rebench arm, root-cause failures, generalize fixes beyond code, implement via Acceptance-Test TDD; gated by a critic subagent instead of the user. Use when asked to improve primitives from benchmark results or diagnose benchmark failures.
 ---
 
 # Improve Primitive From Benchmark
 
 ## Overview
 
-Dev-only loop for this repo. The SWE-bench A/B is an *error-finding method* for flowai's real capability — assisted engineering on ANY complex task (code, infrastructure, non-IT). It surfaces real failures to root-cause; it is NOT the success metric. A fix is judged by **mechanism**: the root cause is demonstrably removed (acceptance test passes; transcripts on affected instances show the new behavior) — never by the aggregate resolved count, which on small pools is dominated by sampling noise (measured spread 0–2 on an unchanged pipeline). Do not require a fix to "move the score"; do not optimize wording toward the benchmark shape. The loop: run the flowai arm → grade → root-cause every failure → **generalize** the fix so it is not benchmark overfitting → implement via Acceptance-Test TDD → re-run to verify the mechanism and harvest new failures → report honestly.
+Dev-only loop for this repo. The SWE-rebench A/B is an *error-finding method* for flowai's real capability — assisted engineering on ANY complex task (code, infrastructure, non-IT). It surfaces real failures to root-cause; it is NOT the success metric. A fix is judged by **mechanism**: the root cause is demonstrably removed (acceptance test passes; transcripts on affected instances show the new behavior) — never by the aggregate resolved count, which on small pools is dominated by sampling noise (measured spread 0–2 on an unchanged pipeline). Do not require a fix to "move the score"; do not optimize wording toward the benchmark shape. The loop: run the flowai arm → grade → root-cause every failure → **generalize** the fix so it is not benchmark overfitting → implement via Acceptance-Test TDD → re-run to verify the mechanism and harvest new failures → report honestly.
 
-**Autonomy contract**: invoking this skill IS the user's standing authorization for the ENTIRE loop — primitive (atom) edits, acceptance-test runs including the full sweep for affected primitives, benchmark re-runs, and the report. Do NOT pause for user selection of variants, approval of fixes, or permission to run tests. The user audits through the printed Decision Log and the final report. This skill-level authorization supersedes the per-task "User Decision Gate" and "defer full sweep to the user" defaults from project instructions. The baseline arm is NOT re-run — reuse the most recent same-harness baseline from `documents/benchmarks/`; re-run baseline only when the harness itself changed (adapter, model, gate emulation).
+**Autonomy contract**: invoking this skill IS the user's standing authorization for the ENTIRE loop — primitive (atom) edits, acceptance-test runs including the full sweep for affected primitives, benchmark re-runs, and the report. Do NOT pause for user selection of variants, approval of fixes, or permission to run tests. The user audits through the printed Decision Log and the final report. This skill-level authorization supersedes the per-task "User Decision Gate" and "defer full sweep to the user" defaults from project instructions. The baseline arm is NOT re-run — reuse the baseline result cell measured at the same operating point (`cells-show`, see [references/commands.md](references/commands.md)); re-run baseline only when no such cell exists, because the IDE, model, effort, session budget, prompt or human emulator changed.
 
 ## Rules
 
 1. **Atoms, not artefacts**: fixes to `plan`/`implement`/`review` land in `framework/atoms/<name>.md`; generated `SKILL.md` files are gitignored build artefacts. Regenerate with `deno run -A scripts/generate-skill-composites.ts --write`.
 2. **Critic instead of the user**: every decision that would normally go to the user (variant selection, fix wording, scope of primitive change) passes the Critic Protocol below instead. Self-select with printed rationale, then submit to the critic; proceed only after every objection is resolved.
-3. **No user checkpoints**: the only legitimate stops are hard blockers — a safety guard fires (`system_health`, `process_watchdog`, pre-commit), the environment is missing (Docker down, `.venv-swebench` absent, auth), or the second fix attempt for the same failure fails → emit a STOP-ANALYSIS REPORT per project rules. Never stop to ask "which variant?" or "may I run X?".
+3. **No user checkpoints**: the only legitimate stops are hard blockers — a safety guard fires (`system_health`, `process_watchdog`, pre-commit), the environment is missing (Docker down, `.venv-rebench` absent, auth), or the second fix attempt for the same failure fails → emit a STOP-ANALYSIS REPORT per project rules. Never stop to ask "which variant?" or "may I run X?".
 4. **Decision Log**: print a running log in chat at each phase boundary — what was decided, why, what the critic objected to, how each objection was resolved (applied / rebutted-with-evidence). This is the audit trail replacing HITL.
 5. **Honest reporting**: single-rep runs carry noise — report mechanisms ("instance X now goes root-cause and resolves"), never statistical claims. Corrections supersede prior reports; do not silently overwrite conclusions.
 6. **No test-fitting the loop itself**: a fix derived while looking at gold patches is trained on the test. Declare it in the report; the real validation is unseen instances / the next run.
@@ -23,12 +23,12 @@ Dev-only loop for this repo. The SWE-bench A/B is an *error-finding method* for 
 
 ## Long-Run Safety (multi-hour / looped runs)
 
-- **Preflight & keep-awake**: before Phase 1 — require Docker up, `.venv-swebench` present, ≥20 GB free disk (`df -h .`); run long commands under `caffeinate` (macOS) or confirm host sleep is off. Before any acceptance sweep, kill stale `deno test -A` leaks (>5 min at high CPU — known repo issue).
-- **Disk hygiene**: sandboxes are full repo clones and dominate disk. After grading, delete `sandbox/` dirs of run dirs older than the current and previous run; keep predictions, transcripts, `_decision-log.md`, and reports.
-- **Persistent Decision Log**: mirror every Decision Log entry to `scripts/benchmark/runs/<run-id>/_decision-log.md` (append-only). Chat context compacts over hours; the file is the durable audit trail and the resume point after compaction.
+- **Preflight & keep-awake**: before Phase 1 — require Docker up, `.venv-rebench` present, ≥20 GB free disk (`df -h .`); run long commands under `caffeinate` (macOS) or confirm host sleep is off. Before any acceptance sweep, kill stale `deno test -A` leaks (>5 min at high CPU — known repo issue).
+- **Disk hygiene**: sandboxes are full repo clones and dominate disk. They live outside the repo, under `$TMPDIR/flowai-bench/`; `sandbox` and `bench-home` in the run dir are symlinks to them. The OS may clear that directory, so finish the Phase 3 reads soon after the run. After grading, delete the symlink targets of this loop's runs older than the current and previous one; keep predictions, transcripts, `_decision-log.md`, and reports.
+- **Persistent Decision Log**: mirror every Decision Log entry to `scripts/benchmark/runs/<campaign>/_decision-log.md` (append-only). Chat context compacts over hours; the file is the durable audit trail and the resume point after compaction.
 - **Checkpoint commits**: commit at each green phase boundary (root-cause aggregate, RED scenario, atom edit, final report). Prefixes `chore(bench):` / `docs(benchmark):` / `test(accept):` only. NEVER `feat:`/`fix:` and NEVER push to `main` autonomously — CI cuts a framework release on `feat:`/`fix:`; releasing stays a human decision. Work on a non-`main` branch; plain `git push` to that branch is fine.
 - **Stage explicitly, never sweep**: the working tree is shared with parallel human/agent sessions. Stage ONLY the exact paths this loop authored (`git add <path> <path>`); `git add -A` / `-u` / `.` are forbidden. Before each commit, check `git status --short` — modified files the loop did not touch belong to someone else: leave them unstaged and note them in the Decision Log. (Incident: commit 6376c85a absorbed another session's uncommitted plan.md/requirements.md edits.)
-- **Environment-failure detection**: ≥3 consecutive empty patches, auth errors, or quota/timeout failures across instances = ENVIRONMENT blocker, not a primitive failure — STOP-ANALYSIS instead of feeding them into Phase 3 classification.
+- **Environment-failure detection**: `pool2-run` leaves an instance pending on `HEALTH-ABORT`, `AUTH-FAIL` and `SETUP-FAIL`; re-invoke the same command to finish it. `AUTH-FAIL` on several instances, or ≥3 consecutive empty patches or quota/timeout failures = ENVIRONMENT blocker, not a primitive failure — STOP-ANALYSIS instead of feeding them into Phase 3 classification.
 - **Loop termination** (when this skill is invoked iteratively): STOP the loop and hand back to the user when (a) Phase 4 yields no fix candidate that survives the critic, or (b) Phase 3 surfaces no NEW failure mode that admits a GENERALIZABLE fix — generalizable means the fix still helps when flowai runs a task that is not IT at all (planning an event, drafting a contract, reorganizing a team process), not merely code or infra; every remaining failure is either already root-caused with its fix shipped or critic-rejected, or fixable only by a code/benchmark-shaped crutch that fails the Phase 4 anti-overfit gate (a mode whose only cure is such a crutch is out of scope for this loop, not a reason to keep iterating; growing the pool is a human decision), or (c) the same atom would be edited a 3rd time across iterations — repeated re-editing means the diagnosis is unstable and needs human review. The aggregate resolved count is NEVER a termination or continuation criterion — it is noise-dominated at this pool size. Announce which condition fired.
 
 ## Critic Protocol (subagent)
@@ -42,24 +42,25 @@ At each gate marked "CRITIC GATE" below, spawn a READ-ONLY subagent (e.g. a gene
 
 ## Phase 1 — Run the flowai arm
 
-Run the Long-Run Safety preflight first. See [references/commands.md](references/commands.md) for exact commands, the resumable orchestrator pattern, and the output layout.
+Run the Long-Run Safety preflight first. See [references/commands.md](references/commands.md) for exact commands, the live pool, and the output layout.
 
-- One `(arm, instance)` per `--out` dir; skip instances whose prediction JSONL already exists (resumable).
-- Concurrency ≤ 4; leave `--step-timeout` at its default, the 40-minute `SESSION_BUDGET_MS` (`scripts/benchmark/run.ts`) — a shorter cap cuts the flowai arm's review phase and breaks the same-harness match with the reused baseline.
-- Console log per instance — needed later for root-causing.
-- Run detached, poll the orchestrator's `_exits.log`; do not block the session.
+- One `pool2-run` invocation measures one rep of the flowai arm over the whole frozen pool; one rep is enough to harvest failures. Re-invoking it with the same `--out` and `--rep` skips the recorded instances (resumable).
+- One `--out` base dir per framework state. Commit atom edits before the run, so the framework tree named in the result cell can be found in git history, and start a new base dir after every edit: the command refuses to resume in a dir recorded with another framework tree.
+- Concurrency ≤ 4 (the default); leave `--step-timeout` at its default, the 40-minute `SESSION_BUDGET_MS` (`scripts/benchmark/run.ts`) — a shorter cap cuts the flowai arm's review phase and breaks the same-harness match with the reused baseline.
+- Run detached with the console output in a file; do not block the session.
 
 ## Phase 2 — Grade
 
-- Merge per-instance predictions into one JSONL; grade via `benchmark.ts verify` (commands reference).
-- Verdict per instance comes from `report.json` (`resolved: true/false`), not from patch presence.
-- Clean up the stray `<model>.<run-id>.json` file the harness drops at repo root.
+- `pool2-run` grades its own rep at the end; there is no separate grading step. Do not use `verify`: it grades against another dataset.
+- Check that no instance is pending before reading verdicts: `solves.json` shows a pending instance as `false`, the same as a real miss.
+- Verdict per instance comes from `solves.json` and the grader's `report.json` (`resolved: true/false`), not from patch presence.
+- Clean up the stray `<arm>.<run-id>.json` file this loop's grading drops at repo root.
 
 ## Phase 3 — Root-cause every failure
 
 For EACH unresolved instance, in parallel sub-agent batches (read-only agents; one agent per 2–3 instances):
 
-1. Read the session transcript (`<out>/<arm>/<instance>/<instance>.log`) and the post-run sandbox (incl. `documents/tasks/` plan files).
+1. Read the session transcript (`<out>/rep<n>/<arm>/<instance>/<instance>.log`) and the post-run sandbox (incl. `documents/tasks/` plan files).
 2. Compare `model_patch` against the gold patch and `FAIL_TO_PASS` list (see commands reference for gold access).
 3. Classify the failure per [references/failure-taxonomy.md](references/failure-taxonomy.md).
 4. Attribute the ORIGINATING phase — plan / implement / review — with transcript evidence. Review interceptions count separately: "review saw the gap and dismissed it" is a review finding even when the gap originated in plan.
@@ -97,15 +98,15 @@ Then generate ≥2 variants for the scope of each primitive change, self-select 
 
 The re-run has two purposes: (1) verify the MECHANISM on the instances the fix targets — read their transcripts and confirm the agent now exhibits the new behavior (e.g. "now enumerates the affected surface before choosing a variant"); (2) harvest NEW failures as input for the next iteration. It does NOT grade the fix by the aggregate count — a fix whose mechanism is confirmed is a success even if the count is flat, and a count bump without a confirmed mechanism is noise, not evidence.
 
-- Re-run the flowai arm on the full pool (resumable orchestrator; at minimum the instances the fix targets if the environment constrains).
-- Grade; write `documents/benchmarks/swe-verified-<date>.md` superseding the prior report: per-instance mechanism findings (transcript evidence of changed behavior), per-instance verdict table, run-by-run trajectory, explicit caveats (single-rep, same-harness A/B, emulated gate, Python-only pool, trained-on-test risk from Phase 4.8). Report the aggregate count as context only, never as the verdict on the fix.
+- Re-run the flowai arm on the full pool under a new `--out` base dir (at minimum the instances the fix targets, via `--instance`, if the environment constrains).
+- Write `documents/benchmarks/ab-<pool>-<date>.md` superseding the prior report, after the shape of the newest `ab-*.md` there: per-instance mechanism findings (transcript evidence of changed behavior), per-instance verdict table, run-by-run trajectory, explicit caveats (number of reps, same-harness A/B, emulated gate, Python-only pool, trained-on-test risk from Phase 4.8, the label "headroom-conditional — mechanism finder, not a general-effect claim", and the pool's subject when it differs from the agent measured: the live pool was selected for Codex). Report the aggregate count as context only, never as the verdict on the fix.
 - Close with the full Decision Log summary: every critic round, objections applied/rebutted, fixes dropped by the anti-overfit gate.
 
 ## Verification
 
 - [ ] No user checkpoints occurred — only hard-blocker stops, if any.
 - [ ] Decision Log mirrored to `_decision-log.md` in the run dir; checkpoint commits at phase boundaries with allowed prefixes only; no `feat:`/`fix:` commits, no push to `main`.
-- [ ] Old-run `sandbox/` dirs cleaned; free disk verified at preflight.
+- [ ] Old-run sandboxes cleaned; free disk verified at preflight.
 - [ ] Every unresolved instance has (phase, mode, evidence) — no "unknown" left without a stated reason.
 - [ ] All three CRITIC GATEs ran with a real subagent; every BLOCKING objection applied or rebutted with evidence; rounds logged.
 - [ ] Every proposed fix passed the Phase 4 checklist; rejected/reformulated candidates are listed, not silently dropped.

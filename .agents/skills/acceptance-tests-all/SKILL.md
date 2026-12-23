@@ -71,14 +71,14 @@ Launch ALL 5 subagents in a SINGLE message (parallel Agent tool calls). Use `run
 
 #### Status reporting
 
-While subagents are running, report status to the user every ~60 seconds:
+Wait for the subagents' completion messages instead of polling on a timer. Each time one finishes, tell the user:
 
 - How many subagents have completed vs still running
 - Results from completed subagents (if any)
 
 ### 3. Final report
 
-After all scenarios complete, compile results into a summary:
+After all 5 subagents have returned, compile results into a summary:
 
 ```
 ## Acceptance Test Results
