@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.16.23](https://github.com/korchasa/flowai/compare/v0.16.22...v0.16.23) (2026-12-23)
+
+
+### Bug Fixes
+
+* **plan:** keep details of other projects out of the task file ([3fe3ec8](https://github.com/korchasa/flowai/commit/3fe3ec8ae10d509cd1c0eca9f116d76ddfcf7bac))
+
+
+### Chores
+
+* **repo:** keep work data out of the public repository with git hooks ([26a2fb9](https://github.com/korchasa/flowai/commit/26a2fb99d4f220edc3011d11d33cd8a19031eb32))
+
 ### [0.16.22](https://github.com/korchasa/flowai/compare/v0.16.21...v0.16.22) (2026-12-23)
 
 
