@@ -55,7 +55,7 @@ import {
 
 export interface RunnerOptions {
   agentModel: string;
-  /** Reasoning effort pinned into the agent's session (codex only). */
+  /** Reasoning effort pinned into the agent's session (codex, claude). */
   agentEffort: string;
   judgeConfig: ModelConfig;
   workDir: string;

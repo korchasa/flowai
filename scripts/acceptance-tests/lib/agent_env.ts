@@ -42,13 +42,13 @@ export const CODEX_NO_ASYNC_QUESTIONS =
   "your reply and end your turn; the user answers in the next message.";
 
 /**
- * Reasoning effort, expressed the only way the Claude bridge accepts it.
+ * Thinking budget for the claude models that take one (Haiku 4.5; on models
+ * with adaptive reasoning the level in `claudeEffortLevelEnv` decides).
  *
  * `@agentclientprotocol/claude-agent-acp` reads `MAX_THINKING_TOKENS` and
  * translates it into the SDK's `thinking` option: `0` disables thinking, any
  * positive integer enables it with that budget, and anything else is ignored
- * with a warning. So "effort" has to be spent as a token budget here, while
- * codex takes the word itself.
+ * with a warning.
  *
  * The budgets are Claude Code's own published tiers — 4000 for `think`, 10000
  * for `think hard`, 31999 for `ultrathink` — so a run pinned at an effort gets
@@ -65,7 +65,8 @@ export const CLAUDE_THINKING_BUDGET: Readonly<Record<string, number>> = {
 };
 
 /**
- * Claude's launch env for a pinned reasoning effort.
+ * Claude's thinking budget for a pinned reasoning effort. The SWE-rebench
+ * runner calls it too, so the effort level lives in `claudeEffortLevelEnv`.
  *
  * Throws on an unknown effort rather than falling back to a default: a silent
  * fallback would report an effort the run never used, and the cache key records
@@ -83,13 +84,28 @@ export function claudeAgentEnv(effort: string): Record<string, string> {
 }
 
 /**
+ * Claude's effort level, in the variable Claude Code reads.
+ *
+ * Sonnet 5 and later always use adaptive reasoning and ignore the thinking
+ * budget, so without this variable the CLI runs at its own default whatever
+ * `agent_effort` says. The variable outranks the `effort:` of skills and
+ * subagents: every call of the session runs at the configured level.
+ *
+ * `none` has no level of its own; `unset` makes the CLI send no level and
+ * keeps a value exported in the launching shell from leaking in.
+ */
+export function claudeEffortLevelEnv(effort: string): Record<string, string> {
+  return { CLAUDE_CODE_EFFORT_LEVEL: effort === "none" ? "unset" : effort };
+}
+
+/**
  * Adapter env plus the IDE-specific model/effort pin.
  *
  * Codex takes both through `CODEX_CONFIG`, together with the instruction to
  * ask in the reply (`CODEX_NO_ASYNC_QUESTIONS`); claude takes the model through
- * `ANTHROPIC_MODEL` (set by `AcpAgent`) and the effort through the thinking
- * budget here. Cursor and opencode expose no effort knob, so their env is
- * passed through untouched.
+ * `ANTHROPIC_MODEL` (set by `AcpAgent`) and the effort through
+ * `CLAUDE_CODE_EFFORT_LEVEL` plus the thinking budget here. Cursor and opencode
+ * expose no effort knob, so their env is passed through untouched.
  */
 export function agentLaunchEnv(opts: {
   ide: string;
@@ -106,7 +122,11 @@ export function agentLaunchEnv(opts: {
         }),
       };
     case "claude":
-      return { ...opts.base, ...claudeAgentEnv(opts.effort) };
+      return {
+        ...opts.base,
+        ...claudeAgentEnv(opts.effort),
+        ...claudeEffortLevelEnv(opts.effort),
+      };
     default:
       return { ...opts.base };
   }

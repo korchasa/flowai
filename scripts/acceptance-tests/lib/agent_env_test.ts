@@ -73,6 +73,25 @@ Deno.test("agentLaunchEnv: a claude session carries MAX_THINKING_TOKENS on top o
   assertEquals(env.CODEX_CONFIG, undefined);
 });
 
+// Claude Code reads its level from `CLAUDE_CODE_EFFORT_LEVEL` only. Sonnet 5 and
+// later ignore the thinking budget, so without the variable every run recorded
+// the CLI's own default (`high`) under a config that said `medium`.
+Deno.test("agentLaunchEnv: a claude session carries the configured effort level", () => {
+  const launch = (effort: string) =>
+    agentLaunchEnv({
+      ide: "claude",
+      model: "claude-sonnet-5-5",
+      effort,
+      base: { HOME: "/tmp/h", CLAUDE_CODE_EFFORT_LEVEL: "max" },
+    });
+  for (const effort of ["low", "medium", "high", "xhigh"]) {
+    assertEquals(launch(effort).CLAUDE_CODE_EFFORT_LEVEL, effort);
+  }
+  // `none` is not a level the CLI knows; `unset` makes it send no level.
+  assertEquals(launch("none").CLAUDE_CODE_EFFORT_LEVEL, "unset");
+  assertThrows(() => launch("turbo"), Error, "turbo");
+});
+
 Deno.test("agentLaunchEnv: other IDEs get the adapter env untouched", () => {
   const env = agentLaunchEnv({
     ide: "cursor",
