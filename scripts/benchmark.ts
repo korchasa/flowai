@@ -384,8 +384,8 @@ await new Command()
         ` out=${outDir}`,
     );
     // implements [FR-BENCH-SWE.IDE](../documents/requirements.md#fr-bench-swe.ide-claude-code-is-the-default-ide-under-test-codex-kept-ancfrbench-swe-ide):
-    // A campaign dir belongs to ONE (ide, model, effort). Two guards, both
-    // needed:
+    // A campaign dir belongs to ONE (ide, model, effort, arm, framework tree).
+    // Two guards, both needed:
     //   - the BASE dir (`campaign.json`) holds rep1..rep3, so it is what catches
     //     "rep 1 at medium, rep 2 at high" — the effort blending the provenance
     //     can no longer see now that effort is part of the campaign key;

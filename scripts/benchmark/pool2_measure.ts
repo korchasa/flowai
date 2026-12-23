@@ -165,6 +165,11 @@ export interface RepCampaign {
  * high), which the provenance can no longer see now that effort is part of the
  * campaign key.
  *
+ * The framework tree belongs to the campaign for the same reason: a resume
+ * after an edit under `framework/` would keep the old tree's predictions and
+ * grade them as the new one's. A record that names no tree stays resumable —
+ * the bare arm installs none, and an older flowai record cannot say which.
+ *
  * Returns a human-readable reason, or null when the dir is fresh or the same
  * campaign is legitimately resuming.
  */
@@ -185,6 +190,10 @@ export function campaignMismatch(
     priorIde === curIde && prior.model === current.model &&
     prior.effort === current.effort && priorArm === curArm
   ) {
+    if (prior.framework && prior.framework !== current.framework) {
+      return `was recorded with framework tree ${prior.framework}, ` +
+        `but this run installs ${current.framework ?? "none"}`;
+    }
     return null;
   }
   return `belongs to campaign ${priorArm}/${priorIde}/${prior.model}@${prior.effort}, ` +

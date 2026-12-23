@@ -466,9 +466,10 @@ export async function currentCommit(
  *
  * It is the git TREE hash of `framework/`, not the harness commit: the harness
  * and the framework move independently, and a commit sha would let a run off an
- * uncommitted tree claim the last commit's identity. A dirty worktree is
- * reported as such rather than silently folded into the clean fingerprint — the
- * cell then says plainly that its framework was not a committed state.
+ * uncommitted tree claim the last commit's identity. A dirty worktree is named
+ * by the tree hash of its own content plus `-dirty`: two different uncommitted
+ * edits get two names, and the cell says plainly that its framework was not a
+ * committed state.
  */
 export async function frameworkFingerprint(
   repoRoot: string = Deno.cwd(),
@@ -488,7 +489,51 @@ export async function frameworkFingerprint(
     "--",
     "framework",
   ]);
-  return tree.slice(0, 12) + (dirty ? "-dirty" : "");
+  if (!dirty) return tree.slice(0, 12);
+  return `${(await worktreeFrameworkTree(repoRoot)).slice(0, 12)}-dirty`;
+}
+
+/**
+ * Tree hash of `framework/` as it is on disk, tracked and untracked files alike
+ * (gitignored build output excluded). Works on a throwaway index and object
+ * directory, so neither the user's index nor the repository gains anything.
+ */
+async function worktreeFrameworkTree(repoRoot: string): Promise<string> {
+  const tmp = await Deno.makeTempDir({ prefix: "framework-tree-" });
+  try {
+    const git = async (args: string[], env: Record<string, string> = {}) => {
+      const { code, stdout, stderr } = await new Deno.Command("git", {
+        args: ["-C", repoRoot, ...args],
+        env,
+        stdout: "piped",
+        stderr: "piped",
+      }).output();
+      if (code !== 0) {
+        throw new Error(
+          `git ${args[0]} failed while hashing framework/: ` +
+            new TextDecoder().decode(stderr).trim(),
+        );
+      }
+      return new TextDecoder().decode(stdout).trim();
+    };
+    const objects = await git([
+      "rev-parse",
+      "--path-format=absolute",
+      "--git-path",
+      "objects",
+    ]);
+    const env = {
+      GIT_INDEX_FILE: join(tmp, "index"),
+      GIT_OBJECT_DIRECTORY: join(tmp, "objects"),
+      GIT_ALTERNATE_OBJECT_DIRECTORIES: objects,
+    };
+    await ensureDir(env.GIT_OBJECT_DIRECTORY);
+    await git(["read-tree", "HEAD"], env);
+    await git(["add", "-A", "--", "framework"], env);
+    return await git(["write-tree", "--prefix=framework/"], env);
+  } finally {
+    await Deno.remove(tmp, { recursive: true });
+  }
 }
 
 /**

@@ -189,6 +189,48 @@ Deno.test("campaignMismatch: a rep dir belongs to one campaign", () => {
   );
 });
 
+/**
+ * The framework tree owns a flowai dir as much as the model does. Resuming with
+ * the same `--out` after an edit under `framework/` skips the recorded
+ * instances, so the old tree's predictions would be graded as the new one's.
+ */
+Deno.test("campaignMismatch: a flowai dir belongs to one framework tree", () => {
+  const flowai = {
+    ide: "claude",
+    model: "claude-sonnet-5-5",
+    effort: "medium",
+    arm: "flowai",
+    framework: "568cb28dbe61",
+  };
+  assertEquals(campaignMismatch({ ...flowai }, flowai), null);
+
+  const reason = campaignMismatch(flowai, {
+    ...flowai,
+    framework: "7cc6fbb686d8",
+  });
+  assert(reason, "another framework tree must not resume this dir");
+  assert(
+    reason.includes("568cb28dbe61") && reason.includes("7cc6fbb686d8"),
+    `the reason must name both trees: ${reason}`,
+  );
+  assert(
+    campaignMismatch(flowai, { ...flowai, framework: "568cb28dbe61-dirty" }),
+    "an uncommitted edit is another tree",
+  );
+
+  // A record without the field cannot say which tree it ran — it stays resumable.
+  const { framework: _, ...legacy } = flowai;
+  assertEquals(campaignMismatch(legacy, flowai), null);
+
+  // The bare arm installs no framework: null and absent are the same fact.
+  const baseline = { ...flowai, arm: "baseline", framework: null };
+  assertEquals(campaignMismatch(baseline, baseline), null);
+  assertEquals(
+    campaignMismatch({ ...legacy, arm: "baseline" }, baseline),
+    null,
+  );
+});
+
 Deno.test("pendingIds: keeps only ids not already done (resume after a kill)", () => {
   assertEquals(
     pendingIds(["a", "b", "c", "d"], new Set(["b", "d"])),

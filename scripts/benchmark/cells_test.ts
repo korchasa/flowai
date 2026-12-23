@@ -457,6 +457,56 @@ Deno.test("frameworkFingerprint names the framework tree, and admits when it is 
 });
 
 /**
+ * `campaignMismatch` compares fingerprints to refuse a resume over an edited
+ * framework. Atoms are edited without a commit between two runs, so two
+ * uncommitted states must not share one name.
+ */
+Deno.test("frameworkFingerprint: two uncommitted states get different names", async () => {
+  const dir = await Deno.makeTempDir({ prefix: "framework-fp-" });
+  try {
+    const git = async (...args: string[]) => {
+      const { code } = await new Deno.Command("git", {
+        args: ["-C", dir, ...args],
+        stdout: "null",
+        stderr: "null",
+      }).output();
+      assertEquals(code, 0, `git ${args.join(" ")}`);
+    };
+    const atom = join(dir, "framework", "plan.md");
+    await Deno.mkdir(join(dir, "framework"));
+    await Deno.writeTextFile(atom, "v1\n");
+    await git("init", "-q");
+    await git("config", "user.email", "t@t");
+    await git("config", "user.name", "t");
+    await git("add", "-A");
+    await git("commit", "-qm", "base");
+    const clean = await frameworkFingerprint(dir);
+    assert(/^[0-9a-f]{12}$/.test(clean), `not a clean fingerprint: ${clean}`);
+
+    await Deno.writeTextFile(atom, "v2\n");
+    const second = await frameworkFingerprint(dir);
+    await Deno.writeTextFile(atom, "v3\n");
+    const third = await frameworkFingerprint(dir);
+    assert(/^[0-9a-f]{12}-dirty$/.test(second), `not dirty: ${second}`);
+    assert(second !== third, `two different edits share ${second}`);
+
+    // An untracked file is installed too, so it changes the name.
+    await Deno.writeTextFile(join(dir, "framework", "new.md"), "x\n");
+    assert(await frameworkFingerprint(dir) !== third);
+    await Deno.remove(join(dir, "framework", "new.md"));
+
+    // The name is the content's tree hash, and the real index is untouched.
+    await Deno.writeTextFile(atom, "v2\n");
+    assertEquals(await frameworkFingerprint(dir), second);
+    await git("diff", "--cached", "--quiet");
+    await git("commit", "-qam", "v2");
+    assertEquals(`${await frameworkFingerprint(dir)}-dirty`, second);
+  } finally {
+    await Deno.remove(dir, { recursive: true });
+  }
+});
+
+/**
  * Re-running a finished rep — to regrade, or to resume after a kill — must not
  * erase what the first run recorded. Measured 2026-07-27: a regrade pass rewrote
  * rep 1's header with a fresh `startedAt` and an immediate `finishedAt`, so the
