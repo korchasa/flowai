@@ -25,7 +25,8 @@ related_tasks:
 5. [x] Replace the clean-tree gate in `ship`, `ship-from-plan`, `review-commit-push`; align `review-and-commit` — 2026-12-22
 6. [x] Run the new and changed scenarios until they pass — 2026-12-22: 5 of 5 PASSED, one run each on claude `claude-sonnet-5-5`; `commit-basic` and `finish-session-full-cycle-success` PASSED too
 7. [x] Run `deno task check` — 2026-12-22: 1098 tests passed, 0 failed; the only red command is the baseline one
-8. [ ] Run the full scenario sets of the affected skills (assignee: @korchasa)
+
+The full acceptance sweep of these skills is tracked in one place: action point 11 of `documents/tasks/2026/12/two-lists-kept-current.md`.
 
 ## Goal
 

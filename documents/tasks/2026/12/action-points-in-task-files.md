@@ -1,6 +1,6 @@
 ---
 date: "2026-12-20"
-status: in progress
+status: done
 implements:
   - FR-DOC-TASK-ACTION-POINTS
 tags: [task-format, write-gods-tasks, plan, implement]
@@ -16,7 +16,8 @@ related_tasks: []
 3. [x] Add the `## Action Points` section and its requirements to `write-gods-tasks` — 2026-12-20, template section plus a requirements block
 4. [x] State the requirements in the `plan` and `implement` atoms and regenerate the composite skills — 2026-12-20; the `plan` line is short because `plan` sits at the 10000-token limit
 5. [x] Re-run the three scenarios until they pass; run `deno task check` — 2026-12-20, write-gods-tasks and implement scenarios PASSED, plan PASSED 3 of 3; `deno task check` fails only on `check-traceability` for another session's untracked `bench-agent-in-task-image.md`
-6. [ ] Hand off the full acceptance sweep of `write-gods-tasks`, `plan` and `implement` to the operator
+
+The full acceptance sweep of these skills is tracked in one place: action point 11 of `documents/tasks/2026/12/two-lists-kept-current.md`.
 
 ## Goal
 
@@ -55,7 +56,7 @@ Operator decision 2026-12-20: action points go through the whole task cycle (wri
 - [x] FR-DOC-TASK-ACTION-POINTS: `implement` keeps the action points current — ticks what it finished with a note of what closed it, leaves someone else's action open.
   - Test: `Benchmark: implement-keeps-action-points-current`
   - Evidence: `deno task acceptance-tests -f implement-keeps-action-points-current`
-- [ ] SRS and SDS describe the requirement; `deno task check` passes.
+- [x] SRS and SDS describe the requirement; `deno task check` passes. — 2026-12-23, clean worktree at `26410dd8`: the id is in both documents, check exit 0, 980 + 116 tests passed, 0 failed
   - Evidence: `grep -n 'FR-DOC-TASK-ACTION-POINTS' documents/requirements.md documents/design.md && deno task check`
 
 ## Solution
