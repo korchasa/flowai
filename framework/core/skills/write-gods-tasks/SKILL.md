@@ -94,27 +94,53 @@ Frontmatter: `date` (YYYY-MM-DD; required), `status: to do | in progress | done 
 superseded` (required), `implements: [FR-...]` (optional — present for FR-driven
 tasks, omitted for internal/maintenance), optional `tags`, optional
 `related_tasks`, optional `migrated_from`, optional `superseded_by` (required
-when `status: superseded`). Do not edit `status` by hand mid-flight — commit
-workflows and `session-status` derive it from the `## Definition of Done` checkbox count.
+when `status: superseded`). `status` is derived, never chosen: it follows the
+`## Definition of Done` tick count (none ticked → `to do`, some → `in progress`, all → `done`),
+so whoever changes a Definition-of-Done checkbox sets it in the same edit;
+commit workflows and `session-status` re-derive it.
 
-#### Action Points
+#### Action Points and Definition of Done
 
-The `## Action Points` list shows at a glance which actions are done and which
-are left. How fine the items are and how they map to Solution steps is your
-call; what the list must satisfy is this:
+A task file has two checklists, and they answer different questions. The
+`## Action Points` list shows at a glance which actions are done and which are
+left; the `## Definition of Done` says whether the result holds. They are kept
+apart and carry no links to each other. How fine the action points are and how
+they map to Solution steps is your call; what the two lists must satisfy is
+this:
 
-- **It covers the work.** Every action the Solution needs is on it, including
-  actions someone else carries. A list that is empty or holds a placeholder
-  means the task file is not written yet.
-- **It stays current.** Whoever works on the task ticks an item once its result
-  is observed, adds an action that turns up on the way, and rewrites or removes
-  one that no longer applies — in the same turn the work changes, not later.
-- **A ticked item says what closed it** (a date, a commit, a result). **An
-  action someone else carries names that person** and stays open until their
-  result is observed.
-- **It never drives `status`.** Status comes from the Definition of Done:
-  action points show how far the work has got, the DoD says whether the result
-  holds.
+- **Action points cover the work.** Every action the Solution needs is on the
+  list, including actions someone else carries. A list that is empty or holds a
+  placeholder means the task file is not written yet. Work is ticked in this
+  list only: Solution steps carry no ticks.
+- **Both lists stay current.** Whoever works on the task ticks an action point
+  once its result is observed, adds an action that turns up on the way, and
+  rewrites or removes one that no longer applies — in the same turn the work
+  changes, not later. After closing an action point, read the Definition of
+  Done and tick the open items whose evidence you have just seen.
+- **A Definition-of-Done item is ticked on an observation.** Tick it when you
+  observed that it holds — through its `Evidence:` command when it has one,
+  otherwise through the cheapest observation that would fail if the item did
+  not hold — and write the date and what you observed in its line. Ticked
+  action points are not an observation. Untick an item you see no longer
+  holds, and write the reason in its line. A read-only workflow (a review, a
+  goal check) and `session-status` report such an item and leave the box
+  alone.
+- **A ticked action point says what closed it** (a date, a commit, a result).
+  **An action someone else carries names that person** and stays open until
+  their result is observed.
+- **`status` follows the Definition of Done, never the action points.**
+  Whoever ticks, unticks, adds or removes a Definition-of-Done checkbox sets
+  `status` to the derived value in the same edit, where the project keeps it
+  in `status:` (none ticked → `to do`, some → `in progress`, all → `done`).
+  `superseded` is left alone, and the project's own task rules win. A `done`
+  task is re-opened only this way: an item seen not to hold is unticked with
+  the reason in its line, or an open item is added, and the status goes back
+  with it.
+- **The lists may disagree, and each case says something.** Every action point
+  closed while a Definition-of-Done item is open → the task is not finished:
+  add the missing action, or say in the item whose confirmation it waits for.
+  Every Definition-of-Done item ticked while an action point is open → the
+  result is reached and the work is not finished: the action stays open.
 
 A task file that has no `## Action Points` yet gets the section when you next
 work on it.

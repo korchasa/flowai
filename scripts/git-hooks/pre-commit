@@ -1,0 +1,26 @@
+#!/bin/sh
+# [REF:fr:leak-guard | FR-LEAK-GUARD] Refuse a commit that adds a secret or work data.
+# The rules live in `.gitleaks.toml` in the main checkout. That file is
+# gitignored: the list of forbidden words is itself work data.
+set -eu
+
+config="$(cd "$(git rev-parse --git-common-dir)/.." && pwd -P)/.gitleaks.toml"
+
+if [ -n "$(git diff --cached --name-only --diff-filter=ACMR -- ':(top,glob)**/.gitleaks.toml')" ]; then
+  echo "leak guard: .gitleaks.toml is staged. It lists work data and must stay out of git." >&2
+  echo "Run: git rm --cached .gitleaks.toml" >&2
+  exit 1
+fi
+if [ ! -f "$config" ]; then
+  echo "leak guard: $config is missing, so the commit was not checked. Restore the file (README, Development Setup)." >&2
+  exit 1
+fi
+if ! command -v gitleaks >/dev/null; then
+  echo "leak guard: gitleaks is not in PATH, so the commit was not checked. Install it: brew install gitleaks" >&2
+  exit 1
+fi
+
+if ! gitleaks git --staged --no-banner --log-level=warn --verbose --redact=100 --config "$config" .; then
+  echo "leak guard: the staged changes hold a secret or work data at the places above. Reword them in general terms and commit again." >&2
+  exit 1
+fi

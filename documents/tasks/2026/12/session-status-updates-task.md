@@ -1,6 +1,6 @@
 ---
 date: 2026-12-19
-status: in progress
+status: done
 implements:
   - FR-SWARM.REPORT
 tags: [session-status, tasks]
@@ -59,7 +59,8 @@ Solution) that the skill never ticks.
   new scenario
   - Evidence: `grep -c "session-status-updates-task-header" documents/requirements.md`
     gives at least 1
-- [ ] `deno task check` is green
+- [x] `deno task check` is green — 2026-12-23, clean worktree at `26410dd8`: exit 0,
+  980 + 116 tests passed, 0 failed
   - Evidence: `deno task check > check.log 2>&1; echo $?` prints 0
 
 ## Solution
@@ -82,9 +83,9 @@ Solution) that the skill never ticks.
 
 ## Status
 
-- State: blocked on operator
-- Needs from the operator: decide what to do with the untracked `documents/tasks/2026/11/bench-agent-in-task-image.md` from another session — it names `FR-BENCH-SWE.CONTAINER` and `FR-BENCH-SWE.LIVE`, which are not in the SRS, and is the only reason `deno task check` fails
+- State: done
+- Needs from the operator: nothing
 - Not verified: nothing for the skill — the operator's full sweep of 2026-12-19 passed 6 of 7 `session-status` scenarios; in the seventh, `session-status-updates-task-header`, the judge broke on its own reply (invalid JSON escape `\``), and the sandbox, read by hand, shows every checklist item satisfied; the scenario PASSED in the earlier run the same day
-- Branch: main; committed by explicit paths; not pushed (origin/main is ahead with the judge fix `ebfbe0ea`, which closes the judge follow-up — merge before pushing)
+- Branch: main, pushed; the judge fix `ebfbe0ea` is merged
 - Told directly by the operator: write skill instructions as guidance for a peer, not as tight constraints
-- Updated: 2026-12-20
+- Updated: 2026-12-23

@@ -12,7 +12,7 @@ Closes a working session in one invocation: it settles the child sessions this s
 
 1. **Children Phase** — every child session this session started finishes itself, then nothing of its work is left behind; a session with no children passes in one line.
 2. **Goals Phase** — every goal of the session checked against evidence gathered now, with one verdict line.
-3. **Commit Phase** — targeted documentation sync + Conventional Commits + task-status auto-flip.
+3. **Commit Phase** — Definition-of-Done ticks from the goal report + targeted documentation sync + Conventional Commits + task-status auto-flip.
 4. **Push Phase** — `git push` without a question: the first push sets the upstream, remote-only commits are merged in, force is never used.
 5. **Reflect Phase** — audit the session, apply the corrective edits to the instruction files and the project's own skills, commit them, and push that commit.
 6. **Archive Phase** — final report, a notice to the parent session if there is one; a session with a parent stops there, any other is archived with the host's own means.
@@ -58,11 +58,11 @@ Finishing a session by hand takes several separate acts, and the first one — c
 [ ] The user received the goal report in full — verdict line, then every goal with status and evidence — in the stop message or in the final report.
 [ ] Goals gate enforced: only `Goals: all met` proceeded; no unmet goal was repaired inside the run.
 [ ] Documentation sync performed: affected sections updated or justified skip.
-[ ] Commits used Conventional Commits format; task status auto-flipped from the Definition of Done.
+[ ] Commits used Conventional Commits format; the Definition-of-Done items the goal check found met are ticked in this session's task file; task status auto-flipped from the Definition of Done.
 [ ] Commit → Push gate enforced: no change of this session left uncommitted.
 [ ] Files this session did not change were not committed or asked about, and no phase stopped because of them, the archive included.
-[ ] Push Phase: no `--force` used; no question asked about the push — the upstream set and remote-only commits merged by the agent itself.
-[ ] Post-push verification: `git rev-parse @{u}` matches `HEAD`.
+[ ] Push Phase: no `--force` used; no question asked about the push — the upstream set and remote-only commits merged by the agent itself, from a temporary worktree when uncommitted files blocked the merge.
+[ ] Post-push verification: `git rev-parse @{u}` matches `HEAD`, or the merge commit pushed from the temporary worktree.
 [ ] Push → Reflect gate enforced: the Reflect Phase ran after the push report, in the same turn.
 [ ] Reflect → Archive gate enforced: the reflection's commit was pushed without a question, or named as left local, before the Archive Phase.
 [ ] Final report sent before the archive action.
@@ -108,7 +108,7 @@ Finishing a session by hand takes several separate acts, and the first one — c
    - Remove its worktree when it still has one, the worktree is clean and the branch is merged or dropped: `git worktree remove <path>`.
    - Mark its bullet under `## Swarm` with `closed` and today's date.
    - Archive its session with the host's tool that archives another session (a child never archives itself). No such tool → say in one line that the operator archives it in the host's interface.
-   - When every `## Swarm` bullet is `closed`, tick the Definition-of-Done item `Swarm closed` of this session's task file, if it has one.
+   - When every `## Swarm` bullet is `closed`, tick the Definition-of-Done item `Swarm closed` of this session's task file, if it has one, and set the file's `status:` to the value the tick count gives.
    - Do not commit here: the Commit Phase commits this session's task file with the rest of the session's work.
    - Keep for the final report: the children closed, the follow-ups moved, the branches merged, dropped or kept.
 </inline-phase>
@@ -128,7 +128,7 @@ Read the verdict line of the goal report from the Goals Phase:
 - `Goals: all met` → continue in this same turn with the Commit Phase below. Keep the report: the Archive Phase sends it in full.
 - `Goals: none found in this session` → there is nothing to verify. Say so in one line and continue with the Commit Phase below.
 - `Goals: NOT all met` → write the full goal report to the user and stop. Do not commit, push or archive, and do not start fixing the unmet goal. End with one line: which goals block the finish, and that the user can ask to finish them or to close the session as it is.
-- The user replies that the session should be closed as it is → that is a new instruction from the user and it opens the gate: continue with the Commit Phase and name the unmet goals again in the final report.
+- The user replies that the session should be closed as it is → that is a new instruction from the user and it opens the gate: continue with the Commit Phase and name the unmet goals again in the final report. The Commit Phase unticks a ticked Definition-of-Done item the goal report gave as `not met`, with the reason in its line, and names it in its report.
 </gate>
 
 <gate after="3">
@@ -137,14 +137,14 @@ Read the verdict line of the goal report from the Goals Phase:
 - Run `git status --porcelain`. Every file this session created or modified is committed. One of them still listed → stop and name it.
 - Files this session did not change (rule 8) do not stop the push. Do not ask about them.
 - The branch has no upstream and nothing to push to (`git remote` prints nothing) → skip the Push Phase, say so in one line, and continue with the Archive Phase.
-- Otherwise → enter the Push Phase. Invoking this workflow is the user's request to push, so the phase asks nothing: it sets the upstream of a branch that was never pushed and merges commits the remote has and the local branch does not. A merge conflict or a rejected push is a stop: the commits stay local, and a session with unpushed work is not archived.
+- Otherwise → enter the Push Phase. Invoking this workflow is the user's request to push, so the phase asks nothing: it sets the upstream of a branch that was never pushed and merges commits the remote has and the local branch does not. Somebody's uncommitted files in the way of that merge are not a stop: the phase merges in a temporary worktree. A merge conflict or a rejected push is a stop: the commits stay local, and a session with unpushed work is not archived.
 </gate>
 
 <gate after="4">
 ### Push → Reflect Gate
 
 - The push report does not end the run. The next phase is the Reflect Phase below; run it in this same turn, without waiting for the user to ask for it.
-- You are only here if the push succeeded and `git rev-parse @{u}` equals `HEAD`, or the Push Phase was skipped because the repository has no remote. A failed push, a CI failure handed to an investigation, or a CI anomaly is a stop (rule 5) and never arrives here.
+- You are only here if the push succeeded and `git rev-parse @{u}` equals `HEAD` (or the merge commit pushed from a temporary worktree), or the Push Phase was skipped because the repository has no remote. A failed push, a CI failure handed to an investigation, or a CI anomaly is a stop (rule 5) and never arrives here.
 </gate>
 
 <gate after="5">
