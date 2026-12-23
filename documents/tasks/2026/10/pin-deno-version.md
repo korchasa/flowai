@@ -2,10 +2,12 @@
 date: 2026-10-18
 status: done
 implements:
-  - FR-CICD.DENO-PIN
+  - FR-CICD
 tags: [ci, deno]
 ---
 # Pin the Deno version in one file that CI and `deno task check` both read
+
+> Reverted on 2026-12-23 by user decision: `.dvmrc` and `denoVersionMismatch` are removed on purpose, so the evidence below no longer reproduces. The current rule is FR-CICD.DENO-VERSION in the SRS.
 
 ## Goal
 
