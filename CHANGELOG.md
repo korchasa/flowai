@@ -2,6 +2,25 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.16.22](https://github.com/korchasa/flowai/compare/v0.16.21...v0.16.22) (2026-12-23)
+
+
+### Bug Fixes
+
+* **acceptance:** run the claude arm at the configured effort ([3423358](https://github.com/korchasa/flowai/commit/3423358b71a6514ec45828aeebbe953581c8fbbf))
+* **finish-session:** let foreign edits hold up neither finish nor archive ([7cb1bfb](https://github.com/korchasa/flowai/commit/7cb1bfb5419ca10303dd164cc2ac5f43839f7e31))
+
+
+### Agent Changes
+
+* **plugins:** state how local plugin installs load per account ([224a15b](https://github.com/korchasa/flowai/commit/224a15b32bc1c4e6ec67f5fa61443d95539fe130))
+
+
+### Documentation
+
+* **tasks:** close finished tasks and narrow stale ones ([6661508](https://github.com/korchasa/flowai/commit/6661508237c65043012aac7c785fe78e052a39ea))
+* **tasks:** generalise details of a private project in task notes ([26410dd](https://github.com/korchasa/flowai/commit/26410dd8d748b11a0523b5e786cb72b34d8b9029))
+
 ### [0.16.21](https://github.com/korchasa/flowai/compare/v0.16.20...v0.16.21) (2026-12-23)
 
 
