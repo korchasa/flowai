@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.16.24](https://github.com/korchasa/flowai/compare/v0.16.23...v0.16.24) (2026-12-23)
+
+
+### Bug Fixes
+
+* **finish-session:** push past foreign edits the remote also touched ([8fcd7a0](https://github.com/korchasa/flowai/commit/8fcd7a01aaba983d7e8711594a39b2473927cd88))
+
+
+### Agent Changes
+
+* **shell:** warn that git grep -E ignores \b on macOS ([0c43b15](https://github.com/korchasa/flowai/commit/0c43b150b2a7aec09077d1bd8e96ce84748c777c))
+* tell how to push over foreign edits and what stops plugin sync ([bd68bd2](https://github.com/korchasa/flowai/commit/bd68bd2eb257685247a803542e78005931545802))
+
 ### [0.16.23](https://github.com/korchasa/flowai/compare/v0.16.22...v0.16.23) (2026-12-23)
 
 
