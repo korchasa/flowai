@@ -14,7 +14,7 @@ _params:
   DIVERGENCE_GATE:
     choices: [ASK, AUTO]
     default: ASK
-    description: Remote ahead of the local branch — ASK offers pull-rebase or abort on a protected branch (standalone /push); AUTO merges the remote-only commits itself and stops only on a conflict (finish-session).
+    description: Remote ahead of the local branch — ASK offers pull-rebase or abort on a protected branch (standalone /push); AUTO merges the remote-only commits itself, in a temporary worktree when uncommitted files block the merge, and stops only on a conflict (finish-session).
 ---
 
 # Task: Safe Git Push
@@ -147,4 +147,11 @@ Push the current branch to its remote with a safety contract that reflects flowa
 
 <param-branch name="DIVERGENCE_GATE" value="AUTO">
    - **Remote ahead — integrate it yourself, never overwrite it**: if the branch has an upstream, run `git fetch origin <CURRENT>` then `git rev-list --left-right --count HEAD...@{u}`. If the right count (commits the remote has and local does not) is > 0, do not ask: run `git merge --no-edit @{u}` and push the merge in step 4. A merge, not a rebase or a stash — the working tree may hold another session's uncommitted files, a rebase refuses on them and a stash takes them away. The usual case is a release commit a CI job pushed after an earlier push. A merge conflict → `git merge --abort`, name the conflicting files and stop: resolving it is the user's call. `--force` / `--force-with-lease` are never the way past a diverged remote, on any branch.
+   - **Git refuses the merge because uncommitted files are in the way** ("would be overwritten by merge"): this is not a conflict and not a stop. Somebody is editing a file the remote also changed; the commits themselves may still merge. Do not ask, and do not move those files aside: a stash, `--autostash` included, takes them from the person who is editing them. Merge and push from a temporary worktree instead, with `<scratch>` a new path outside this checkout:
+     1. `git worktree add --detach <scratch> HEAD`
+     2. `git -C <scratch> merge --no-edit origin/<CURRENT>` — a conflict here → `git -C <scratch> merge --abort`, remove the worktree, name the conflicting files and stop.
+     3. `git -C <scratch> rev-parse HEAD` — note it as `<PUSHED>`, then `GIT_PAGER=cat git -C <scratch> push origin HEAD:refs/heads/<CURRENT>`. This replaces the push of step 4.
+     4. `git worktree remove <scratch>`
+     - In steps 5 and 6 `<PUSHED>` stands for `HEAD`: compare `@{u}` with it, and export it as `SHA`.
+     - The local branch now lacks the remote commits and the merge. Leave it so and say it in one line: moving it would touch the same files.
 </param-branch>
