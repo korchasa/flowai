@@ -234,7 +234,7 @@ Adoption is optional. IDEs that support `allowed-tools` will auto-approve matchi
 - **Key Agents (11 canonical files):**
   - `core/agents/console-expert.md`: Specialist in executing complex console tasks without modifying code.
   - `core/agents/diff-specialist.md`: Specialist in analyzing git diffs and planning atomic commits.
-  - `core/agents/surface-scout.md`: Read-only scout enumerating the full affected surface of a change from the verbatim request (parallel implementations + consumers/producers per hit); dispatched by `plan` Step 2; output persisted verbatim in the task file's `### Affected Surface`.
+  - `core/agents/surface-scout.md`: Read-only scout (tools `Read`, `Grep`, `Glob`; no shell) enumerating the full affected surface of a change from the verbatim request (parallel implementations + consumers/producers per hit); dispatched by `plan` Step 2; output persisted verbatim in the task file's `### Affected Surface`.
   - `core/agents/plan-critic.md`: Fresh-context adversarial reviewer of a plan task file; recomputes the scout-vs-table diff itself; dispatched by `plan` Step 6 (scout block present or 2+ variants); objections surface verbatim into Step 7 triage.
   - `core/agents/skill-adapter.md`: Adapts skills to project specifics after upstream updates.
   - `core/agents/agent-adapter.md`: Adapts agent definitions to project specifics after upstream updates. Mirrors `skill-adapter` but for agent `.md` files — preserves YAML frontmatter, adapts body (system prompt).
