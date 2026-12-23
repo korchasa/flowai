@@ -21,13 +21,13 @@ The full acceptance sweep of these skills is tracked in one place: action point 
 
 ## Goal
 
-Whoever opens a flowai task file sees at once which actions are done and which are left, and the session title in the desktop app shows real progress of the work, as it already does for OpsBrain tasks.
+Whoever opens a flowai task file sees at once which actions are done and which are left.
 
 ## Overview
 
 ### Context
 
-The operator's OpsBrain keeps a `## Action Points` section in every task file: a numbered checkbox list near the top; a closed item carries the date and what closed it; an item carried by someone else names who. The operator's desktop-app mod `tasks` counts the top-level checkboxes of `## Action Points`, or of `## Solution` when the first has none, for the progress counter in the session title, and the operator's global session-list rule mirrors Action Points first.
+The operator's OpsBrain keeps a `## Action Points` section in every task file: a numbered checkbox list near the top; a closed item carries the date and what closed it; an item carried by someone else names who. The operator's global session-list rule mirrors Action Points first.
 
 Operator decision 2026-12-20: action points go through the whole task cycle (written by the planner, kept current by whoever works on the task), and the skills state only the requirements — the list exists, covers the work, stays current — not a fixed procedure for how items map to Solution steps.
 

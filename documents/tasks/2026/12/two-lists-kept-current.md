@@ -30,7 +30,7 @@ related_tasks:
 
 ## Goal
 
-A task file tells the truth in both of its checklists. Today the work list is ticked and the result list is not: in 101 OpsBrain task files with both lists, 45 had no ticked Definition of Done item at all and 28 of those had ticked action points. A reader, the task pane and the derived `status` all trust the Definition of Done, so a stale one hides finished results and keeps finished tasks `to do`.
+A task file tells the truth in both of its checklists. Today the work list is ticked and the result list is not: in 101 OpsBrain task files with both lists, 45 had no ticked Definition of Done item at all and 28 of those had ticked action points. A reader and the derived `status` both trust the Definition of Done, so a stale one hides finished results and keeps finished tasks `to do`.
 
 ## Overview
 
