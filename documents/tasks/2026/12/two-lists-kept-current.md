@@ -24,8 +24,9 @@ related_tasks:
 8. [x] `plan` atom step 7: bring Action Points in line with the Solution after the critique — 2026-12-23, sentence added, `plan` at about 9650 of 10000 tokens; no scenario run for it
 9. [x] Swarm: `start-child` and `close-swarm` set `status` with the checkbox they change; the child's brief says who ticks — 2026-12-23, text changed, `close-swarm-collects-follow-ups` and `start-child-writes-ledger-row-no-task-file` PASSED as regression guards; the status sentences have no scenario of their own
 10. [x] Regenerate the composites, run the scenarios on the new text, run `deno task check`, build the plugins — 2026-12-23, 11 targets written, 5 new scenarios and 10 guards PASSED, check exit 0, `build-plugins` validated
-11. [ ] Hand off to the operator: full acceptance sweep, merge, release, plugin update in both config roots (assignee: operator)
+11. [ ] Hand off to the operator: full acceptance sweep, plugin update in both config roots (assignee: operator)
 12. [x] Reword the status sentence in this repository's own `AGENTS.md`, which still said "do not hand-maintain it" — 2026-12-23, on the operator's yes; the file was outside the brief
+13. [x] Merge the branch into `main` — 2026-12-23, on the operator's word, before the full acceptance sweep, which he runs later; pushed to `origin/main` as a fast-forward, because the main checkout holds another session's uncommitted edits of four files this branch changes
 
 ## Goal
 
