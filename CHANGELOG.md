@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.16.25](https://github.com/korchasa/flowai/compare/v0.16.24...v0.16.25) (2026-12-23)
+
+
+### Bug Fixes
+
+* **surface-scout:** keep the scout from editing the project ([866850e](https://github.com/korchasa/flowai/commit/866850e36c6b302981856c56c23f91b3349be7e0))
+
 ### [0.16.24](https://github.com/korchasa/flowai/compare/v0.16.23...v0.16.24) (2026-12-23)
 
 
