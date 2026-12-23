@@ -109,7 +109,7 @@ runs. Inline steps have no such ending.
 5. **Show the edits and commit them — no question here**
    - List what you changed, file by file: the path, the section, what the rule now says, and which finding it came from. The user can judge the edit from this list without opening a diff.
    - Then commit, in this same turn, without asking. A commit of edits already on disk adds no risk the edit did not, and one git command undoes both. Do not offer to commit, and do not wait for encouragement.
-   - Run `git status`. Stage only the files you edited in step 4, by explicit path — never `git add -A`, never `.`; a working tree you did not touch is not yours to commit.
+   - Run `git status`. Stage only the files you edited in step 4, by explicit path — never `git add -A`, never `.`; a working tree you did not touch is not yours to commit. A file that also holds somebody else's edits → stage your hunks only (`git apply --cached <patch>`); files somebody else has staged stay out of the commit.
    - Commit with type `agent` and a scope naming what you tightened: `agent: apply reflect-suggested improvements`, or narrower, e.g. `agent(commit): tighten the doc-audit gate`. The type is `agent` because the change is to the agent's own instructions — not `docs:`, `chore:` or `feat:`, whatever the file extension says. Never amend an existing commit.
    - **Do not skip this step by not editing.** If the audit produced findings and you applied none of them, say why in one line — silence here reads as a clean session, and it was not.
 
@@ -126,7 +126,7 @@ runs. Inline steps have no such ending.
 - [ ] Corrective edits applied and listed file by file.
 - [ ] One `agent:` commit staging only the edited files, made without asking.
 - [ ] Push question asked, and answered by the user before anything was pushed.
-- [ ] On refusal: both guards checked, then one `git reset --hard HEAD~1`; on a failed guard, nothing changed at all.
+- [ ] On refusal: `HEAD` checked, then one `git reset --keep HEAD~1`; on a failed check or a refused reset, nothing changed at all.
 - [ ] Declined-edits log read before editing; after a refusal, one record per undone edit, committed alone.
 - [ ] Project skills used in the session checked; every session decision found in a project record or appended to the task file.
 </verification>
@@ -152,9 +152,8 @@ runs. Inline steps have no such ending.
    - **Write nothing after the question until the reply arrives.** A question followed in the same breath by "pushing now" is an announcement, not a question — the user never got to answer. **Do not answer it on the user's behalf**: no pre-authorization carries over to a push, whatever the calling workflow already did.
    - On `yes`: run `git push` with no flags, then verify `git rev-parse @{u}` matches `HEAD` and say so. **Never `--force`, never `--force-with-lease`, never `--set-upstream`.** If the branch has no upstream, or the remote has commits you do not, do not improvise: report it and tell the user to run the project's push workflow, which owns those decisions.
    - On `no`: the edits are not wanted. Undo the commit and the edits together — a declined improvement left sitting in the branch is the same unwanted change, one `git log` further away.
-     - **Check two things first, then it is one command.** (a) `git rev-parse HEAD` still equals the sha you reported — nothing landed on top of your commit. (b) `git status --porcelain` prints nothing — the tree carries no other work. Both hold by construction here: the earlier phases committed and pushed everything, and you committed your own edits in step 5.
-     - Both true → `git reset --hard HEAD~1`. That is the whole undo: the commit and the file contents go together, and there is nothing to restore by hand.
-     - Either check fails → **stop and change nothing.** A `--hard` reset discards uncommitted work outright, and whatever made those checks fail is work you did not put there. Report what you found, leave your commit in place, and let the user decide.
+     - **Check first**: `git rev-parse HEAD` still equals the sha you reported — nothing landed on top of your commit. It does not → stop, change nothing, report what you found, and let the user decide.
+     - Then run `git reset --keep HEAD~1`. That is the whole undo: the commit and the file contents go together, and there is nothing to restore by hand. Use `--keep`, never `--hard`: the tree may hold another session's uncommitted files. `--keep` leaves them alone, and git refuses the reset when a file of your commit carries an uncommitted edit. A refusal → stop, leave your commit in place, and report it.
      - Then confirm with `git log -1` that your commit is gone, and say in one line what you removed.
      - **Record what was declined, so the next session does not make the same edit.** Append one line per undone edit to `AGENTS.declined.md` in the repository root — create it with the heading `# Declined instruction edits` when it is missing: `- <YYYY-MM-DD> | <file> | <what the edit did, in one line> | reason: <the user's words, or "not given">`. Then `git add AGENTS.declined.md` and commit that file alone: `git commit AGENTS.declined.md -m "agent: record declined instruction edits"`. Do not ask about pushing this commit; it travels with the next push.
 </param-branch>

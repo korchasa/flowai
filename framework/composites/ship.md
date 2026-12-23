@@ -21,9 +21,9 @@ Single user-invoked command that drives a task end-to-end and reaches the remote
 Gates between phases:
 
 - **Plan → Implement** — the user has selected a variant; otherwise stop.
-- **Implement → Review** — the project check exits 0 and `git status` is non-empty.
+- **Implement → Review** — the project check exits 0, or is red only in files this run did not change; and the run changed something.
 - **Review → Commit** — the verdict is Approve. Request Changes / Needs Discussion / crash → stop.
-- **Commit → Push** — `git status --porcelain` is empty, untracked files included; when pushing main/master with the remote ahead, the Push Phase asks before pushing.
+- **Commit → Push** — every change of this run is committed; other people's files in the tree do not count. When pushing main/master with the remote ahead, the Push Phase asks before pushing.
 - **Push → Reflect** — the push report does not end the run: the Reflect Phase follows in the same turn, whether the push succeeded or the user declined it. Only a run that got this far reaches it; a stop at an earlier gate ends the run and skips it.
 
 ## Context
@@ -38,13 +38,13 @@ ship is the terminal composite of the SDLC: by the time the agent exits, the wor
 1. **No skill re-entry**: all phases are inlined in full below; execute the steps directly. Do not invoke any plan, implement, review, commit, or push skill via the Skill tool: it would re-enter without the composite's gate logic, and the workflow would silently exit between phases. The rule is about skills, not agents: the worker dispatch a phase prescribes still happens — dispatch the Review Phase's Parallel Delegation subagents (e.g. `console-expert` via Task / Agent / `spawn_agent`) exactly as that step says.
 2. **Six Phases, Strict Order**: Plan, then Implement, then Review, then Commit, then Push, then Reflect, each finished before the next. Never interleave them or skip a gate.
 3. **Plan → Implement Gate**: the user selects a variant. Decline / abort → stop.
-4. **Implement → Review Gate**: the project check exits 0 and `git status` is non-empty; otherwise stop.
+4. **Implement → Review Gate**: the project check exits 0, or every error sits in a file this run did not change and none comes from its change; and the run changed something. Otherwise stop.
 5. **Verdict Gate**: only Approve proceeds to Commit. Request Changes / Needs Discussion / crash → stop. Report the phase output either way.
-6. **Commit → Push → Reflect Gates**: `git status --porcelain` is empty before the push — untracked files count, and Session Scope does not exempt them. The Push Phase's safety contract decides upstream, divergence and force. The push report does not end the run: the Reflect Phase follows it.
+6. **Commit → Push → Reflect Gates**: every change of this run is committed before the push; other people's files in the tree do not stop it. The Push Phase's safety contract decides upstream, divergence and force. The push report does not end the run: the Reflect Phase follows it.
 7. **No partial commit — and a stop ends the run**: any failure in an earlier phase (an error, a crash, a gate violation) stops the workflow, and a stop ends the run. No later phase runs after it, the Reflect Phase included: do not audit the session, edit instruction files, commit or push. Report which gate stopped you and why, then hand control back to the user and wait.
 8. **Transparency**: each phase reports its artefact (Plan path, Implement test results, Review verdict, Commit SHAs, Push remote ref).
 9. **Planning**: use a task management tool (e.g. `todo_write`, `todowrite`, `Task`) to track all phases as one plan.
-10. **Session Scope**: for Review, Commit, and Push, exclude files already modified or untracked at session start (compare with the git-status snapshot from system context). Files created during the Implement Phase are in scope. If unsure, ask before staging.
+10. **Session Scope**: review and commit only the changes of this session — what you edited, what your commands generated, what your subagents did, and what the user calls theirs or asks you to commit. A file missing from the session-start status is not yours for that reason: a parallel session may have created it since. Leave everybody else's files alone: do not stage, edit, revert, stash, delete or ignore them, do not ask about them, and do not stop because of them. A change whose origin you cannot tell stays uncommitted and gets one line in the report.
 </rules>
 
 ## Instructions
@@ -66,12 +66,12 @@ Output a combined summary:
 [ ] Plan Phase produced a task file under the resolved `tasks` role with required frontmatter.
 [ ] Plan → Implement gate enforced — Solution section filled only after user picked a variant.
 [ ] Implement Phase ran TDD (RED → GREEN → REFACTOR → CHECK).
-[ ] Implement → Review gate enforced: project check exit 0 and `git status` non-empty.
+[ ] Implement → Review gate enforced: project check green, or red only in files this run did not change; the run changed something.
 [ ] Review Phase produced structured report with verdict on first line.
 [ ] Verdict gate enforced: only Approve proceeded to Commit.
 [ ] Documentation sync performed.
 [ ] Commits used Conventional Commits format; task status auto-flipped per FR-DOC-TASK-LIFECYCLE.
-[ ] Commit → Push gate enforced: `git status --porcelain` empty (untracked included) before the Push Phase.
+[ ] Commit → Push gate enforced: no change of this run left uncommitted before the Push Phase; other people's files not touched, not asked about.
 [ ] Push → Reflect gate enforced: the Reflect Phase ran after the push report, in the same turn.
 [ ] No phase ran after a stop: if an earlier gate stopped the run, the Reflect Phase did not run and no instruction-file edit, commit or push happened after the stop.
 [ ] Push Phase: no `--force` used; `--force-with-lease` only with explicit per-push authorization; first-push gate satisfied; protected-branch divergence handled before push attempt.
@@ -90,9 +90,9 @@ Output a combined summary:
 <gate after="2">
 ### Implement → Review Gate
 
-- The project check did not exit 0 → stop. Do not enter the Review Phase.
-- `git status` is clean (no diff after Implement) → stop: there is nothing to review. Report "Implement Phase produced no changes — task may be doc-only or no-op; nothing to commit or push."
-- `git status` shows changes outside the Solution's scope (tooling, formatting, unrelated docs) → stop. Revert the out-of-scope edits and report.
+- The project check is red because of this run's change, or you cannot tell → stop. Do not enter the Review Phase. Red only in files this run did not change → name the file and the error in the report and go on.
+- This run changed no file → stop: there is nothing to review. Report "Implement Phase produced no changes — task may be doc-only or no-op; nothing to commit or push."
+- You changed something outside the Solution's scope (tooling, formatting, unrelated docs) → stop. Revert those edits of yours and report. Never revert a change you did not make.
 - Otherwise → enter the Review Phase.
 </gate>
 
@@ -108,8 +108,8 @@ After completing the Review report:
 <gate after="4">
 ### Commit → Push Gate
 
-- `git status --porcelain` prints nothing. Modified, staged and untracked files all count: an untracked leftover blocks the push although it is not an edit. Any output → stop, list the files, and do not push.
-- **Session Scope (rule 10) does not open this gate.** Scope decides what you may commit, not whether the tree is fit to push. A file that was there at session start stays out of your commit and still blocks the push; "not mine to commit" is no reason to push past it. Name the files you are stopping on and let the user decide what happens to those files — delete, commit, or ignore. That is all they decide here: the gate has no "unless the user authorises it" clause, and no answer opens it while the file stays. An answer that leaves the file where it is leaves the gate shut, and the run ends there; the user knowing about the file is not consent to push.
+- Run `git status --porcelain` and look for the files this run created or changed, untracked ones included. One of them is still listed → stop, name it, and do not push.
+- Any other file is somebody else's (rule 10) and does not stop the push. Do not ask about it, and do not commit, delete, stash or ignore it to empty the list.
 - If the current branch is `main` / `master` and the remote is ahead, the Push Phase below asks the user before pushing (per FR-ATOM-PUSH safety contract); do not pre-empt that gate here.
 - Otherwise → enter the Push Phase. If the user declines the push at the Push Phase's first-push or divergence gate, stop: the commits stay local and can be pushed by hand later.
 </gate>

@@ -48,7 +48,7 @@ The project follows Conventional Commits 1.0.0 and uses a structured documentati
 5. **Git Pager**: use `GIT_PAGER=cat` for all git commands.
 6. **Documentation First**: every logical change is reflected in the documentation the project has; a commit without the documentation update it needs is incomplete. A document the project does not have yet is not a reason to stop — report it in one line under Documentation sync and commit; creating an SRS or SDS is `init`'s job, not this workflow's, and the "missing input" rule in AGENTS.md is about data the code consumes, not about documents.
 7. **Error Handling**: on any error (commit failure, merge conflict, unexpected git state), investigate the cause, propose a fix to the user, and stop without making corrections.
-8. **Session Scope**: if the working tree contains pre-existing uncommitted changes (files already modified/untracked at session start — visible in git status snapshot from system context), exclude them from the commit scope. Commit only files the agent created or modified in the current session. A change the user's request describes as theirs ("I added X in Y", "commit my changes") is in scope even when it predates the session — the request already answers the question this rule would ask. If still unsure which changes are yours, ask the user before staging.
+8. **Session Scope**: commit only the changes of this session and leave everybody else's alone, without a question. Several sessions may work in this tree at once; step 1 says which changes are yours.
 9. **No project checks**: do not run the project's check, test, lint or format command in any form — not to confirm that the DoD is met before flipping a task's status, and not "just to be safe" before committing. Verifying the code is the review's job; this workflow commits what it is given. A check run here also leaves its own files behind (`deno.lock`, `node_modules/`, `__pycache__/`), which then sit untracked in the tree after the commit.
 </rules>
 
@@ -57,6 +57,12 @@ The project follows Conventional Commits 1.0.0 and uses a structured documentati
 <step_by_step>
 
 {{DIFF_SOURCE}}
+   - **Pick out this session's changes — the later steps work on them alone.** "The changes", "the diff" and "changed files" below mean this set.
+     - Yours: what this session did — your own edits, the files your commands generated, the work of subagents you started — and any change the user calls theirs or asks you to commit ("I added X in Y", "commit my changes"), even when it predates the session. In a session that edited nothing, a request to commit the current changes covers the whole uncommitted set; a request to finish the session does not.
+     - A file missing from the git status of the session start is not yours for that reason: a parallel session may have created it since. Go by what you did.
+     - Everything else belongs to somebody else. Do not stage, edit, revert, stash, delete or ignore it, do not ask about it, and do not list it.
+     - You cannot tell whose a change is → leave it uncommitted, name it in one line of the report, and go on.
+     - Nothing of yours → report "Nothing to commit" and end this workflow's commit steps, whatever else the tree holds.
 2. **Documentation Sync** _(required — do not skip)_
    - **Determine scope**: look at the file paths from step 1. Classify the change:
      - **Infra-only**: all changed files are tests (`*_test.*`, `*.test.*`), CI (`.github/`), acceptance tests (`acceptance-tests/`), formatting, or dev-environment (`.devcontainer/`). → Skip doc sync. Output: `Documentation sync: skipped — infra-only changes (tests/CI/acceptance-tests)`.
@@ -96,23 +102,25 @@ The project follows Conventional Commits 1.0.0 and uses a structured documentati
      a skipped document from an unaffected one.
 3. **Commit Grouping**
    - Review the diff from step 1. Determine the primary business purpose.
-   - **Default: all changes → 1 commit.** Split only if:
+   - **Default: all of this session's changes → 1 commit.** Split only if:
      a. Changes serve genuinely different, unrelated purposes (no causal link), or
      b. The user explicitly requested a split.
    - Documentation describing a code change → same commit as that code.
    - Tests for a feature → same commit as that feature.
    - If splitting: use appropriate Conventional Commits types for each group.
-   - Hunk-level splitting (within a single file) — only when the user explicitly requests it.
+   - Splitting your own changes by hunk (within a single file) — only when the user explicitly requests it. Leaving out somebody else's hunk is not a split; step 4 always does it.
 4. **Commit Execution Loop**
    - **Iterate** through the planned groups:
-     1. Stage specific files for the group.
+     1. Stage the group's files by explicit path — never `git add -A` or `git add .`.
+        - **A file that also holds somebody else's edits**: stage your hunks only — write them to a patch and run `git apply --cached <patch>`. Where both edits touch the same lines, leave those lines uncommitted and say so in the report.
+        - **Files somebody else has already staged** stay out of the commit. Commit whole files with `git commit -m "<message>" -- <your files>`, which ignores the rest of the index. When you staged hunks, a path would take the whole file, so build the commit in a separate index instead, all in one shell call: `export GIT_INDEX_FILE=<scratch file>`, `git read-tree HEAD`, `git apply --cached <patch>`, `git commit`, `unset GIT_INDEX_FILE`, then `git reset -- <your files>` so that the real index matches the new commit.
      2. Verify the staged content matches the group's intent — check which files are staged with `git status --short`. When step 1 reused a diff from a prior phase rather than reading one, that is the whole check: staging moves files and cannot change content you have already read, so do not run `git diff` in any form (`--cached`, `--stat`, per-file) to re-confirm it.
      3. **Task Status Lifecycle** (FR-DOC-TASK-LIFECYCLE) — for each staged task file under the resolved `tasks` role with `date:` frontmatter (skip legacy flat-path), first check frontmatter `status:`. If it is `superseded`, require/keep `superseded_by:` and skip DoD derivation because the stale original DoD no longer maps to current reality. Otherwise count top-level `- [ ]`/`- [x]` items in `## Definition of Done`. Derive `status`: `K=0→"to do"`, `0<K<N→"in progress"`, `K=N→"done"` (warn if no DoD). Rewrite frontmatter and `git add` if it differs. Idempotent. Never downgrade `done`. Warn-only on parse errors.
      4. Commit with a Conventional Commits message (including any task-status frontmatter edit).
 5. **Task files are never deleted** _(only if a task file was used in step 2)_ — task files of any shape (new-shape `date:` frontmatter or legacy flat-path) are persistent canonical records; `commit` keeps them regardless of DoD completion. The only lifecycle action is the status derivation in step 4.3; `status: superseded` records are preserved.
-6. **Verify Clean State**
-   - Run `git status` to confirm all changes are committed.
-   - If uncommitted changes remain, investigate and report to the user.
+6. **Verify That Nothing of Yours Is Left**
+   - Run `git status` to confirm that every change of this session is committed. One is left → commit it, or say why it stays.
+   - Other people's changes are still there, as they were before. That is the expected end state: do not investigate or report them.
 </step_by_step>
 
 ## Verification
@@ -121,6 +129,7 @@ The project follows Conventional Commits 1.0.0 and uses a structured documentati
 - [ ] Documentation sync performed: affected sections updated or justified skip.
 - [ ] Compression rules applied (facts preserved, content minimized).
 - [ ] Changes grouped by logical purpose (no mixed independent concerns).
+- [ ] Only this session's changes committed; other people's files, hunks and staged entries left as they were, with no question about them.
 - [ ] Commits executed automatically without user prompt.
 - [ ] Conventional Commits format used.
 - [ ] Task files preserved: no task file deleted (any shape); status derived from DoD (step 4.3) is the only lifecycle action.
@@ -137,7 +146,7 @@ The project follows Conventional Commits 1.0.0 and uses a structured documentati
 1. **Verify Unchanged State**
    - The diff and file list are already in context from the prior phase. Do not re-read them.
    - Run only `git status -s` to confirm nothing changed between phases.
-   - If new changes appeared (unexpected), report and stop.
-   - **Do not run `git diff` for the rest of this phase, in any form** — not `git diff`, not `--cached`, not `--stat`, not a single file path, not to confirm what you staged and not to compare the working tree with the index. You have already read this content, and `git add` moves files between index and working tree without altering what is inside them, so a second read returns what you already have and spends the context this phase exists to save. `git status -s` answers the only open question here: which files are staged.
+   - A file of yours changed since the review and you did not change it → report and stop: the verdict does not cover it. New changes in other files are somebody else's work and stop nothing.
+   - **Do not run `git diff` for the rest of this phase, in any form** — not `git diff`, not `--cached`, not `--stat`, not a single file path, not to confirm what you staged and not to compare the working tree with the index. You have already read this content, and `git add` moves files between index and working tree without altering what is inside them, so a second read returns what you already have and spends the context this phase exists to save. `git status -s` answers the only open question here: which files are staged. The one exception is a file that also holds somebody else's edits: read its diff to cut out your hunks.
    - **Do not run the project's tests or check command here either, for the same reason.** Verification belongs to the phase that already ran it, and this phase only adds comments, traceability markers and documentation, none of which change what the code does. Re-running the suite after adding a `[REF:...]` marker re-pays its whole cost to re-confirm a verdict already in your context. An edit that could change behaviour does not belong in this phase.
 </param-branch>

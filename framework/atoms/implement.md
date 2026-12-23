@@ -69,10 +69,10 @@ The user has already produced a plan. The plan file is resolved through the `tas
    - When all Solution steps are implemented and CHECK is green, proceed to the final step.
 
 5. **Final Verification**
-   - Run the project check command one last time on the full project (not just the changed file). It exits 0, or fails only on tests in the baseline record (step 2) — list those as out-of-scope findings. A failure off the record is yours: fix it, then rerun the tests that failed and the modules covering the fix, not the whole suite.
+   - Run the project check command one last time on the full project (not just the changed file). It exits 0, or fails only on tests in the baseline record (step 2) or in files this session did not change and that do not depend on its change (another session may be writing them in the same tree) — list those as out-of-scope findings. A failure off the record is yours: fix it, then rerun the tests that failed and the modules covering the fix, not the whole suite.
    - Keep the baseline record file until the session ends: a review in the same session reads it instead of running the suite on the parent.
-   - Confirm `git status` is non-empty (otherwise the Solution was a no-op — surface that and stop).
-   - Confirm no scope creep: every changed file maps to a Solution bullet, apart from the plan file's action points.
+   - Confirm that you changed something (otherwise the Solution was a no-op — surface that and stop).
+   - Confirm no scope creep: every file you changed maps to a Solution bullet, apart from the plan file's action points. Files somebody else changed in the same tree do not count; leave them alone.
    - Confirm the plan file's `## Action Points` match what you observed: every finished action ticked with what closed it, every unfinished one open.
 
 6. **{{TERMINATION}}**
@@ -86,9 +86,9 @@ The user has already produced a plan. The plan file is resolved through the `tas
 - [ ] Every Solution step went through RED → GREEN → REFACTOR → CHECK.
 - [ ] No test was edited to make a failing assertion pass.
 - [ ] No lint/format suppression added (no `// deno-lint-ignore`, `eslint-disable`, `# noqa`, etc.).
-- [ ] Final project check exits 0 on the whole project, or fails only on tests in the baseline record.
+- [ ] Final project check exits 0 on the whole project, or fails only on tests in the baseline record or in files this session did not change.
 - [ ] The whole suite ran once on the unchanged code, in a separate tree in the background while the work went on (the baseline record), and once at the end; failures were classified from the record, and the parent revision ran only single tests the record could not explain.
-- [ ] `git status` is non-empty and every changed file maps to a Solution bullet, apart from the plan file's action points.
+- [ ] This session changed something, and every file it changed maps to a Solution bullet, apart from the plan file's action points.
 - [ ] The plan file's `## Action Points` show every action observed done as ticked with what closed it, and every other action open.
 - [ ] Out-of-scope findings surfaced separately and not folded into this work.
 - [ ] STOP-ANALYSIS REPORT emitted on second-fix-failure (if any).

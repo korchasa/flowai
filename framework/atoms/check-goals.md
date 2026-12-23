@@ -74,6 +74,7 @@ question and belongs to the reflect phase of the workflows that close a session.
    - `not verified` — nothing available here can confirm or refute it. Say what the user can run or look at to settle it.
    - `withdrawn` — the user cancelled it in this session.
    - A ticked checkbox whose evidence command fails is `not met`, and the report says that the box is ticked.
+   - **A command that is red only because of files this session did not change** does not make a goal `not met`: another session may be writing them in the same tree. It counts only when every error sits in such a file and none of them comes from this session's change — run the command on this session's files alone, where it can take paths, to show that. Then the status is `met`, and the evidence names the command, the file and the error. Do not fix the file or ask about it. You cannot separate the errors → `not met`.
 
 4. **List the loose ends — apart from the goals**
    - Run `git status --porcelain` and, if the branch has an upstream, `git rev-list --count @{u}..HEAD`.

@@ -41,7 +41,7 @@ Finishing a session by hand takes several separate acts, and the first one — c
 5. **A stop ends the run**: after a stop no later phase runs — no commit, no push, no reflection, no archive. Report which gate stopped you and why, then hand control back to the user and wait.
 6. **Nothing to commit is not a failure**: when the session changed no file, the Commit Phase reports "Nothing to commit". Treat that as a completed Commit Phase and continue with the gate after it.
 7. **Archive is the last act**: nothing is written, run or edited after the session is archived. A session with a parent never archives itself: the parent reads its working file first and then archives it. Never imitate archiving by deleting or moving transcripts, branches, worktrees or project files.
-8. **Session Scope**: compare the current `git status` with the git status snapshot from session start (available in system context). Files already modified or untracked at session start are outside the commit scope: note them, but do not commit them. If unsure which changes are yours, ask the user before staging.
+8. **Session Scope**: commit only the changes of this session — what you edited, what your commands generated, what your subagents did, and what the user calls theirs or asks you to commit. A file missing from the session-start status is not yours for that reason: a parallel session may have created it since. Leave everybody else's files alone: do not stage, edit, revert, stash, delete or ignore them, do not ask about them, and do not stop because of them. A change whose origin you cannot tell stays uncommitted and gets one line in the report. A session that changed no file has nothing to commit, whatever the tree holds.
 9. **A child's work is the child's**: the parent does not edit a child's code, tick a child's checkboxes, or answer a child's question for the operator. It never merges or deletes a child's unmerged branch without the operator's word, and never removes a worktree that holds uncommitted files.
 </rules>
 
@@ -60,6 +60,7 @@ Finishing a session by hand takes several separate acts, and the first one — c
 [ ] Documentation sync performed: affected sections updated or justified skip.
 [ ] Commits used Conventional Commits format; task status auto-flipped from the Definition of Done.
 [ ] Commit → Push gate enforced: no change of this session left uncommitted.
+[ ] Files this session did not change were not committed, listed or asked about, at the archive step included.
 [ ] Push Phase: no `--force` used; no question asked about the push — the upstream set and remote-only commits merged by the agent itself.
 [ ] Post-push verification: `git rev-parse @{u}` matches `HEAD`.
 [ ] Push → Reflect gate enforced: the Reflect Phase ran after the push report, in the same turn.
@@ -134,7 +135,7 @@ Read the verdict line of the goal report from the Goals Phase:
 ### Commit → Push Gate
 
 - Run `git status --porcelain`. Every file this session created or modified is committed. One of them still listed → stop and name it.
-- Files that were already modified or untracked at session start (rule 8) do not stop the push: they are not this session's work. List them — the Archive Phase asks about them.
+- Files this session did not change (rule 8) do not stop the push. Do not list them and do not ask about them.
 - The branch has no upstream and nothing to push to (`git remote` prints nothing) → skip the Push Phase, say so in one line, and continue with the Archive Phase.
 - Otherwise → enter the Push Phase. Invoking this workflow is the user's request to push, so the phase asks nothing: it sets the upstream of a branch that was never pushed and merges commits the remote has and the local branch does not. A merge conflict or a rejected push is a stop: the commits stay local, and a session with unpushed work is not archived.
 </gate>
@@ -174,14 +175,10 @@ Read the verdict line of the goal report from the Goals Phase:
    - A parent, and a host tool that messages another session → send the parent one message: "<this session's title> finished: goals <verdict>; commits <SHAs> on <branch>, pushed <yes/no>; follow-ups <list or none>; not verified <list or none>. My state is in <working file path>; read it, then archive me." Do not wait for a reply.
    - A parent, and no such tool → say in one line that this host gives you no way to message the parent session, and that the operator tells the parent session (name its task file) that this child finished.
    - Never edit the parent's task file and never delete your own working file: closing this child's row and reading the file are the parent's job.
-   - A parent was found → say in one line that the parent archives this session when it closes it, and stop here. Do not run steps 3 and 4, and do not ask the user about archiving.
+   - A parent was found → say in one line that the parent archives this session when it closes it, and stop here. Do not run step 3, and do not ask the user about archiving.
 
-3. **Check what would be lost**
-   - Run `git status --porcelain`. On some hosts archiving a session also removes its working copy, and uncommitted files go with it.
-   - The output is empty → continue with step 4.
-   - Files are listed → name them and ask once: "These files are not committed and may be removed together with the session. Archive anyway?" Wait for the reply. A refusal → say that the session stays open and stop.
-
-4. **Archive the session with the host's own means**
+3. **Archive the session with the host's own means**
+   - Uncommitted files are no reason to ask or to wait: this session's own are committed, and the rest are not its business (rule 8).
    - Look at the tools you have in this session for one that archives or closes the current session (e.g. a session-archive tool in the Claude desktop app). Decide from the tool list alone; do not search the file system for a way.
    - Such a tool exists → call it for the current session. The invocation of this workflow is the user's request to archive; if the host asks the user for its own approval, that is the host's step, not yours. This call is the last action of the run — write nothing after it. If the host refuses or the user declines the approval, say so in one line and stop.
    - No such tool → say in one line that this host gives you no way to archive the session from inside it, and that the user can archive or close it in the host's interface. Then stop.
