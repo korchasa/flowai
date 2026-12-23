@@ -24,7 +24,8 @@ related_tasks:
 8. [x] `plan` atom step 7: bring Action Points in line with the Solution after the critique — 2026-12-23, sentence added, `plan` at about 9650 of 10000 tokens; no scenario run for it
 9. [x] Swarm: `start-child` and `close-swarm` set `status` with the checkbox they change; the child's brief says who ticks — 2026-12-23, text changed, `close-swarm-collects-follow-ups` and `start-child-writes-ledger-row-no-task-file` PASSED as regression guards; the status sentences have no scenario of their own
 10. [x] Regenerate the composites, run the scenarios on the new text, run `deno task check`, build the plugins — 2026-12-23, 11 targets written, 5 new scenarios and 10 guards PASSED, check exit 0, `build-plugins` validated
-11. [ ] Hand off to the operator: full acceptance sweep, merge, release, plugin update in both config roots, the status sentence in this repository's own `AGENTS.md` (assignee: operator)
+11. [ ] Hand off to the operator: full acceptance sweep, merge, release, plugin update in both config roots (assignee: operator)
+12. [x] Reword the status sentence in this repository's own `AGENTS.md`, which still said "do not hand-maintain it" — 2026-12-23, on the operator's yes; the file was outside the brief
 
 ## Goal
 
@@ -109,6 +110,5 @@ The operator chose the approach before this task was written; the alternatives a
 
 ## Follow-ups
 
-- This repository's own `AGENTS.md` (line 119) still says of `status:` "do not hand-maintain it, except `superseded`". It contradicts the new rule; the file is outside the brief, so the sentence is left to the operator. Proposed wording: "It must match the DoD or `check-task-format` errors: whoever changes a DoD checkbox sets it in the same edit; `superseded` is set by hand."
 - The main checkout holds another session's uncommitted edits of `framework/atoms/plan.md` and `framework/core/skills/epic/SKILL.md` (rule 6 in both). This branch changes rule 9 and step 7 of `plan` and rule 8 and step 6 of `epic`; the hunks do not overlap, but `plan` is at about 9650 of 10000 tokens after this change, so the other edit has about 350 tokens of room.
 - `start-child` and `close-swarm` now set `status` with the `Swarm closed` checkbox; no scenario fails without that sentence. A checklist item in `close-swarm-collects-follow-ups` (its fixture manager task has `status: to do` with one of two items ticked) would cover it.

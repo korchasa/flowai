@@ -116,7 +116,7 @@ SRS and SDS format rules live in `documents/AGENTS.md`, loaded when working unde
 ### Tasks (`documents/tasks/`)
 
 - One file per task or session at `documents/tasks/<YYYY>/<MM>/<slug>.md` (kebab-case slug, max 40 chars), e.g. `2026/03/add-dark-mode.md`, `2026/03/fix-auth-bug.md`. The flat `<YYYY-MM-DD>-<slug>.md` is **legacy**: tolerated with a `check-task-format` warning but skipped by the commit-phase status auto-flip (FR-DOC-TASK-LIFECYCLE).
-- `status:` frontmatter is derived from the `## Definition of Done` checkboxes by `commit` / `review-and-commit` (all `[x]` → `done`; some → `in progress`; none → `to do`). It must match the DoD or `check-task-format` errors; do not hand-maintain it, except `superseded`.
+- `status:` frontmatter is derived from the tick count of the `## Definition of Done` checkboxes, never chosen (all `[x]` → `done`; some → `in progress`; none → `to do`): whoever ticks, unticks, adds or removes a DoD checkbox sets it in the same edit, and `commit` / `review-and-commit` / `session-status` re-derive it. It must match the DoD or `check-task-format` errors. `superseded` is set by hand.
 - Do not reuse another session's task file — create a new one; old tasks give context but may hold outdated decisions.
 - Use GODS format for issues and plans — the project's **accepted task format**, the name everything outside this file uses for it. The format itself is not here: the `write-gods-tasks` skill is its single source, and writing a task file starts by loading that skill.
 - `documents/tasks/` is **committed and scanned** (not gitignored): the doc-anchors Stop hook validates SALP tokens in task prose, so illustrative tokens must be escaped. Files accumulate; that is expected.
