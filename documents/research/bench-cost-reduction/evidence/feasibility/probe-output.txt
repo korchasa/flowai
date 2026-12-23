@@ -1,0 +1,25 @@
+none MAIN [('high', None), ('high', None), ('high', None), ('high', None), ('high', None), ('high', None), ('high', None), ('high', None)] first r/w1/w5 (24625, 6815, 0) w1 total 12813 w5 0 $0.083
+   tools 11 {'Workflow': True, 'ReportFindings': True, 'ListAgents': True, 'ScheduleWakeup': True} memory True
+none SUB  [('low', None), ('low', None)] first r/w1/w5 (0, 0, 2084) w1 total 0 w5 4438 $0.012
+   tools 1 {'Workflow': False, 'ReportFindings': False, 'ListAgents': False, 'ScheduleWakeup': False} memory False
+none total $0.096
+session MAIN [('medium', None), ('medium', None), ('high', None), ('high', None), ('medium', None), ('medium', None), ('medium', None), ('medium', None)] first r/w1/w5 (24625, 6815, 0) w1 total 19321 w5 0 $0.110
+   tools 11 {'Workflow': True, 'ReportFindings': True, 'ListAgents': True, 'ScheduleWakeup': True} memory True
+session SUB  [('low', None), ('low', None)] first r/w1/w5 (1555, 0, 519) w1 total 0 w5 2873 $0.009
+   tools 1 {'Workflow': False, 'ReportFindings': False, 'ListAgents': False, 'ScheduleWakeup': False} memory False
+session total $0.119
+env MAIN [('medium', None), ('medium', None), ('medium', None), ('medium', None), ('medium', None), ('medium', None), ('medium', None), ('medium', None)] first r/w1/w5 (24625, 6818, 0) w1 total 12735 w5 0 $0.082
+   tools 11 {'Workflow': True, 'ReportFindings': True, 'ListAgents': True, 'ScheduleWakeup': True} memory True
+env SUB  [('medium', None), ('medium', None)] first r/w1/w5 (1555, 0, 451) w1 total 0 w5 2806 $0.009
+   tools 1 {'Workflow': False, 'ReportFindings': False, 'ListAgents': False, 'ScheduleWakeup': False} memory False
+env total $0.091
+lean MAIN [('medium', None), ('medium', None), ('high', None), ('high', None), ('medium', None), ('medium', None), ('medium', None), ('medium', None)] first r/w1/w5 (0, 17906, 0) w1 total 30213 w5 0 $0.140
+   tools 8 {'Workflow': False, 'ReportFindings': False, 'ListAgents': False, 'ScheduleWakeup': True} memory False
+lean SUB  [('low', None), ('low', None)] first r/w1/w5 (1555, 0, 511) w1 total 0 w5 2862 $0.009
+   tools 1 {'Workflow': False, 'ReportFindings': False, 'ListAgents': False, 'ScheduleWakeup': False} memory False
+lean total $0.149
+all MAIN [('medium', None), ('medium', None), ('high', None), ('high', None), ('medium', None), ('medium', None), ('medium', None), ('medium', None)] first r/w1/w5 (0, 0, 18128) w1 total 0 w5 30386 $0.095
+   tools 8 {'Workflow': False, 'ReportFindings': False, 'ListAgents': False, 'ScheduleWakeup': True} memory False
+all SUB  [('low', None), ('low', None)] first r/w1/w5 (1555, 0, 551) w1 total 0 w5 2904 $0.009
+   tools 1 {'Workflow': False, 'ReportFindings': False, 'ListAgents': False, 'ScheduleWakeup': False} memory False
+all total $0.104

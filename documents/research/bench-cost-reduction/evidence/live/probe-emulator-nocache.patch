@@ -1,0 +1,17 @@
+diff --git a/scripts/benchmark/run.ts b/scripts/benchmark/run.ts
+index c63c9932..920a56a0 100644
+--- a/scripts/benchmark/run.ts
++++ b/scripts/benchmark/run.ts
+@@ -156,7 +156,11 @@ export function emulatorEnvFor(
+   model: string,
+   home: { HOME: string; CODEX_HOME?: string },
+ ): Record<string, string> {
+-  if (judgeTransportFor(model) === "claude-acp") return { HOME: home.HOME };
++  if (judgeTransportFor(model) === "claude-acp") {
++    return Deno.env.get("PROBE_EMU_NOCACHE")
++      ? { HOME: home.HOME, DISABLE_PROMPT_CACHING: "1" }
++      : { HOME: home.HOME };
++  }
+   if (!home.CODEX_HOME) {
+     throw new Error(
+       `human emulator "${model}" runs on codex but the run has no CODEX_HOME`,

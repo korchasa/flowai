@@ -1,0 +1,32 @@
+import { AcpAgent } from "@acceptance-tests/acp/acp_agent.ts";
+import { createAdapter } from "@acceptance-tests/adapters/mod.ts";
+import { claudeAgentEnv } from "@acceptance-tests/agent_env.ts";
+const [cond, out] = Deno.args;
+const root = await Deno.makeTempDir({ prefix: `feas-${cond}-` });
+const ws = `${root}/sandbox`;
+await Deno.mkdir(`${ws}/.claude/skills/deep`, { recursive: true });
+await Deno.mkdir(`${ws}/.claude/agents`, { recursive: true });
+await Deno.writeTextFile(`${ws}/notes.txt`, "alpha\nbeta\n");
+await Deno.writeTextFile(`${ws}/.claude/skills/deep/SKILL.md`, "---\nname: deep\ndescription: Count the lines of notes.txt when the user asks for /deep\neffort: high\n---\nRun `wc -l notes.txt` with the shell, then reply with the number only.\n");
+await Deno.writeTextFile(`${ws}/.claude/agents/scout.md`, "---\nname: scout\ndescription: Counts lines of a file\ntools: Read\neffort: low\n---\nRead the file and reply with the number of its lines.\n");
+await new Deno.Command("git", { args: ["init", "-q", ws] }).output();
+const base = await createAdapter("claude").prepareWorkspace!(ws);
+const env: Record<string, string> = { ...base, ...claudeAgentEnv("medium") };
+let sessionMeta: Record<string, unknown> | undefined;
+const o = (x: Record<string, unknown>) => ({ claudeCode: { options: x } });
+const lean = { CLAUDE_CODE_DISABLE_WORKFLOWS: "1", CLAUDE_CODE_DISABLE_AUTO_MEMORY: "1" };
+switch (cond) {
+  case "none": break;
+  case "env": env.CLAUDE_CODE_EFFORT_LEVEL = "medium"; break;
+  case "session": sessionMeta = o({ effort: "medium" }); break;
+  case "lean": Object.assign(env, lean); sessionMeta = o({ effort: "medium", disallowedTools: ["ReportFindings", "ListAgents"] }); break;
+  case "all": Object.assign(env, lean, { CLAUDE_CODE_PROMPT_CACHE_TTL: "5m" }); sessionMeta = o({ effort: "medium", disallowedTools: ["ReportFindings", "ListAgents"] }); break;
+  default: throw new Error(cond);
+}
+const turns = ["/deep", "Run `head -1 notes.txt` with the shell and reply with its output only.", "Dispatch the scout subagent on notes.txt and reply with its number only.", null];
+let i = 0;
+const agent = new AcpAgent({ ide: "claude", workspace: ws, model: "claude-sonnet-5-5", prompt: "Run `ls` with the shell and reply with the file names only.", env, maxSteps: 5, name: `feas/${cond}`, sessionMeta });
+const r = await agent.run({ getResponse: () => Promise.resolve(turns[i++] ?? null) });
+await Deno.writeTextFile(`${out}/${cond}.log`, r.logs);
+await new Deno.Command("cp", { args: ["-R", `${env.HOME}/.claude/projects`, `${out}/${cond}-projects`] }).output();
+console.log(cond, "code", r.code, root);

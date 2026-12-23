@@ -1,0 +1,12 @@
+ctrl-baseline  sessions 6 instances 6 sum $1.06 ratio to October 1.09 {'pdm-3759': [0.147], 'pyinfra-1665': [0.105], 'mempalace-1004': [0.227], 'virtualizarr-979': [0.227], 'sqlglot-7457': [0.223], 'pygeoapi-2338': [0.13]}
+lean-baseline  sessions 18 instances 6 sum $2.08 ratio to October 0.71 {'sqlglot-7457': [0.168, 0.139, 0.18], 'pdm-3759': [0.1, 0.092, 0.083], 'pygeoapi-2338': [0.081, 0.112, 0.073], 'mempalace-1004': [0.093, 0.168, 0.151], 'virtualizarr-979': [0.15, 0.145, 0.152], 'pyinfra-1665': [0.061, 0.067, 0.063]}
+lean-flowai    sessions 4 instances 4 sum $6.24 ratio to October 0.88 {'pyinfra-1665': [1.366], 'pygeoapi-2338': [2.103], 'mempalace-1004': [1.208], 'sqlglot-7457': [1.562]}
+med-baseline   sessions 18 instances 6 sum $1.56 ratio to October 0.52 {'pdm-3759': [0.086, 0.071, 0.061], 'virtualizarr-979': [0.103, 0.077, 0.114], 'pygeoapi-2338': [0.075, 0.055, 0.081], 'mempalace-1004': [0.08, 0.086, 0.056], 'pyinfra-1665': [0.049, 0.044, 0.051], 'sqlglot-7457': [0.139, 0.215, 0.115]}
+med-flowai     sessions 4 instances 4 sum $5.18 ratio to October 0.73 {'pygeoapi-2338': [1.715], 'mempalace-1004': [1.288], 'sqlglot-7457': [1.034], 'pyinfra-1665': [1.138]}
+lean-baseline / ctrl-baseline instances 6 ratio 0.64 95% CI 0.59-0.70
+med-baseline / lean-baseline instances 6 ratio 0.74 95% CI 0.61-0.89
+med-flowai / lean-flowai instances 4 ratio 0.83 95% CI 0.61-1.14
+lean-baseline TTL net saved $0.562, expiries 0, emulator no-cache saved $0.084 of 2.08
+lean-flowai TTL net saved $0.311, expiries 2, emulator no-cache saved $0.074 of 6.24
+med-baseline TTL net saved $0.420, expiries 0, emulator no-cache saved $0.115 of 1.56
+med-flowai TTL net saved $-0.051, expiries 5, emulator no-cache saved $0.071 of 5.18

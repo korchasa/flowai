@@ -1,0 +1,26 @@
+geopython__pygeoapi-2338 files kept 7 of 11 start 2026-12-23T20:21:06.531Z $1.68 {'plan': 0.47, 'implement': 0.66, 'review': 0.17} emu $0.044
+    plan high -> implement medium before (93046, 1153, 2112) after r/w (94199, 6009) gap 10
+    implement medium -> review medium before (123088, 4831, 1356) after r/w (127919, 15719) gap 18
+mempalace__mempalace-1004 files kept 6 of 11 start 2026-12-23T20:20:43.601Z $1.65 {'plan': 0.59, 'implement': 0.37, 'review': 0.36} emu $0.030
+    plan high -> implement medium before (97267, 6005, 4856) after r/w (103272, 9142) gap 26
+    implement medium -> review medium before (137367, 4762, 1047) after r/w (142129, 15505) gap 13
+pyinfra-dev__pyinfra-1665 files kept 5 of 9 start 2026-12-23T20:20:21.130Z $1.27 {'plan': 0.46, 'implement': 0.33, 'review': 0.3} emu $0.032
+    plan high -> implement medium before (86339, 4234, 2629) after r/w (90573, 6556) gap 16
+    implement medium -> review medium before (111611, 205, 913) after r/w (111816, 15428) gap 21
+tobymao__sqlglot-7457 files kept 4 of 8 start 2026-12-23T20:20:22.118Z $0.84 {'plan': 0.38, 'implement': 0.17, 'review': 0.16} emu $0.032
+    plan high -> implement medium before (75908, 5855, 3084) after r/w (81763, 7249) gap 27
+    implement medium -> review medium before (95979, 5349, 1337) after r/w (101328, 15904) gap 11
+sess/ med-flowai sum 5.44 / 5.18 ratio 1.03 CI 0.76-1.41
+sess/ lean-flowai sum 5.44 / 6.24 ratio 0.86 CI 0.46-1.59
+
+# 5-minute cache on the October records
+cheaper writes $16.43, rewrites after expiry $6.75, net $9.68
+Counter({'flowai': 24})
+[(('flowai', 'Bash'), 23), (('flowai', 'Agent'), 1)]
+flowai net $7.82 sessions losing 10
+baseline net $1.86 sessions losing 0
+
+VERDICT sess-flowai/rep1 geopython__pygeoapi-2338 resolved=true patch=10309
+VERDICT sess-flowai/rep1 mempalace__mempalace-1004 resolved=true patch=11023
+VERDICT sess-flowai/rep1 pyinfra-dev__pyinfra-1665 resolved=false patch=5388
+VERDICT sess-flowai/rep1 tobymao__sqlglot-7457 resolved=true patch=5045

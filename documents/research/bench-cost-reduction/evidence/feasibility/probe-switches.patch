@@ -1,0 +1,56 @@
+diff --git a/scripts/acceptance-tests/lib/acp/acp_agent.ts b/scripts/acceptance-tests/lib/acp/acp_agent.ts
+index dcb0ed57..391a454f 100644
+--- a/scripts/acceptance-tests/lib/acp/acp_agent.ts
++++ b/scripts/acceptance-tests/lib/acp/acp_agent.ts
+@@ -61,6 +61,11 @@ export interface AcpAgentOptions {
+   mocks?: Record<string, string>;
+   /** Max conversation turns (UserEmulator). Defaults to 10. */
+   maxSteps?: number;
++  /**
++   * `_meta` for `session/new`, passed to the bridge untouched. The claude
++   * bridge reads Agent SDK options from `claudeCode.options`.
++   */
++  sessionMeta?: Record<string, unknown>;
+   name?: string;
+   /** Test-only: no own process group, no watchdog. */
+   disableWatchdog?: boolean;
+@@ -300,6 +305,9 @@ export class AcpAgent {
+         // client-side fs anchored to the sandbox, and no
+         // write may land outside it.
+         acpClientFs: { writeRoot: this.opts.workspace },
++        ...(this.opts.sessionMeta
++          ? { acpSessionMeta: this.opts.sessionMeta }
++          : {}),
+         onEvent: (event) => {
+           if (event.type !== "session/update") return;
+           this.#lastUpdateAt = Date.now();
+diff --git a/scripts/benchmark/run.ts b/scripts/benchmark/run.ts
+index c63c9932..588ac27c 100644
+--- a/scripts/benchmark/run.ts
++++ b/scripts/benchmark/run.ts
+@@ -156,7 +156,9 @@ export function emulatorEnvFor(
+   model: string,
+   home: { HOME: string; CODEX_HOME?: string },
+ ): Record<string, string> {
+-  if (judgeTransportFor(model) === "claude-acp") return { HOME: home.HOME };
++  if (judgeTransportFor(model) === "claude-acp") {
++    return { HOME: home.HOME, DISABLE_PROMPT_CACHING: "1" };
++  }
+   if (!home.CODEX_HOME) {
+     throw new Error(
+       `human emulator "${model}" runs on codex but the run has no CODEX_HOME`,
+@@ -666,6 +668,14 @@ export async function runArm(
+     prompt: buildPrompt(opts.arm, data, prefix),
+     maxSteps: SESSION_MAX_STEPS,
+     env,
++    sessionMeta: {
++      claudeCode: {
++        options: {
++          effort,
++          disallowedTools: ["ReportFindings", "ListAgents"],
++        },
++      },
++    },
+     name: `bench/${opts.arm}/${data.instanceId}`,
+   });
+ 
