@@ -2,6 +2,23 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.16.26](https://github.com/korchasa/flowai/compare/v0.16.25...v0.16.26) (2026-12-23)
+
+
+### Bug Fixes
+
+* **plan,epic:** name the section that holds the Stop-Analysis rule ([9f5b07b](https://github.com/korchasa/flowai/commit/9f5b07b9ada209027f1531463112ece8817977c6))
+
+
+### Agent Changes
+
+* bring the test and benchmark instructions up to date ([f66b09b](https://github.com/korchasa/flowai/commit/f66b09b6011498767a70476788073853316f3ae8))
+
+
+### Documentation
+
+* **tasks:** record that user-only commands do not come back ([267b723](https://github.com/korchasa/flowai/commit/267b723a0f70a94ff87ef206fa6a9235daf0cdc0))
+
 ### [0.16.25](https://github.com/korchasa/flowai/compare/v0.16.24...v0.16.25) (2026-12-23)
 
 
