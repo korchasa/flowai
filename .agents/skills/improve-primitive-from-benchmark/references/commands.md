@@ -13,7 +13,7 @@ All commands run from the repo root. Requirements: FR-BENCH-SWE; design: SDS §3
 deno task benchmark cells-show
 ```
 
-Lists every result cell under `scripts/benchmark/cells/` with resolved counts per rep. Reuse the `…-baseline-…` cell whose IDE, model, effort, session budget (`-t40m`) and human emulator (the trailing `-e…`) equal those of the flowai run. Per-instance verdicts are the rows of its `tasks.jsonl`; when an instance has several rows for one rep, the last one counts.
+Lists every result cell under `scripts/benchmark/cells/` with resolved counts per rep. Reuse the `…-baseline-…` cell whose IDE, model, effort, session budget (`-t40m`), human emulator (`-e…`) and context profile (a trailing `-ctx-…`, or none) equal those of the flowai run. Per-instance verdicts are the rows of its `tasks.jsonl`; when an instance has several rows for one rep, the last one counts.
 
 ## Run one rep of the flowai arm
 
@@ -28,7 +28,8 @@ deno task benchmark pool2-run --arm flowai --rep 1 \
 - `--instance <id>` (repeatable) restricts the run to a subset of the pool. Always keep `--pool`: without it the command runs every instance that passed the admission gate.
 - Run it detached (`run_in_background`) and do NOT pipe it through `tail -N`.
 - Resume: re-invoke the same command. It prints `<n> done, <m> pending` and runs only the pending ones; `HEALTH-ABORT`, `AUTH-FAIL` and `SETUP-FAIL` lines name the instances left pending.
-- A base dir belongs to one campaign. The command aborts when the IDE, model, effort, arm or framework tree differs from the recorded one: after an atom edit use a new `<campaign>`.
+- An `EFFORT-MISMATCH` line stops the batch: the transcript shows another effort level than the one asked for. Find out why before resuming, because every further session would be measured at the wrong level.
+- A base dir belongs to one campaign. The command aborts when the IDE, model, effort, arm, context profile or framework tree differs from the recorded one, and a rep also when its `--cache-ttl` does: after an atom edit use a new `<campaign>`.
 
 ## Output layout
 
