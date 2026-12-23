@@ -5,6 +5,7 @@ import {
   cellId,
   type CellKey,
   type CellRep,
+  CELLS_ROOT,
   currentCommit,
   frameworkFingerprint,
   mergeRep,
@@ -323,6 +324,43 @@ Deno.test("taskRecordFromRun: pending for un-run, named cause for an empty patch
       .status,
     "measured",
   );
+});
+
+Deno.test("taskRecordFromRun: a session at the wrong effort is pending even with a patch", () => {
+  const rec = taskRecordFromRun({
+    rep: 1,
+    instanceId: "a__x-1",
+    code: 0,
+    patch: "diff\n",
+    effortMismatch: 'a plain turn ran at effort "high", expected "medium"',
+  });
+  assertEquals(rec.status, "pending");
+  assert(rec.pendingReason?.includes('"high"'), rec.pendingReason);
+});
+
+Deno.test("cellId: a trimmed context is its own cell, legacy ids unchanged", () => {
+  assertEquals(
+    cellId({ ...KEY, contextProfile: "lean" }),
+    "codex-flowai-a1b2c3d-gpt-5-6-terra-medium-ctx-lean",
+  );
+  assertEquals(cellId({ ...KEY, contextProfile: undefined }), cellId(KEY));
+});
+
+// The campaign of 2026-10-21 asked for medium and ran at high: the level sat
+// in a variable Claude Code does not read, and every transcript says `high`.
+Deno.test("recorded Claude cells name the level they ran at", async () => {
+  const found: string[] = [];
+  for await (const e of Deno.readDir(CELLS_ROOT)) {
+    if (!e.name.startsWith("claude-")) continue;
+    const { header } = await readCell(join(CELLS_ROOT, e.name));
+    assertEquals(header.cellId, e.name, "directory and header must agree");
+    assertEquals(cellId(header.key), e.name);
+    if (header.reps[0].startedAt.startsWith("2026-10-21")) {
+      assertEquals(header.key.effort, "high");
+      found.push(header.key.arm);
+    }
+  }
+  assertEquals(found.sort(), ["baseline", "flowai"]);
 });
 
 Deno.test("a task record explains an empty patch", async () => {

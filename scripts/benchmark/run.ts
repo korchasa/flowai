@@ -48,6 +48,13 @@ import { createAdapter } from "@acceptance-tests/adapters/mod.ts";
 import { copyFrameworkToIdeDir } from "@acceptance-tests/utils.ts";
 import { prepareBenchCodexHome } from "@acceptance-tests/acp/auth.ts";
 import type { InstanceData } from "./dataset.ts";
+import {
+  type CacheTtl,
+  claudeSessionEnv,
+  claudeSessionMeta,
+  resolveCacheTtl,
+} from "./claude_session.ts";
+import { sessionEffortMismatch } from "./effort_check.ts";
 import { prepareSandbox } from "./prepare_sandbox.ts";
 import { agentPythonEnv, installProjectDeps, VENV_DIR } from "./install_env.ts";
 import { externalSandboxRoot, linkIntoRunDir } from "./sandbox_root.ts";
@@ -115,24 +122,20 @@ export interface RunOptions {
    * also moving the judge. Defaults to `medium`, the live campaigns' point.
    */
   effort?: string;
+  /** Prompt-cache lifetime of a claude agent; default per arm. */
+  cacheTtl?: CacheTtl;
 }
 
 /**
  * implements [FR-BENCH-SWE.SYMMETRY](../../documents/requirements.md#fr-bench-swe.symmetry-one-human-emulator-for-both-arms-equal-human-availability-ancfrbench-swe-symmetry):
- * Deterministic effort env for a bench session. Claude Code inherits the
- * operator's shell env (Deno.Command does not clear it), so a stray
- * `CLAUDE_EFFORT`/`CLAUDE_CODE_DISABLE_ADAPTIVE_THINKING` from the shell that
- * launched the benchmark would silently set the reasoning effort — and the
- * baseline (run now) and flowai (run later) arms could then differ by effort
- * alone, corrupting the A/B. This pins both keys to the campaign value so the
- * effort is a property of the benchmark, not of whoever's shell ran it.
+ * Claude Code inherits the operator's shell env (Deno.Command does not clear
+ * it), so a stray `CLAUDE_CODE_DISABLE_ADAPTIVE_THINKING` from the shell that
+ * launched the benchmark would switch reasoning off behind the effort level —
+ * and the two arms, run at different times, could then differ by that alone.
+ * The level itself travels in the session options (`claudeSessionMeta`).
  */
-export function effortEnv(effort: string): Record<string, string> {
-  return {
-    CLAUDE_EFFORT: effort,
-    // Neutralize an inherited disable so effort is the sole reasoning control.
-    CLAUDE_CODE_DISABLE_ADAPTIVE_THINKING: "0",
-  };
+export function effortEnv(): Record<string, string> {
+  return { CLAUDE_CODE_DISABLE_ADAPTIVE_THINKING: "0" };
 }
 
 /**
@@ -144,11 +147,14 @@ export function effortEnv(effort: string): Record<string, string> {
  * checked afterwards by `peek_audit.ts` rather than split apart), but it does
  * not share the agent's ENVIRONMENT. Written as a whitelist on purpose:
  * spreading the agent env would pass down the agent's model and effort
- * (`CODEX_CONFIG`, `MAX_THINKING_TOKENS`, `CLAUDE_EFFORT` — the referee must
+ * (`CODEX_CONFIG`, `MAX_THINKING_TOKENS` — the referee must
  * NOT inherit them, see `humanEmulatorConfig`) and the sandbox venv `PATH`, and
  * any key added there later would reach the referee silently. A claude
- * emulator needs `HOME` alone: the bench-home carries the Keychain links its
- * auth resolves through, and its transcript lands in the run's store. A codex
+ * emulator needs `HOME`: the bench-home carries the Keychain links its auth
+ * resolves through, and its transcript lands in the run's store. It also runs
+ * without a prompt cache, because every call is a new prompt and a written
+ * cache is never read back (FR-BENCH-SWE.SPEND), and with the shell's effort
+ * variable emptied, because that one would outrank the referee's pinned level. A codex
  * emulator needs `CODEX_HOME` for auth and its session store too, and fails
  * fast without one rather than falling back to the developer's.
  */
@@ -156,7 +162,13 @@ export function emulatorEnvFor(
   model: string,
   home: { HOME: string; CODEX_HOME?: string },
 ): Record<string, string> {
-  if (judgeTransportFor(model) === "claude-acp") return { HOME: home.HOME };
+  if (judgeTransportFor(model) === "claude-acp") {
+    return {
+      HOME: home.HOME,
+      DISABLE_PROMPT_CACHING: "1",
+      CLAUDE_CODE_EFFORT_LEVEL: "",
+    };
+  }
   if (!home.CODEX_HOME) {
     throw new Error(
       `human emulator "${model}" runs on codex but the run has no CODEX_HOME`,
@@ -170,7 +182,8 @@ export function emulatorEnvFor(
  * The agent's operating point, per subject IDE. `effortEnv` goes to every IDE
  * (it neutralises an inherited shell value either way). Claude adds the
  * thinking budget the acceptance runner pins for the same effort
- * (`claudeAgentEnv`); its model reaches the bridge as `ANTHROPIC_MODEL`
+ * (`claudeAgentEnv`) and the trimmed context with its cache lifetime
+ * (`claudeSessionEnv`); its model reaches the bridge as `ANTHROPIC_MODEL`
  * through `AcpAgent`. Codex keeps exactly the env its recorded cells ran
  * under, so those cells stay reproducible.
  */
@@ -178,11 +191,13 @@ export function benchAgentEnv(
   ide: AcpIde,
   effort: string,
   model: string,
+  cacheTtl?: CacheTtl,
 ): Record<string, string> {
   return {
-    ...effortEnv(effort),
+    ...effortEnv(),
     ...(ide === "codex" ? codexAgentEnv(effort, model) : {}),
     ...(ide === "claude" ? claudeAgentEnv(effort) : {}),
+    ...(cacheTtl ? claudeSessionEnv(cacheTtl) : {}),
   };
 }
 
@@ -489,6 +504,8 @@ export async function runArm(
     code: number;
     logPath: string;
     authFailed: boolean;
+    /** Why the session did not run at the campaign's effort; null = it did. */
+    effortMismatch: string | null;
     wallClockMs: number;
     turns: number;
   }
@@ -608,7 +625,12 @@ export async function runArm(
   const effort = opts.effort ?? "medium";
   const env = {
     ...baseEnv,
-    ...benchAgentEnv(ide, effort, opts.model),
+    ...benchAgentEnv(
+      ide,
+      effort,
+      opts.model,
+      resolveCacheTtl(ide, opts.arm, opts.cacheTtl),
+    ),
     // The sandbox venv goes FIRST on the agent's PATH, so `python` and `pytest`
     // resolve to the installed project without the agent being told anything —
     // an instruction it could ignore, whereas PATH it cannot. Same in both arms.
@@ -668,6 +690,7 @@ export async function runArm(
     maxSteps: SESSION_MAX_STEPS,
     env,
     name: `bench/${opts.arm}/${data.instanceId}`,
+    ...(ide === "claude" ? { sessionMeta: claudeSessionMeta(effort) } : {}),
   });
 
   const wallStart = Date.now();
@@ -786,6 +809,22 @@ export async function runArm(
   // instead of banking an empty patch as a real miss.
   const authFailed = isAuthFailure(result.logs) ||
     isEmulatorOutage(result.logs);
+  // implements [FR-BENCH-SWE.SYMMETRY]: the transcript, not the setting, says
+  // which effort the session ran at. A check that itself fails confirms
+  // nothing, so it counts as a mismatch instead of sinking the session.
+  let effortMismatch: string | null = null;
+  if (ide === "claude" && !authFailed) {
+    try {
+      effortMismatch = await sessionEffortMismatch({
+        configDir: join(benchHome, ".claude"),
+        skillsDir: join(sandboxDir, adapter.configDir, "skills"),
+        sessionId: agent.getSessionId(),
+        requested: effort,
+      });
+    } catch (e) {
+      effortMismatch = `the effort check failed: ${(e as Error).message}`;
+    }
+  }
   // implements [FR-BENCH-SWE.CELLS](../../documents/requirements.md#fr-bench-swe.cells-one-self-describing-record-per-measurement-cell-ancfrbench-swe-cells):
   // wall-clock and turn count belong to the task row — without them a slow
   // solve and a fast one look identical, and a session cut short at the step
@@ -797,6 +836,7 @@ export async function runArm(
     code: result.code,
     logPath,
     authFailed,
+    effortMismatch,
     wallClockMs,
     turns,
   };

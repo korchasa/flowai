@@ -66,13 +66,10 @@ Deno.test("timeoutLog: the partial transcript survives the timeout, marker last"
   );
 });
 
-Deno.test("effortEnv: pins CLAUDE_EFFORT and neutralizes the adaptive-thinking disable", () => {
-  const env = effortEnv("high");
-  assertEquals(env.CLAUDE_EFFORT, "high");
+Deno.test("effortEnv: neutralizes the adaptive-thinking disable", () => {
   // A shell that launched the bench with the disable set must not leak through:
   // effort is the sole reasoning control, so the disable is forced off.
-  assertEquals(env.CLAUDE_CODE_DISABLE_ADAPTIVE_THINKING, "0");
-  assertEquals(effortEnv("low").CLAUDE_EFFORT, "low");
+  assertEquals(effortEnv(), { CLAUDE_CODE_DISABLE_ADAPTIVE_THINKING: "0" });
 });
 
 Deno.test("codexAgentEnv: pins effort AND model into the bridge session config", () => {
@@ -234,19 +231,24 @@ Deno.test("emulatorEnvFor: exactly the two keys codex needs, nothing of the agen
   assertEquals(Object.keys(env).sort(), ["CODEX_HOME", "HOME"]);
   assertEquals("CODEX_CONFIG" in env, false);
   assertEquals("PATH" in env, false);
-  assertEquals("CLAUDE_EFFORT" in env, false);
 });
 
 // A claude emulator runs over the claude ACP bridge, which needs the isolated
-// HOME (Keychain links for auth, and its transcript lands in the run's store)
-// and nothing else — not even the codex store a codex subject prepared.
-Deno.test("emulatorEnvFor: a claude emulator gets HOME alone", () => {
+// HOME (Keychain links for auth, and its transcript lands in the run's store),
+// runs uncached because nothing reads its cache back, and gets nothing else —
+// not even the codex store a codex subject prepared.
+Deno.test("emulatorEnvFor: a claude emulator gets HOME and no prompt cache", () => {
   assertEquals(
     emulatorEnvFor("claude-sonnet-5-5", {
       HOME: "/tmp/bench-home",
       CODEX_HOME: "/x/.codex",
     }),
-    { HOME: "/tmp/bench-home" },
+    {
+      HOME: "/tmp/bench-home",
+      DISABLE_PROMPT_CACHING: "1",
+      // A level exported in the launching shell would outrank the pinned one.
+      CLAUDE_CODE_EFFORT_LEVEL: "",
+    },
   );
 });
 
@@ -276,16 +278,19 @@ Deno.test("isEmulatorOutage: a dead claude emulator bridge leaves the instance p
 // The agent's operating point per subject IDE. Claude takes the same thinking
 // budget the acceptance runner pins (`claudeAgentEnv`) and gets no codex
 // config; codex keeps the exact env its recorded cells ran under.
-Deno.test("benchAgentEnv: claude pins effort and thinking budget, no codex config", () => {
-  const env = benchAgentEnv("claude", "medium", "claude-sonnet-5-5");
-  assertEquals(env.CLAUDE_EFFORT, "medium");
+Deno.test("benchAgentEnv: claude pins thinking budget and cache lifetime, no codex config", () => {
+  const env = benchAgentEnv("claude", "medium", "claude-sonnet-5-5", "5m");
+  // The level travels in the session options; the variable that would outrank
+  // it is emptied.
+  assertEquals(env.CLAUDE_CODE_EFFORT_LEVEL, "");
+  assertEquals(env.CLAUDE_CODE_PROMPT_CACHE_TTL, "5m");
   assertEquals(env.MAX_THINKING_TOKENS, "10000");
   assertEquals("CODEX_CONFIG" in env, false);
 });
 
-Deno.test("benchAgentEnv: codex is unchanged — effort env plus CODEX_CONFIG", () => {
+Deno.test("benchAgentEnv: codex gets the thinking switch plus CODEX_CONFIG", () => {
   assertEquals(benchAgentEnv("codex", "medium", "gpt-5.6-terra"), {
-    ...effortEnv("medium"),
+    ...effortEnv(),
     ...codexAgentEnv("medium", "gpt-5.6-terra"),
   });
 });

@@ -2,7 +2,8 @@
  * Result cells (FR-BENCH-SWE.CELLS).
  *
  * One cell = one measurement configuration, keyed by
- * `(ide, arm + flowai fingerprint, model, effort)`. The fingerprint lives in
+ * `(ide, arm + flowai fingerprint, model, effort, …)` — see `CellKey`. The
+ * fingerprint lives in
  * the KEY, so a bare run and a flowai run — or two flowai versions — are
  * different cells by construction and cannot be blended.
  *
@@ -66,6 +67,11 @@ export interface CellKey {
    * — see `emulatorSegment`.
    */
   humanEmulator?: { model: string; effort: string };
+  /**
+   * Trimmed prompt context (`contextProfileFor`). Optional: absent means the
+   * IDE's own full context, true of every cell written before 2026-12-23.
+   */
+  contextProfile?: string;
 }
 
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-");
@@ -140,6 +146,7 @@ export function cellId(key: CellKey): string {
     ...(key.humanEmulator
       ? [emulatorSegment(key.humanEmulator)].filter((x) => x !== undefined)
       : []),
+    ...(key.contextProfile ? [`ctx-${key.contextProfile}`] : []),
   ].map(slug).join("-");
 }
 
@@ -242,6 +249,8 @@ export interface CellRep {
   concurrency: number;
   healthAborts: number;
   backoffWaits: number;
+  /** Prompt-cache lifetime of a claude agent; moves the price, not the result. */
+  cacheTtl?: string;
 }
 
 /**
@@ -326,6 +335,8 @@ export interface RunOutcome {
   authFailed?: boolean;
   /** Clone/DNS blip before the agent ran. */
   setupFailed?: boolean;
+  /** The session ran at another effort than the campaign's. */
+  effortMismatch?: string;
   patchPath?: string;
 }
 
@@ -353,6 +364,14 @@ export function taskRecordFromRun(o: RunOutcome): TaskRecord {
   if (o.turns !== undefined) base.turns = o.turns;
   if (o.patchPath !== undefined) base.patchPath = o.patchPath;
 
+  // A patch does not redeem it: the work was done at the wrong level.
+  if (o.effortMismatch) {
+    return {
+      ...base,
+      status: "pending",
+      pendingReason: `effort-mismatch: ${o.effortMismatch}`,
+    };
+  }
   if (empty) {
     const unfair: [boolean, EmptyReason, string][] = [
       [o.code === 75, "health-abort", "system_health aborted the spawn"],

@@ -61,6 +61,11 @@ export interface AcpAgentOptions {
   mocks?: Record<string, string>;
   /** Max conversation turns (UserEmulator). Defaults to 10. */
   maxSteps?: number;
+  /**
+   * `_meta` for `session/new`, passed to the bridge untouched. The claude
+   * bridge reads Agent SDK options from `claudeCode.options`.
+   */
+  sessionMeta?: Record<string, unknown>;
   name?: string;
   /** Test-only: no own process group, no watchdog. */
   disableWatchdog?: boolean;
@@ -300,6 +305,9 @@ export class AcpAgent {
         // client-side fs anchored to the sandbox, and no
         // write may land outside it.
         acpClientFs: { writeRoot: this.opts.workspace },
+        ...(this.opts.sessionMeta
+          ? { acpSessionMeta: this.opts.sessionMeta }
+          : {}),
         onEvent: (event) => {
           if (event.type !== "session/update") return;
           this.#lastUpdateAt = Date.now();

@@ -171,7 +171,7 @@ Live smoke 2026-10-21, `agronholm__anyio-1134`, Claude Code `claude-sonnet-5-5`@
 - flowai: exit 0, 5188-byte patch, 12.2 min, 41 API calls, 3.6M input tokens (3.4M cache read), 46 tool calls; 5 transcripts (agent, 2 subagents, operator emulator); turns `/plan` → emulator authorized one variant → `/implement` → `/review`; web audit 0; peek audit 1 — a false positive: the plan skill's subagent survey lists `${CODEX_HOME:-$HOME/.codex}/agents/`, which matches the `CODEX_HOME` marker without reading any session.
 - Transcripts preserved under `~/.flowai-dev/bench/<runKey>/claude-projects` for both runs.
 
-Sonnet campaign 2026-10-21 (3 reps per arm, frozen pool `codex-terra-medium.json`, cells `claude-baseline-none-claude-sonnet-5-5-medium-…` and `claude-flowai-568cb28dbe61-claude-sonnet-5-5-medium-…`):
+Sonnet campaign 2026-10-21 (3 reps per arm, frozen pool `codex-terra-medium.json`, cells `claude-baseline-none-claude-sonnet-5-5-medium-…` and `claude-flowai-568cb28dbe61-claude-sonnet-5-5-medium-…`; relabelled `…-high-…` on 2026-12-23, because every transcript shows effort `high` — [bench-cost-cuts](../12/bench-cost-cuts.md)):
 
 - Resolved per rep: baseline 5, 5, 7; flowai 7, 6, 4. Totals 17/45 each.
 - Pool re-select trigger (more than 7 of 15 in each baseline rep) NOT met: the pool stays.

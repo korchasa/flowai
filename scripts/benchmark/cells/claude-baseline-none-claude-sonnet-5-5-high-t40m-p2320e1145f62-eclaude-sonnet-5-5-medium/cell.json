@@ -1,12 +1,12 @@
 {
   "schemaVersion": 2,
-  "cellId": "claude-baseline-none-claude-sonnet-5-5-medium-t40m-p2320e1145f62-eclaude-sonnet-5-5-medium",
+  "cellId": "claude-baseline-none-claude-sonnet-5-5-high-t40m-p2320e1145f62-eclaude-sonnet-5-5-medium",
   "key": {
     "ide": "claude",
     "arm": "baseline",
     "framework": null,
     "model": "claude-sonnet-5-5",
-    "effort": "medium",
+    "effort": "high",
     "stepTimeoutMs": 2400000,
     "promptHash": "2320e1145f626294",
     "humanEmulator": {

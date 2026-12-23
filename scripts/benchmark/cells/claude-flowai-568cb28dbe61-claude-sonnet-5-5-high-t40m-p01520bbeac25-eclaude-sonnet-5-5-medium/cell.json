@@ -1,12 +1,12 @@
 {
   "schemaVersion": 2,
-  "cellId": "claude-flowai-568cb28dbe61-claude-sonnet-5-5-medium-t40m-p01520bbeac25-eclaude-sonnet-5-5-medium",
+  "cellId": "claude-flowai-568cb28dbe61-claude-sonnet-5-5-high-t40m-p01520bbeac25-eclaude-sonnet-5-5-medium",
   "key": {
     "ide": "claude",
     "arm": "flowai",
     "framework": "568cb28dbe61",
     "model": "claude-sonnet-5-5",
-    "effort": "medium",
+    "effort": "high",
     "stepTimeoutMs": 2400000,
     "promptHash": "01520bbeac255a34",
     "humanEmulator": {

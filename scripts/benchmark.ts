@@ -11,6 +11,7 @@
  *   verify       — grade predictions (or `--gold`) via the Python swebench harness.
  *   retro        — regression decomposition of already-graded runs (no LLM).
  *   cells-*      — import, select over and inspect result cells.
+ *   stop-rule    — decide whether the next flowai repetition is worth running.
  *
  * The retired SWE-bench Verified path (`select` / `run` / `report` over
  * `pool.json`) was removed 2026-08-04 — see
@@ -25,6 +26,17 @@ import { ensureDir } from "@std/fs";
 import { ensureSetup } from "./benchmark/setup.ts";
 import { runEvaluation } from "./benchmark/verify.ts";
 import { stripTestHunks } from "./benchmark/patch.ts";
+import {
+  BUILD_SKILLS_COMMAND,
+  staleBuiltSkills,
+} from "./benchmark/built_skills.ts";
+import {
+  type CacheTtl,
+  claudeSessionMeta,
+  contextProfileFor,
+  resolveCacheTtl,
+} from "./benchmark/claude_session.ts";
+import { describeDecision, stopRule } from "./benchmark/stop_rule.ts";
 import {
   type Arm,
   assertModelForIde,
@@ -284,6 +296,10 @@ await new Command()
     "Reasoning effort pinned for the AGENT (same in both arms); the human emulator is fixed at medium",
     { default: "medium" },
   )
+  .option(
+    "--cache-ttl <ttl:string>",
+    "Prompt-cache lifetime of a claude agent: 5m | 1h (default: 5m for baseline, 1h for flowai)",
+  )
   .option("--step-timeout <ms:number>", "Per-session timeout (ms)", {
     default: SESSION_BUDGET_MS,
   })
@@ -313,11 +329,28 @@ await new Command()
       );
       Deno.exit(1);
     }
+    let cacheTtl: CacheTtl | undefined;
     try {
       assertModelForIde(pool2Ide, opts.model);
+      cacheTtl = resolveCacheTtl(pool2Ide, pool2Arm, opts.cacheTtl);
+      if (pool2Ide === "claude") claudeSessionMeta(opts.effort);
     } catch (e) {
       console.error((e as Error).message);
       Deno.exit(1);
+    }
+    // implements [FR-BENCH-SWE.SPEND](../documents/requirements.md#fr-bench-swe.spend-cheaper-claude-sessions-that-ask-the-same-question-ancfrbench-swe-spend):
+    // the runner installs whatever skills are on disk, so an unbuilt framework
+    // would be measured — and paid for — as flowai.
+    if (pool2Arm === "flowai") {
+      const stale = await staleBuiltSkills();
+      if (stale.length > 0) {
+        console.error(
+          `[pool2-run] ${stale.length} generated skill(s) missing or stale:\n` +
+            stale.map((t) => `  ${t}`).join("\n") +
+            `\nBuild them first: ${BUILD_SKILLS_COMMAND}`,
+        );
+        Deno.exit(1);
+      }
     }
     // Gold-gate k is fixed at 3; provenance already exists (passers come from
     // its gates), so the k arg only matters for the never-hit empty case.
@@ -400,6 +433,7 @@ await new Command()
       effort: opts.effort,
       arm: pool2Arm,
       framework,
+      contextProfile: contextProfileFor(pool2Ide),
     };
     const readCampaign = async (p: string): Promise<RepCampaign | null> => {
       try {
@@ -415,7 +449,10 @@ await new Command()
         [join(outDir, "run-meta.json"), "rep dir"],
       ] as const
     ) {
-      const mismatch = campaignMismatch(await readCampaign(path), thisCampaign);
+      const mismatch = campaignMismatch(await readCampaign(path), {
+        ...thisCampaign,
+        cacheTtl,
+      });
       if (mismatch) {
         console.error(
           `[pool2-run] ${scope}: ${mismatch}; use a separate --out — aborting`,
@@ -471,6 +508,7 @@ await new Command()
         {
           rep: opts.rep,
           ...thisCampaign,
+          cacheTtl,
           attempt,
           split,
           stepTimeoutMs: opts.stepTimeout,
@@ -500,6 +538,7 @@ await new Command()
       // so a re-run at the same operating point with a new referee would have
       // appended into the old cell with nothing in the name to say so.
       humanEmulator: humanEmulatorConfig(opts),
+      contextProfile: contextProfileFor(pool2Ide),
     };
     const cellDir = join(opts.cells, cellId(cellKey));
     const priorReps = (await readCell(cellDir)).header?.reps ?? [];
@@ -536,6 +575,7 @@ await new Command()
           concurrency: opts.concurrency,
           healthAborts: 0,
           backoffWaits: 0,
+          cacheTtl,
           ...rep,
         }),
       });
@@ -554,6 +594,7 @@ await new Command()
       effort: opts.effort,
       ide: pool2Ide,
       humanEmulatorModel: opts.humanEmulatorModel,
+      cacheTtl,
       rep: opts.rep,
       cellDir,
     });
@@ -565,6 +606,14 @@ await new Command()
       backoffWaits: batch.backoffWaits,
     });
     console.log(`[pool2-run] predictions → ${predPath}; cell → ${cellDir}`);
+    if (batch.stopped) {
+      console.error(
+        `[pool2-run] STOPPED at the wrong effort — ${batch.stopped}. Find why ` +
+          `the level did not apply, then rerun the same command to resume.`,
+      );
+      await closeJudgeSessions();
+      Deno.exit(1);
+    }
     if (opts.grade === false) return;
     const runId = campaignRunId(thisCampaign, opts.rep, attempt);
     const resolved = await gradePool2Predictions(
@@ -964,6 +1013,26 @@ await new Command()
       return;
     }
     for (const l of lines) console.log(l);
+  })
+  // ---- stop-rule ----
+  .command(
+    "stop-rule <baseline:string> <flowai:string>",
+    "Decide whether the next flowai repetition is worth running (FR-BENCH-SWE.STOP)",
+  )
+  .option("--cells <path:string>", "Cells root", { default: CELLS_ROOT })
+  .option("--reps <n:number>", "Replay on the first N flowai repetitions")
+  .action(async (opts, baseline, flowai) => {
+    try {
+      const decision = stopRule(
+        await readCell(join(opts.cells, baseline)),
+        await readCell(join(opts.cells, flowai)),
+        opts.reps,
+      );
+      console.log(`[stop-rule] ${describeDecision(decision)}`);
+    } catch (e) {
+      console.error(`[stop-rule] REFUSED: ${(e as Error).message}`);
+      Deno.exit(1);
+    }
   })
   .parse(Deno.args);
 

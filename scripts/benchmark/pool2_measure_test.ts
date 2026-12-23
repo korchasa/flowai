@@ -7,8 +7,12 @@ import {
   mapPool,
   pendingIds,
   resolveRunAttempt,
+  runArmBatch,
   withHealthBackoff,
 } from "./pool2_measure.ts";
+import { readCell } from "./cells.ts";
+import type { InstanceData } from "./dataset.ts";
+import { toPrediction } from "./predictions.ts";
 
 Deno.test("healthBackoffMs: doubles from a minute, capped at 15", () => {
   assertEquals(healthBackoffMs(1), 60_000);
@@ -187,6 +191,71 @@ Deno.test("campaignMismatch: a rep dir belongs to one campaign", () => {
     null,
     "dirs written before the arm field held the baseline arm",
   );
+});
+
+Deno.test("campaignMismatch: context profile and cache lifetime", () => {
+  const lean = {
+    ide: "claude",
+    model: "claude-sonnet-5-5",
+    effort: "medium",
+    contextProfile: "lean",
+  };
+  const { contextProfile: _, ...full } = lean;
+  assertEquals(campaignMismatch({ ...lean }, lean), null);
+  assert(
+    campaignMismatch(full, lean),
+    "a full-context dir is another campaign",
+  );
+
+  // The base dir names no lifetime, so reps may differ; a rep dir does.
+  assertEquals(campaignMismatch(lean, { ...lean, cacheTtl: "5m" }), null);
+  assert(
+    campaignMismatch({ ...lean, cacheTtl: "1h" }, { ...lean, cacheTtl: "5m" }),
+    "one rep is one lifetime",
+  );
+});
+
+Deno.test("runArmBatch: a session at the wrong effort stops the batch and is not a miss", async () => {
+  const outDir = await Deno.makeTempDir();
+  try {
+    const cellDir = `${outDir}/cell`;
+    const started: string[] = [];
+    const ids = ["a__x-1", "a__x-2", "a__x-3"];
+    const batch = await runArmBatch({
+      data: new Map(ids.map((id) => [id, {} as InstanceData])),
+      ids,
+      outDir,
+      repoRoot: outDir,
+      model: "claude-sonnet-5-5",
+      effort: "medium",
+      stepTimeoutMs: 1,
+      concurrency: 1,
+      rep: 1,
+      cellDir,
+      runSession: () => {
+        const id = ids[started.length];
+        started.push(id);
+        return Promise.resolve({
+          prediction: toPrediction(id, "baseline", "diff\n"),
+          code: 0,
+          logPath: "",
+          authFailed: false,
+          effortMismatch: started.length === 2 ? "ran at high" : null,
+          wallClockMs: 1,
+          turns: 1,
+        });
+      },
+    });
+    assertEquals(started, ["a__x-1", "a__x-2"], "the third never starts");
+    assert(batch.stopped?.includes("a__x-2"), String(batch.stopped));
+    const predicted = (await Deno.readTextFile(batch.predPath)).trim()
+      .split("\n").map((l) => JSON.parse(l).instance_id);
+    assertEquals(predicted, ["a__x-1"], "a resume must run the second again");
+    const { tasks } = await readCell(cellDir);
+    assertEquals(tasks.map((t) => t.status), ["measured", "pending"]);
+  } finally {
+    await Deno.remove(outDir, { recursive: true });
+  }
 });
 
 /**

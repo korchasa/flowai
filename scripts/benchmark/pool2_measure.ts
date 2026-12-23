@@ -19,6 +19,7 @@ import { join } from "@std/path";
 import { ensureDir } from "@std/fs";
 import type { InstanceData } from "./dataset.ts";
 import type { AcpIde } from "@acceptance-tests/acp/registry.ts";
+import type { CacheTtl } from "./claude_session.ts";
 import { type Arm, isTransientSetupFailure, runArm } from "./run.ts";
 import {
   appendPrediction,
@@ -151,6 +152,10 @@ export interface RepCampaign {
   arm?: string;
   /** Framework tree fingerprint; set only for the flowai arm. */
   framework?: string | null;
+  /** Trimmed prompt context; absent = the IDE's own (FR-BENCH-SWE.SPEND). */
+  contextProfile?: string;
+  /** Recorded per REP: it changes the price of a rep, not its answer. */
+  cacheTtl?: string;
 }
 
 /**
@@ -193,6 +198,15 @@ export function campaignMismatch(
     if (prior.framework && prior.framework !== current.framework) {
       return `was recorded with framework tree ${prior.framework}, ` +
         `but this run installs ${current.framework ?? "none"}`;
+    }
+    if (prior.contextProfile !== current.contextProfile) {
+      return `was recorded with context profile ` +
+        `${prior.contextProfile ?? "full"}, but this run uses ` +
+        `${current.contextProfile ?? "full"}`;
+    }
+    if (prior.cacheTtl && prior.cacheTtl !== current.cacheTtl) {
+      return `was recorded with cache lifetime ${prior.cacheTtl}, ` +
+        `but this run uses ${current.cacheTtl ?? "none"}`;
     }
     return null;
   }
@@ -305,6 +319,10 @@ export interface ArmBatchOptions {
   healthAttempts?: number;
   /** Injected for tests; production waits with setTimeout. */
   sleep?: (ms: number) => Promise<void>;
+  /** Prompt-cache lifetime of a claude agent (FR-BENCH-SWE.SPEND). */
+  cacheTtl?: CacheTtl;
+  /** Injected for tests; production runs a real session. */
+  runSession?: typeof runArm;
   /** Rep number — stamped on every cell row. */
   rep: number;
   /** Cell dir to append task rows to (FR-BENCH-SWE.CELLS). Omit to skip. */
@@ -317,6 +335,8 @@ export interface BatchOutcome {
   /** Health-guard aborts seen, incl. the waits the backoff sat through. */
   healthAborts: number;
   backoffWaits: number;
+  /** Why the batch started no further session; null when it ran to the end. */
+  stopped: string | null;
 }
 
 /**
@@ -349,17 +369,20 @@ export async function runArmBatch(
   // at the end) is what keeps a killed run's record truthful.
   let healthAborts = 0;
   let backoffWaits = 0;
+  let stopped: string | null = null;
+  const runSession = opts.runSession ?? runArm;
   const row = async (rec: TaskRecord) => {
     if (opts.cellDir) await appendTask(opts.cellDir, rec);
   };
 
   await mapPool(pending, opts.concurrency, async (id) => {
+    if (stopped) return null; // no row: the instance was never started
     const data = opts.data.get(id);
     if (!data) throw new Error(`no metadata for ${id}`);
     let prediction: Prediction;
     try {
       const attempt = await withHealthBackoff(() =>
-        runArm(data, {
+        runSession(data, {
           arm,
           instanceIds: [],
           model: opts.model,
@@ -369,6 +392,7 @@ export async function runArmBatch(
           effort: opts.effort,
           ide: opts.ide,
           humanEmulatorModel: opts.humanEmulatorModel,
+          cacheTtl: opts.cacheTtl,
         }), {
         maxAttempts: opts.healthAttempts ?? DEFAULT_HEALTH_ATTEMPTS,
         sleep: opts.sleep ?? ((ms) => new Promise((r) => setTimeout(r, ms))),
@@ -420,6 +444,25 @@ export async function runArmBatch(
         }));
         return null;
       }
+      if (res.effortMismatch) {
+        // implements [FR-BENCH-SWE.SYMMETRY]: a session at another effort
+        // measures another campaign, and so would every session after it.
+        stopped ??= `${id}: ${res.effortMismatch}`;
+        console.error(
+          `  [pool2-measure] EFFORT-MISMATCH ${id} — ${res.effortMismatch}; ` +
+            `left pending, no further session starts`,
+        );
+        await row(taskRecordFromRun({
+          rep: opts.rep,
+          instanceId: id,
+          code: res.code,
+          patch: res.prediction.model_patch ?? "",
+          effortMismatch: res.effortMismatch,
+          wallClockMs: res.wallClockMs,
+          turns: res.turns,
+        }));
+        return null;
+      }
       prediction = res.prediction;
       console.log(`  [pool2-measure] ${id} exit=${res.code}`);
       await row(taskRecordFromRun({
@@ -465,7 +508,7 @@ export async function runArmBatch(
     await appendPrediction(opts.outDir, arm, prediction);
     return null;
   });
-  return { predPath, healthAborts, backoffWaits };
+  return { predPath, healthAborts, backoffWaits, stopped };
 }
 
 /**

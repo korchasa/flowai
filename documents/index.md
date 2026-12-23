@@ -22,6 +22,8 @@ Agent-maintained navigation aggregator across all linkable artifacts (FR / SDS /
 - [REF:fr:atom-push | FR-ATOM-PUSH] — Git push atom — push (non-force, upstream-safe, no-auto-PR) — [x]
 - [REF:fr:atom-push.ci-await | FR-ATOM-PUSH.CI-AWAIT] — Push atom awaits CI declared in AGENTS.md and invokes investigate on failure — [x]
 - [REF:fr:bench-swe-ide | FR-BENCH-SWE.IDE] — Claude Code (`claude-sonnet-5-5`) is the default IDE under test in the SWE-rebench benchmark and codex stays selectable; both arms share one IDE, bridge and isolated home. — [x]
+- [REF:fr:bench-swe-spend | FR-BENCH-SWE.SPEND] — Claude bench sessions run without unused tools and auto memory, with a chosen cache lifetime, and a flowai run without generated skills is refused. — [x]
+- [REF:fr:bench-swe-stop | FR-BENCH-SWE.STOP] — The `stop-rule` command decides by a rule fixed beforehand whether the next flowai repetition is worth running. — [x]
 - [REF:fr:cicd | FR-CICD] — CI/CD pipeline follows supply-chain security and least-privilege practices — [x]
 - [REF:fr:cmd-exec | FR-CMD-EXEC] — Executable workflows for common development tasks via chat commands — [ ]
 - [REF:fr:component | FR-COMPONENT] — Component Coverage — [ ]
