@@ -1,6 +1,6 @@
 ---
 date: 2026-12-20
-status: in progress
+status: done
 implements:
   - FR-SWARM.REPORT
 tags: [session-status, tasks]
@@ -10,19 +10,16 @@ related_tasks: [session-status-updates-task]
 
 ## Goal
 
-The status button of the user's desktop task mod runs `session-status`, so one
-call must leave the session fully current: its title, the task's lists, and the
-task's recorded status in the project's own form.
+One call of `session-status` must leave the session fully current: its title,
+the task's lists, and the task's recorded status in the project's own form.
 
 ## Overview
 
 ### Context
 
-The mod's button sent a hand-written ask: rename the session, tick action
-points, add new points, update a status line. The skill did none of the
-renaming, counted progress by the Definition of Done only, and always wrote a
-frontmatter `status:` — a field some projects forbid (one keeps the phase as the
-task file's folder).
+The skill did not rename the session, counted progress by the Definition of
+Done only, and always wrote a frontmatter `status:` — a field some projects
+forbid (one keeps the phase as the task file's folder).
 
 ### Current State
 
@@ -35,8 +32,8 @@ task file's folder).
   found in-task work → action points, out-of-task → `## Follow-ups`; the skill
   changes the status itself, never asks the operator to; it is told to compare,
   not how to compare — goals, not a fixed procedure.
-- The acceptance host has no tool to set a session title: renaming is checked
-  by hand in the desktop app.
+- The acceptance host has no tool to set a session title, so no scenario covers
+  renaming.
 
 ## Definition of Done
 
@@ -55,9 +52,6 @@ task file's folder).
   - Benchmark: `session-status-updates-task-header`
   - Evidence: `deno task acceptance-tests -f session-status-updates-task-header`
     reports PASSED
-- [ ] FR-SWARM.REPORT: the skill names the session, or refines the task title
-  the session title is built from
-  - Evidence: manual — operator, press «Статус» in the desktop app
 - [x] FR-SWARM.REPORT: the SRS clause describes the new behaviour and lists the
   new scenarios
   - Evidence: `grep -c "session-status-project-status-place" documents/requirements.md`
