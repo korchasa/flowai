@@ -1707,6 +1707,15 @@ Rules:
   - [x] **FR-CICD.JOBS Job separation**: Pipeline split into `check` (read-only) and `release` (write) jobs. `release` depends on `check` success.
   - [x] **FR-CICD.DENO-VERSION No pinned Deno version**: any Deno 2.x runs the project. Both CI `setup-deno` steps install the newest stable 2.x (`deno-version: v2.x`), and `deno task check` does not look at the running version. Why: Homebrew upgrades the local Deno on its own, and an exact pin stopped every local check until the pin was bumped by hand (user decision 2026-12-23). Accepted cost: `deno.lock` content depends on the Deno version that writes it, so when CI and the machine run different versions, a dependency bump can fail FR-CICD.INTEGRITY. Acceptance: `grep -c 'deno-version: v2.x' .github/workflows/ci.yml` = 2.
 
+### FR-LEAK-GUARD: Work Data and Secrets Stay out of the Public Repository [ANC:fr:leak-guard]
+
+- **Description:** This repository is public, so nothing that identifies the maintainer's work or another private project enters it: no paths, repository, company, environment or colleague names, ticket or session ids, quotations, keys or tokens. Two git hooks enforce it on the maintainer's machine with gitleaks. `pre-commit` checks the staged changes; `pre-push` checks the files and messages of every commit no remote has yet. A match stops the action and names the file and line with the text itself redacted. A check that cannot run (no rule file, no gitleaks) stops the action too. The rules live in `.gitleaks.toml` in the main checkout, which is gitignored, because the list of forbidden words is itself work data; both hooks refuse to let that file into git.
+- **Rationale:** an audit of 2026-12-23 found ticket ids, environment names, session ids, internal paths and quotations of a private work project in seven published documents. GitHub's push protection recognises key formats only, and CI runs after publication. User decision of the same day: the check runs as git hooks and its settings stay out of git.
+- **Scenario:** Maintainer or an agent commits a task note that names a work environment → the commit is refused with the file and line; the note is reworded in general terms and committed.
+- **Limits:** the hooks know only the listed words, are installed by hand per clone, and do not see text entered on GitHub itself. The rule in `AGENTS.md` ("The repository is public") covers what the list misses.
+- **Acceptance:** `deno test -A scripts/git-hooks_test.ts` (missing rules or gitleaks block; the rule file cannot be committed; work data blocks a commit, also from a linked worktree; a push is blocked by a file or a message of an unpushed commit; published history does not block). The cases that scan need gitleaks and are reported as ignored where it is not installed, as on the CI runner.
+- **Status:** [x]
+
 ### FR-REVIEW-SPLIT: Responsibility Separation: Review vs Commit [ANC:fr:review-split]
 
 - **Description:** Clear separation of concerns between `review` and `commit`:

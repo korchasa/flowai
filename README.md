@@ -369,6 +369,12 @@ cd flowai
 deno task check
 ```
 
+**Leak guard (maintainers).** The repository is public, so two git hooks refuse a commit or push that carries a secret or a word from a private list. Put the list into `.gitleaks.toml` in the repository root ([gitleaks](https://github.com/gitleaks/gitleaks) format, starting with `[extend]` and `useDefault = true`); the file is gitignored and must never be committed. Then install gitleaks (`brew install gitleaks`) and the hooks:
+
+```sh
+install -m 755 scripts/git-hooks/pre-commit scripts/git-hooks/pre-push "$(git rev-parse --git-path hooks)"
+```
+
 Dev-only skills and agents live in `.claude/skills/` and `.claude/agents/` (tracked in git). Framework skills/agents are installed by flowai from bundled source.
 
 **Composite SKILL.md files are gitignored build artefacts.** Source of truth is `framework/composites.yaml` (manifest) + `framework/atoms/*.md` (parametrized step bodies) + `framework/composites/*.md` (wrappers). Every consumer (`deno task check`, `deno task acceptance-tests`, `deno task build-plugins`) regenerates SKILL.md from source via `--write` before reading — so the rendered output is always current and there is no tracked rendered copy that can drift. The 8 generated paths are listed in `.gitignore`; the generator's `checkGitignoreParity` fails the build if that list goes out of sync with `--list-targets`. Generator inputs are kept out of the distributed tree, which `scripts/check-pack-refs.ts --leakage` verifies on every `deno task check`. See `framework/AGENTS.md § Composite Skill Authoring` for the canon rules.

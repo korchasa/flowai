@@ -1,3 +1,7 @@
+# Private word list of the leak guard (FR-LEAK-GUARD). The list is itself work
+# data: never track it.
+/.gitleaks.toml
+
 .DS_Store
 .vscode
 skeleton.md

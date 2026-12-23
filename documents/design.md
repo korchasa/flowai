@@ -739,6 +739,14 @@ graph TD
 - **Learning handshake:** `learning-mode` leaves exactly one open `TODO(human)` marker at a time, written into the code before the request is sent, and stops after the request. `default-mode` names an open marker and finishes it only when the user asks for that.
 - **Source text:** behaviour taken from the Claude Code 2.1.346 output-style prompts, restated in the project's own words; no prompt text is copied (the marketplace is public).
 
+### 3.28 Leak Guard — FR-LEAK-GUARD (`scripts/git-hooks/`) [ANC:sds:3-28]
+
+- **Purpose:** Realize [REF:fr:leak-guard | FR-LEAK-GUARD] — stop work data and secrets before they reach the public repository.
+- **Components:** `scripts/git-hooks/pre-commit` and `scripts/git-hooks/pre-push`, POSIX shell, copied into the clone's hooks directory by the command in README "Development Setup". A copy, not `core.hooksPath` on the tracked directory, because a worktree on an older branch has no such directory and would run no hook. After changing a hook, install it again.
+- **Rule file:** `.gitleaks.toml` in the main checkout, found through `git rev-parse --git-common-dir`, so all linked worktrees share it. It extends the built-in gitleaks rules with the private word list. gitleaks skips its own rule file by default, so both hooks look for that file by name.
+- **pre-commit:** `gitleaks git --staged` over the index.
+- **pre-push:** for each pushed ref, the commits reachable from it and from no remote-tracking branch (`<sha> --not --remotes`): `gitleaks git` over their diffs, then `gitleaks stdin` over their messages. It repeats the first check because automatic merges, rebases and earlier commits skip `pre-commit`; it scans each commit, not the final state, because text removed by a later commit is published all the same. Published commits are left out: a refusal cannot unpublish them.
+
 ## 4. Data and Storage
 
 - File-based storage only. No database. Entities: Skill (Name, Content, Path), Agent (Name, Prompt, Capabilities).

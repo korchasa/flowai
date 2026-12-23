@@ -1,0 +1,47 @@
+#!/bin/sh
+# [REF:fr:leak-guard | FR-LEAK-GUARD] Refuse a push whose new commits hold a secret or work
+# data, in a file or in a commit message. It repeats the pre-commit check because
+# merges, rebases and commits made before the hook was installed skip that one.
+# stdin, one line per ref: <local ref> <local sha> <remote ref> <remote sha>
+set -eu
+
+config="$(cd "$(git rev-parse --git-common-dir)/.." && pwd -P)/.gitleaks.toml"
+
+if [ ! -f "$config" ]; then
+  echo "leak guard: $config is missing, so the push was not checked. Restore the file (README, Development Setup)." >&2
+  exit 1
+fi
+if ! command -v gitleaks >/dev/null; then
+  echo "leak guard: gitleaks is not in PATH, so the push was not checked. Install it: brew install gitleaks" >&2
+  exit 1
+fi
+
+failed=0
+while read -r local_ref local_sha _remote_ref _remote_sha; do
+  case "$local_sha" in *[!0]*) ;; *) continue ;; esac # all zeros: the ref is being deleted
+
+  # Only commits that no remote has yet: published history cannot be unpublished by a refusal.
+  range="$local_sha --not --remotes"
+  # shellcheck disable=SC2086 # the range is several arguments
+  [ -n "$(git rev-list -n 1 $range)" ] || continue
+
+  # shellcheck disable=SC2086
+  if [ -n "$(git log --format= --name-only --diff-filter=ACMR $range -- ':(top,glob)**/.gitleaks.toml')" ]; then
+    echo "leak guard: a commit of $local_ref adds .gitleaks.toml. It lists work data and must stay out of git." >&2
+    failed=1
+  fi
+  if ! gitleaks git --no-banner --log-level=warn --verbose --redact=100 --config "$config" --log-opts="$range" .; then
+    echo "leak guard: a commit of $local_ref holds a secret or work data at the places above." >&2
+    failed=1
+  fi
+  # shellcheck disable=SC2086
+  if ! git log --format='%H%n%B' $range | gitleaks stdin --no-banner --log-level=warn --verbose --redact=100 --config "$config"; then
+    echo "leak guard: a commit message of $local_ref holds a secret or work data (line numbers count from the newest message)." >&2
+    failed=1
+  fi
+done
+
+if [ "$failed" -ne 0 ]; then
+  echo "leak guard: nothing was pushed. Reword the text, amend the unpushed commits and push again." >&2
+  exit 1
+fi
