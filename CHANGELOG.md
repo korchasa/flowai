@@ -2,6 +2,25 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.16.27](https://github.com/korchasa/flowai/compare/v0.16.26...v0.16.27) (2026-12-23)
+
+
+### Features
+
+* **bench:** run Claude campaigns at the asked effort and for less ([a18aa19](https://github.com/korchasa/flowai/commit/a18aa19a542df7de85d8f376a822666ca363776b))
+
+
+### Agent Changes
+
+* **acceptance-tests-all:** find every scenario in parallel mode ([f636665](https://github.com/korchasa/flowai/commit/f6366656da253e039c07be1a08702a69f22e0641))
+* **framework:** generate skills before a single test in a worktree ([8b33bab](https://github.com/korchasa/flowai/commit/8b33bab1955c603c874baede872612c5abc980ba))
+
+
+### Documentation
+
+* **research:** fifteen ways to cut the SWE-rebench campaign cost ([1b026d3](https://github.com/korchasa/flowai/commit/1b026d3ef38b432e451217a10be8642fd2d46667))
+* **tasks:** drop the desktop task mod from task files ([07773d1](https://github.com/korchasa/flowai/commit/07773d1b33df827ae86d1f0d2f87bdef853ea3c2))
+
 ### [0.16.26](https://github.com/korchasa/flowai/compare/v0.16.25...v0.16.26) (2026-12-23)
 
 
