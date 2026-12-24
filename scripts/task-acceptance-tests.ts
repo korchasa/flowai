@@ -23,9 +23,11 @@ import { closeJudgeSessions } from "./acceptance-tests/lib/judge_transport.ts";
 import {
   acquireBenchmarkLock,
   parseAndValidateArgs,
+  parseIds,
 } from "./acceptance-tests/lib/acceptance_cli.ts";
 import {
-  discoverScenarios,
+  discoverScenariosWithFailures,
+  importFailureLines,
   selectScenarios,
 } from "./acceptance-tests/lib/acceptance_discovery.ts";
 import { precheckCache } from "./acceptance-tests/lib/acceptance_cache_precheck.ts";
@@ -72,16 +74,38 @@ async function main() {
   const args = parseAndValidateArgs();
   const setup = buildRuntimeSetup(args, config);
 
-  const lockName = (args.lock as string) || "benchmarks.lock";
-  const lockFile = join(Deno.cwd(), "acceptance-tests", lockName);
-  await acquireBenchmarkLock(lockFile);
-
-  const allScenarios = await discoverScenarios();
+  const { scenarios: allScenarios, importFailures } =
+    await discoverScenariosWithFailures();
+  // A module that does not import has no id: it is in no selection, no batch
+  // and no summary. Name it before anything runs and again at the end, and
+  // fail the sweep, so a partial set never reads as a full pass.
+  const notLoaded = importFailureLines(importFailures, Deno.cwd());
+  const printNotLoaded = () => {
+    if (notLoaded.length === 0) return;
+    console.error(
+      `\n--- ${notLoaded.length} SCENARIO MODULE(S) NOT LOADED — their scenarios did not run ---`,
+    );
+    for (const line of notLoaded) console.error(`  ${line}`);
+  };
   const scenariosToRun = selectScenarios(
     allScenarios,
     setup.filter,
     setup.skillOverride,
+    parseIds(args.ids as string | undefined),
   );
+
+  // --list: the ids this invocation would run, for a caller that splits the
+  // set into batches. One source of discovery for the runner and its callers.
+  if (args.list) {
+    for (const s of scenariosToRun) console.log(s.id);
+    printNotLoaded();
+    Deno.exit(notLoaded.length > 0 ? 1 : 0);
+  }
+  printNotLoaded();
+
+  const lockName = (args.lock as string) || "benchmarks.lock";
+  const lockFile = join(Deno.cwd(), "acceptance-tests", lockName);
+  await acquireBenchmarkLock(lockFile);
 
   printRunHeader(setup, scenariosToRun.length);
 
@@ -119,6 +143,7 @@ async function main() {
   await closeJudgeSessions();
 
   await updateLatestSymlink(runDir);
+  printNotLoaded();
   finalizeRun(
     ctx.results,
     scenariosToRun,
@@ -126,6 +151,7 @@ async function main() {
     runDir,
     cache.cacheCheckMissed,
   );
+  if (notLoaded.length > 0) Deno.exit(1);
 }
 
 if (import.meta.main) {

@@ -15,6 +15,8 @@ Usage: deno task bench [options]
 
 Options:
   -f, --filter <string>        Filter scenarios by ID (substring match)
+  --ids <id,id,...>            Run exactly these scenario IDs (an unknown ID is an error)
+  --list                       Print the IDs of the selected scenarios, one per line, and exit
   -m, --model <string>         Agent model to use (default: ${defaultAgentModel})
   -i, --ide <string>           IDE adapter to use (${
     SUPPORTED_IDES.join(", ")
@@ -37,6 +39,7 @@ export function parseAndValidateArgs(): Args {
   const args = parse(Deno.args, {
     string: [
       "filter",
+      "ids",
       "runs",
       "model",
       "ide",
@@ -46,6 +49,7 @@ export function parseAndValidateArgs(): Args {
     ],
     boolean: [
       "help",
+      "list",
       "no-cache",
       "refresh-cache",
       "cache-check",
@@ -91,6 +95,11 @@ export function parseAndValidateArgs(): Args {
   if (args.help) {
     printHelp("<per IDE>");
     Deno.exit(0);
+  }
+
+  if (args.ids !== undefined && args.filter !== undefined) {
+    console.error("--ids and --filter are mutually exclusive.");
+    Deno.exit(1);
   }
 
   if (args._.length > 0) {
@@ -167,4 +176,10 @@ export async function acquireBenchmarkLock(lockFile: string): Promise<void> {
     cleanup();
     Deno.exit(143);
   });
+}
+
+/** The exact scenario ids of `--ids a,b,c`, or `undefined` when the flag is absent. */
+export function parseIds(raw: string | undefined): string[] | undefined {
+  if (raw === undefined) return undefined;
+  return raw.split(",").map((id) => id.trim()).filter((id) => id !== "");
 }

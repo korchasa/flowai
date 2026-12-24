@@ -12,6 +12,11 @@
  * lands, this gate keeps the repo from regressing.
  */
 import { dirname, isAbsolute, join, relative, resolve } from "@std/path";
+import {
+  listUntrackedFiles,
+  partitionByTracking,
+  untrackedBlock,
+} from "./git-tracking.ts";
 
 /** A GFM markdown link extracted from a code comment. */
 export type CommentLink = {
@@ -321,46 +326,54 @@ if (import.meta.main) {
   const root = Deno.cwd();
   const srsContent = await Deno.readTextFile("documents/requirements.md");
   const srsIds = extractFrIdsFromSrs(srsContent);
+  // implements [REF:fr:maint.untracked | FR-MAINT.UNTRACKED]: a finding in a
+  // file git does not track is reported apart and does not fail the check.
+  const untrackedFiles = await listUntrackedFiles(root);
+  const untrackedLines: string[] = [];
 
-  const { links, legacy } = await scanCodeFiles(root);
+  const { links, legacy: allLegacy } = await scanCodeFiles(root);
 
   let hasErrors = false;
 
   // 1. Legacy `// FR-<ID>` shortcuts — block.
-  if (legacy.length > 0) {
+  const legacyFix = (l: LegacyFrRef) =>
+    `${l.file}:${l.line}: \`// ${l.id}\` → ` +
+    `\`// implements [${l.id}](${
+      relative(dirname(l.file), "documents/requirements.md")
+    }#${l.id.toLowerCase()}-…)\``;
+  const legacy = partitionByTracking(allLegacy, (l) => l.file, untrackedFiles);
+  untrackedLines.push(...legacy.untracked.map(legacyFix));
+  if (legacy.gating.length > 0) {
     console.error(
-      `\n${legacy.length} legacy \`// FR-<ID>\` shortcut(s) — migrate to GFM links:`,
+      `\n${legacy.gating.length} legacy \`// FR-<ID>\` shortcut(s) — migrate to GFM links:`,
     );
-    for (const l of legacy) {
-      console.error(
-        `  ${l.file}:${l.line}: \`// ${l.id}\` → ` +
-          `\`// implements [${l.id}](${
-            relative(dirname(l.file), "documents/requirements.md")
-          }#${l.id.toLowerCase()}-…)\``,
-      );
-    }
+    for (const l of legacy.gating) console.error(`  ${legacyFix(l)}`);
     hasErrors = true;
   }
 
   // 2. GFM links in code comments — validate resolution.
-  const broken: BrokenLink[] = [];
+  const allBroken: BrokenLink[] = [];
   for (const link of links) {
     const result = await validateLink(link, root);
-    if (result) broken.push(result);
+    if (result) allBroken.push(result);
   }
-  if (broken.length > 0) {
+  const broken = partitionByTracking(allBroken, (b) => b.file, untrackedFiles);
+  untrackedLines.push(
+    ...broken.untracked.map((b) => `${b.file}:${b.line}: ${b.reason}`),
+  );
+  if (broken.gating.length > 0) {
     console.error(
-      `\n${broken.length} broken doc link(s) in code comments:`,
+      `\n${broken.gating.length} broken doc link(s) in code comments:`,
     );
-    for (const b of broken) {
+    for (const b of broken.gating) {
       console.error(`  ${b.file}:${b.line}: ${b.reason}`);
     }
     hasErrors = true;
   }
 
-  if (legacy.length === 0 && broken.length === 0) {
+  if (legacy.gating.length === 0 && broken.gating.length === 0) {
     console.log(
-      `All ${links.length} comment doc-link(s) resolve. ` +
+      `All ${links.length - allBroken.length} comment doc-link(s) resolve. ` +
         `0 legacy \`// FR-<ID>\` shortcuts.`,
     );
   }
@@ -368,23 +381,38 @@ if (import.meta.main) {
   // 3. Task-frontmatter `implements:` references — must be in SRS.
   const taskRefs = await scanTaskRefs(join(root, "documents", "tasks"));
   if (taskRefs.length > 0) {
-    const invalid = validateTaskRefs(srsIds, taskRefs);
-    if (invalid.length > 0) {
+    const invalid = partitionByTracking(
+      validateTaskRefs(srsIds, taskRefs),
+      (t) => t.file,
+      untrackedFiles,
+    );
+    untrackedLines.push(
+      ...invalid.untracked.map((t) =>
+        `${t.file}: implements ${t.id} not in SRS`
+      ),
+    );
+    if (invalid.gating.length > 0) {
       console.error("");
-      for (const t of invalid) {
+      for (const t of invalid.gating) {
         console.error(
           `[traceability] ${t.file}: implements ${t.id} not in SRS`,
         );
       }
       console.error(
-        `\n${invalid.length} invalid task implements reference(s).`,
+        `\n${invalid.gating.length} invalid task implements reference(s).`,
       );
       hasErrors = true;
     } else {
       console.log(
-        `All ${taskRefs.length} task implements reference(s) match SRS.`,
+        `All ${
+          taskRefs.length - invalid.untracked.length
+        } task implements reference(s) match SRS.`,
       );
     }
+  }
+
+  for (const line of untrackedBlock("traceability", untrackedLines)) {
+    console.error(line);
   }
 
   if (hasErrors) Deno.exit(1);
