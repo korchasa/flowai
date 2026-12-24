@@ -9,7 +9,11 @@
  * click. A path is useful there only when it is a link whose target exists.
  * The hook reads `last_assistant_message`, extracts every token the answer
  * presents as a path — a Markdown link target or an inline code span — and
- * checks each against the disk, relative to the session `cwd`:
+ * checks each against the disk, relative to the session root. That root is
+ * `CLAUDE_PROJECT_DIR`, the folder the app resolves a clicked link from, and
+ * not the payload `cwd`, which follows the shell after a `cd`. A link target
+ * is a URL, so its percent-escapes (`%20`, UTF-8 bytes) are decoded first.
+ * Four kinds of finding:
  *
  *   - unopenable   — a link the desktop app does not open: a target (absolute,
  *                    or relative and climbing out with `..`) outside the
@@ -166,6 +170,16 @@ export function normalise(token: string, spaced = false): string | null {
   return t;
 }
 
+/** Decode the percent-escapes of a link target; a malformed escape leaves the target as written. */
+function decodePercent(path: string): string {
+  if (!path.includes("%")) return path;
+  try {
+    return decodeURIComponent(path);
+  } catch {
+    return path;
+  }
+}
+
 /** Every path the answer claims: link targets first, then code spans outside links. */
 export function extractCandidates(text: string): Candidate[] {
   const stripped = stripQuotedRegions(text);
@@ -175,8 +189,9 @@ export function extractCandidates(text: string): Candidate[] {
     let target = (spaced ? m[2] : m[3]).trim();
     const isFileUrl = target.startsWith(FILE_URL_PREFIX);
     if (isFileUrl) target = target.slice(FILE_URL_PREFIX.length);
-    const path = normalise(target, spaced);
-    if (!path) continue;
+    const written = normalise(target, spaced);
+    if (!written) continue;
+    const path = decodePercent(written);
     out.push(
       isFileUrl
         ? { form: "link", raw: m[0], path, scheme: "file" }
@@ -304,26 +319,36 @@ function within(path: string, root: string): boolean {
   return rel === "" || (!rel.startsWith("..") && !isAbsolute(rel));
 }
 
-/** True when the desktop app will not open the link `c`, resolved from `root`, in a session rooted at `sessionRoot`. */
-function unopenable(c: Candidate, root: string, sessionRoot: string): boolean {
+/** True when the desktop app will not open the link `c` in a session rooted at `root`. */
+function unopenable(c: Candidate, root: string): boolean {
   if (c.scheme !== undefined || c.path.startsWith("~")) return true;
   const abs = isAbsolute(c.path) ? c.path : join(root, c.path);
-  return !within(abs, sessionRoot) && !grantedByApp(abs);
+  return !within(abs, root) && !grantedByApp(abs);
 }
 
 /**
- * Check every claimed path in `text` against the tree rooted at `root` (the
- * shell directory); `sessionRoot` decides which links the app opens.
+ * Check every claimed path in `text` against the tree rooted at `root`, the
+ * session root: the app resolves a relative link from there, so the hook does
+ * too. `shellDir` is where the shell stands; it only adds a hint for a path
+ * that was written from it.
  */
 export async function analyzeAnswer(
   text: string,
   root: string,
-  sessionRoot: string = root,
+  shellDir: string = root,
 ): Promise<Finding[]> {
   let entries: string[] | null = null;
   const lookup = async (path: string): Promise<string[]> => {
     entries ??= treeEntries(await listTreeFiles(root));
-    return entries.filter((e) => e === path || e.endsWith(`/${path}`)).sort();
+    const found = entries.filter((e) => e === path || e.endsWith(`/${path}`))
+      .sort();
+    // A path written from the shell directory after a `cd` names its file exactly, and the index misses it when git ignores that directory.
+    const fromShell = join(shellDir, path);
+    if (shellDir !== root && within(fromShell, root) && exists(fromShell)) {
+      const rel = relative(root, fromShell) + (path.endsWith("/") ? "/" : "");
+      return [rel, ...found.filter((e) => e !== rel)];
+    }
+    return found;
   };
 
   const findings: Finding[] = [];
@@ -340,7 +365,7 @@ export async function analyzeAnswer(
   };
 
   for (const c of extractCandidates(text)) {
-    if (unopenable(c, root, sessionRoot)) {
+    if (unopenable(c, root)) {
       // A path the app would not open belongs in backticks: flag it as a link, never ask to link it.
       if (c.form === "link") report(c, "unopenable", c.path, []);
       continue;
@@ -448,12 +473,14 @@ if (import.meta.main) {
     ) as StopHookInput;
     const message = input.last_assistant_message ?? "";
     if (input.stop_hook_active !== true && message.length > 0) {
-      const root = input.cwd && input.cwd.length > 0 ? input.cwd : Deno.cwd();
+      const shellDir = input.cwd && input.cwd.length > 0
+        ? input.cwd
+        : Deno.cwd();
       // A host that sets no CLAUDE_PROJECT_DIR keeps the shell directory as the session root.
-      const sessionRoot = Deno.env.get("CLAUDE_PROJECT_DIR") || root;
+      const root = Deno.env.get("CLAUDE_PROJECT_DIR") || shellDir;
       const decision = decide(
         input,
-        await analyzeAnswer(message, root, sessionRoot),
+        await analyzeAnswer(message, root, shellDir),
       );
       if (decision.block) {
         console.log(

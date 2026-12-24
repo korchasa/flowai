@@ -218,8 +218,80 @@ Deno.test("only-links-the-app-opens-pass", async () => {
 Deno.test("the-session-root-not-the-shell-directory-decides-what-opens", async () => {
   await withTree(async (root) => {
     const shell = join(root, "src", "area");
-    const findings = await analyzeAnswer(`[a](${root}/docs/a.md)`, shell, root);
+    const findings = await analyzeAnswer(`[a](${root}/docs/a.md)`, root, shell);
     assertEquals(kinds(findings), []);
+  });
+});
+
+// The app resolves a relative link from the session root wherever the shell has moved with `cd`.
+Deno.test("relative-paths-resolve-from-the-session-root-after-a-cd", async () => {
+  await withTree(async (root) => {
+    const shell = join(root, "src");
+    assertEquals(
+      kinds(await analyzeAnswer("see [a](docs/a.md)", root, shell)),
+      [],
+      "a link written from the session root",
+    );
+    const findings = await analyzeAnswer("see [b](area/b.ts)", root, shell);
+    assertEquals(
+      kinds(findings),
+      ["broken-link:area/b.ts"],
+      "a link that resolves only from the shell directory",
+    );
+    assertEquals(findings[0].matches, ["src/area/b.ts"]);
+  });
+});
+
+Deno.test("a-link-written-from-the-shell-directory-gets-its-root-path-as-the-hint", async () => {
+  await withTree(async (root) => {
+    // A clone git ignores is absent from the tree index, so only the shell directory can name the file.
+    await git(root, "init", "-q");
+    await Deno.writeTextFile(join(root, ".gitignore"), "clones/\n");
+    await Deno.mkdir(join(root, "clones", "other", "lib"), { recursive: true });
+    await Deno.writeTextFile(
+      join(root, "clones", "other", "lib", "c.ts"),
+      "x\n",
+    );
+    const shell = join(root, "clones", "other");
+    const findings = await analyzeAnswer("see [c](lib/c.ts)", root, shell);
+    assertEquals(kinds(findings), ["broken-link:lib/c.ts"]);
+    assertEquals(findings[0].matches, ["clones/other/lib/c.ts"]);
+  });
+});
+
+// A Markdown link target is a URL: `%20` is a space and `%D0%BA` a Cyrillic letter, and the app opens the decoded path.
+Deno.test("percent-encoded-link-target-is-decoded-before-the-check", async () => {
+  await withTree(async (root) => {
+    await Deno.mkdir(join(root, "sub dir"));
+    await Deno.writeTextFile(join(root, "sub dir", "b.md"), "x\n");
+    await Deno.writeTextFile(join(root, "docs", "качество воздуха.md"), "x\n");
+    const cyrillic = encodeURIComponent("качество воздуха.md");
+    const notes =
+      "/Users/x/Library/Application%20Support/Claude/side-session-notes/local_1/n.md";
+    const cases: [string, string, string[]][] = [
+      ["a space in a relative link", "[b](sub%20dir/b.md:3)", []],
+      ["a space in an absolute link", `[b](${root}/sub%20dir/b.md)`, []],
+      ["a Cyrillic name", `[к](docs/${cyrillic})`, []],
+      [
+        "a missing file is reported under its decoded name",
+        "[n](docs/no%20file.md)",
+        [
+          "broken-link:docs/no file.md",
+        ],
+      ],
+      // Decoded, the path lies in a folder the app grants, so it is checked for existence, not refused as outside.
+      ["a granted folder with an encoded space", `[n](${notes})`, [
+        "broken-link:/Users/x/Library/Application Support/Claude/side-session-notes/local_1/n.md",
+      ]],
+      ["a malformed escape is kept as written", "[m](docs/100%zz.md)", [
+        "broken-link:docs/100%zz.md",
+      ]],
+      // A code span is literal text, not a URL.
+      ["a code span is not decoded", "`sub%20dir/b.md`", []],
+    ];
+    for (const [name, text, want] of cases) {
+      assertEquals(kinds(await analyzeAnswer(text, root)), want, name);
+    }
   });
 });
 
@@ -432,6 +504,29 @@ Deno.test("main-takes-the-session-root-from-the-host", async () => {
       !parsed.reason.includes("docs/a.md"),
       `the link into the session root was reported:\n${parsed.reason}`,
     );
+  });
+});
+
+Deno.test("main-resolves-relative-paths-from-the-session-root-after-a-cd", async () => {
+  await withTree(async (root) => {
+    const shell = join(root, "src");
+    assertEquals(
+      await runHook({
+        cwd: shell,
+        last_assistant_message: "See [a](docs/a.md).",
+      }, root),
+      "",
+      "a link written from the session root was blocked",
+    );
+    const stdout = await runHook({
+      cwd: shell,
+      last_assistant_message: "See [b](area/b.ts).",
+    }, root);
+    assert(
+      stdout !== "",
+      "a link that resolves only from the shell directory passed",
+    );
+    assertStringIncludes(JSON.parse(stdout).reason, "`src/area/b.ts`");
   });
 });
 
