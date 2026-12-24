@@ -274,3 +274,52 @@ Deno.test("sharedInputsHash: moves with the framework and the runner, not with a
     await Deno.remove(root, { recursive: true });
   }
 });
+
+Deno.test("sandbox git: the branch is main whatever the host's default branch is", async () => {
+  // A scenario's setup() pushes and compares against `main`. `git init` names
+  // the first branch after the host's `init.defaultBranch`, so on a machine
+  // where that is not `main` (a stock Linux CI runner) such a scenario could
+  // not start. The host default is replaced here through GIT_CONFIG_GLOBAL in
+  // a child process, so the other tests of this run keep their git config.
+  const libDir = new URL(".", import.meta.url);
+  const repoRoot = new URL("../../../", import.meta.url).pathname;
+  const tmp = await Deno.makeTempDir({ prefix: "preflight-gitconfig-" });
+  try {
+    const gitConfig = join(tmp, "gitconfig");
+    await Deno.writeTextFile(
+      gitConfig,
+      "[init]\n\tdefaultBranch = trunk\n[user]\n\tname = probe\n\temail = probe@example.com\n",
+    );
+    const code = `
+      import { preflightScenario } from "${
+      new URL("preflight.ts", libDir).href
+    }";
+      import { createAdapter } from "${
+      new URL("adapters/mod.ts", libDir).href
+    }";
+      const failure = await preflightScenario({
+        id: "branch", name: "branch", userQuery: "q", checklist: [],
+        sandboxState: { commits: [], expectedOutcome: "" },
+        agentsTemplateVars: { PROJECT_NAME: "Preflight" }, pack: "core",
+        setup: async (path) => {
+          const out = await new Deno.Command("git", { args: ["symbolic-ref", "--short", "HEAD"], cwd: path }).output();
+          console.log("BRANCH=" + new TextDecoder().decode(out.stdout).trim());
+        },
+      }, createAdapter("claude"));
+      console.log("FAILURE=" + failure);
+    `;
+    const out = await new Deno.Command(Deno.execPath(), {
+      args: ["eval", code],
+      cwd: repoRoot,
+      env: { GIT_CONFIG_GLOBAL: gitConfig },
+      stdout: "piped",
+      stderr: "piped",
+    }).output();
+    const stdout = new TextDecoder().decode(out.stdout);
+    assert(out.success, new TextDecoder().decode(out.stderr));
+    assertStringIncludes(stdout, "FAILURE=null");
+    assertStringIncludes(stdout, "BRANCH=main");
+  } finally {
+    await Deno.remove(tmp, { recursive: true });
+  }
+});

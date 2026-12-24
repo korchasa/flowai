@@ -16,11 +16,12 @@ tags: [acceptance-tests, check, parallel-sessions]
 2. [x] Add the agent-free scenario start-up check to `deno task check` — 2026-12-24: `scripts/check-scenario-setup.ts`, 313 scenarios / 669 sandboxes pass on the current tree
 3. [x] Report findings in untracked files as a warning block in `check-traceability`, `check-task-format`, `check-salp` — 2026-12-24: `scripts/git-tracking.ts`, end-to-end tests in a real repository
 4. [x] Make a scenario module that does not load fail the run by name; add `--list` and `--ids` to the runner — 2026-12-24
-5. [ ] Point the parallel mode of the `acceptance-tests-all` dev skill at `--list` / `--ids` and have it compare the count of results with the count of ids (waits for the owner's yes: a project skill is changed only on one)
-6. [ ] Choose how failures are classified and re-run (assignee: the owner; variants presented 2026-12-24)
-7. [ ] Implement the classification of failures and the re-run command under TDD
-8. [ ] Run the re-run command on a real failed scenario and record what it printed
-9. [ ] Update FR-ACCEPT.TRIAGE and its SDS section; run `deno task check`
+5. [x] Make the sandbox branch independent of the host's git default — 2026-12-24: the first CI run of the start-up check failed 33 scenarios on a runner whose default branch is `master`; `initSandboxGit` now runs `git init -b main`, one scenario's bare remote does the same, and the check passes locally with `init.defaultBranch = master`
+6. [ ] Point the parallel mode of the `acceptance-tests-all` dev skill at `--list` / `--ids` and have it compare the count of results with the count of ids (waits for the owner's yes: a project skill is changed only on one)
+7. [ ] Choose how failures are classified and re-run (assignee: the owner; variants presented 2026-12-24)
+8. [ ] Implement the classification of failures and the re-run command under TDD
+9. [ ] Run the re-run command on a real failed scenario and record what it printed
+10. [ ] Update FR-ACCEPT.TRIAGE and its SDS section; run `deno task check`
 
 ## Goal
 
