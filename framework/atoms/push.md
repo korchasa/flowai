@@ -71,7 +71,7 @@ Push the current branch to its remote with a safety contract that reflects flowa
 
 6. **Await CI** (FR-ATOM-PUSH.CI-AWAIT) — every stop in this step ends the atom: step 7 does not run after it.
    - Read AGENTS.md `## CI/CD` section.
-     - **Absent**: output `No CI declared in AGENTS.md — skipping CI await.` and continue to step 7 (`{{TERMINATION}}`).
+     - **Absent**: output `No CI declared in AGENTS.md — skipping CI await.` and continue to step 7.
      - **Malformed** (missing either `Provider:` or `Status command:`): stop with `## CI/CD section is malformed — required keys: Provider, Status command. Found: <list of present keys>.` Do not fall back silently.
      - **Well-formed**: continue.
    - **Resolve tunables** (optional keys in `## CI/CD`):
@@ -98,7 +98,7 @@ Push the current branch to its remote with a safety contract that reflects flowa
         `CI failed for commit $SHA on branch <CURRENT>. Run URL: <URL or "not available">. Failed-job logs (truncated to 12 KB):\n<LOGS or "not available">\nDiagnose the root cause in a temporary git worktree of $SHA (git worktree add <scratch dir> $SHA), not in the current working tree, and remove that worktree when done. Do not apply a fix; report findings.`
      5. After `investigate` returns its report, stop: the push succeeded but the build is broken, and the user owns the remediation decision.
 
-7. **{{TERMINATION}}**
+{{TERMINATION}}
 
 </step_by_step>
 

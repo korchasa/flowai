@@ -278,10 +278,59 @@ export function parseAtomSource(
   }
   // Normalise: collapse runs of blank lines left behind by branch removal.
   const body = bodyRaw.replace(/\n{3,}/g, "\n\n").trimStart();
+  validatePlaceholderPlacement(body, params, sourcePath);
   // Re-stringify frontmatter — deterministic key order matters; rely on a
   // canonical layout (alphabetical, with `name`/`description`/`kind` first).
   const frontmatterYaml = stringifyAtomFrontmatter(fmParsed);
   return { frontmatterYaml, frontmatter: fmParsed, body, params };
+}
+
+/**
+ * A branch that spans several lines is a block: it brings its own list marker,
+ * emphasis and sub-bullets. Its placeholder must therefore be the only thing
+ * on its line. Wrapped in a marker of its own (`6. **{{X}}**`) it renders a
+ * step numbered twice; quoted inside a sentence it pastes the whole block
+ * into that sentence. Checked for every choice, not only the rendered one.
+ */
+function validatePlaceholderPlacement(
+  body: string,
+  params: ParsedAtom["params"],
+  sourcePath: string,
+): void {
+  for (const line of body.split("\n")) {
+    for (const m of line.matchAll(/\{\{([A-Z][A-Z0-9_]*)\}\}/g)) {
+      const spec = params.get(m[1]);
+      if (!spec || line.trim() === m[0]) continue;
+      const block = spec.choices.find((c) =>
+        spec.branches.get(c)!.includes("\n")
+      );
+      if (block !== undefined) {
+        throw new Error(
+          `[generate-skill-composites] ${sourcePath}: placeholder ${
+            m[0]
+          } sits inside the line "${
+            line.trim().slice(0, 80)
+          }", but its branch '${block}' spans several lines; put the placeholder on a line of its own`,
+        );
+      }
+    }
+  }
+}
+
+/**
+ * Rejects a rendered list item whose text opens with a second list number
+ * (`7. **7. **Hand off`), the mark of a numbered branch substituted into a
+ * numbered line.
+ */
+function validateStepNumbering(id: string, body: string, target: string): void {
+  const m = body.match(/^[ \t]*\d+\.[ \t]+(?:\*\*)?[ \t]*\d+\.[ \t].*$/m);
+  if (m) {
+    throw new Error(
+      `[generate-skill-composites] '${id}' (${target}): step numbered twice: "${
+        m[0].trim().slice(0, 80)
+      }"`,
+    );
+  }
 }
 
 const FRONTMATTER_PRIORITY_KEYS = [
@@ -395,6 +444,7 @@ export function validateAtomCanon(
       `[generate-skill-composites] atom '${id}' (${target}): expected exactly 1 <step_by_step> block, found ${stepCount}`,
     );
   }
+  validateStepNumbering(id, body, target);
   const lineCount = body.split("\n").length;
   if (lineCount > ATOM_MAX_LINES) {
     throw new Error(
@@ -601,6 +651,7 @@ export function validateCompositeCanon(
       );
     }
   }
+  validateStepNumbering(id, body, target);
   const lineCount = body.split("\n").length;
   if (lineCount > SKILL_MAX_LINES) {
     throw new Error(

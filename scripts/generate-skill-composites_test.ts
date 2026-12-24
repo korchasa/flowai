@@ -424,3 +424,108 @@ Deno.test("renderAll: an atom without a target yields no standalone skill", asyn
   };
   assertEquals(await renderAll(manifest), []);
 });
+
+// --- Placeholder placement + doubled step numbers ---
+
+const BLOCK_BRANCH_ATOM = `---
+name: sample
+description: Sample atom for tests.
+kind: command
+_params:
+  TERMINATION:
+    choices: [TOTAL_STOP, HAND_OFF_TO_NEXT]
+    default: TOTAL_STOP
+---
+
+# Sample
+
+<step_by_step>
+1. Step one.
+__PLACEHOLDER_LINE__
+</step_by_step>
+
+<param-branch name="TERMINATION" value="TOTAL_STOP">
+2. **TOTAL STOP**
+   - Report and stop.
+</param-branch>
+
+<param-branch name="TERMINATION" value="HAND_OFF_TO_NEXT">
+2. **Hand off to the next phase**
+   - Continue.
+</param-branch>
+`;
+
+Deno.test("parseAtomSource: rejects a multi-line branch substituted inside a line", () => {
+  // implements [REF:fr:skill-compose | FR-SKILL-COMPOSE]
+  // The branch already carries its own list marker and emphasis; wrapping the
+  // placeholder in another marker renders `2. **2. **TOTAL STOP**`.
+  for (
+    const line of [
+      "2. **{{TERMINATION}}**",
+      "   - Skip ahead to step 2 (`{{TERMINATION}}`).",
+    ]
+  ) {
+    const source = BLOCK_BRANCH_ATOM.replace("__PLACEHOLDER_LINE__", line);
+    try {
+      parseAtomSource(source, "framework/atoms/sample.md");
+      throw new Error("expected throw");
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : String(e);
+      assertStringIncludes(msg, "{{TERMINATION}}");
+      assertStringIncludes(msg, "on a line of its own");
+    }
+  }
+});
+
+Deno.test("parseAtomSource: accepts a multi-line branch on a line of its own", () => {
+  const source = BLOCK_BRANCH_ATOM.replace(
+    "__PLACEHOLDER_LINE__",
+    "{{TERMINATION}}",
+  );
+  const parsed = parseAtomSource(source, "framework/atoms/sample.md");
+  const rendered = substituteParams(
+    parsed.body,
+    parsed.params,
+    {},
+    "framework/atoms/sample.md",
+  );
+  assertStringIncludes(rendered, "\n2. **TOTAL STOP**\n   - Report and stop.");
+});
+
+Deno.test("validateAtomCanon: rejects a step numbered twice", () => {
+  // implements [REF:fr:skill-compose | FR-SKILL-COMPOSE]
+  for (
+    const line of ["6. **6. **TOTAL STOP**", "7. 7. **Hand off**"]
+  ) {
+    const body = `<step_by_step>\n1. One.\n${line}\n</step_by_step>`;
+    try {
+      validateAtomCanon("x", body, "x/SKILL.md");
+      throw new Error("expected throw");
+    } catch (e) {
+      assertStringIncludes(
+        e instanceof Error ? e.message : String(e),
+        "step numbered twice",
+      );
+    }
+  }
+  // A decimal inside a bold step title is not a second number.
+  validateAtomCanon(
+    "x",
+    "<step_by_step>\n1. **2.5 hours** is the cap.\n</step_by_step>",
+    "x/SKILL.md",
+  );
+});
+
+Deno.test("renderAll: no real target carries a step numbered twice", async () => {
+  // implements [REF:fr:skill-compose | FR-SKILL-COMPOSE]
+  const rendered = await renderAll(await loadManifest());
+  const doubled: string[] = [];
+  for (const r of rendered) {
+    for (const [i, line] of r.body.split("\n").entries()) {
+      if (/^[ \t]*\d+\.[ \t]+(?:\*\*)?[ \t]*\d+\.[ \t]/.test(line)) {
+        doubled.push(`${r.target}:${i + 1}: ${line.slice(0, 60)}`);
+      }
+    }
+  }
+  assertEquals(doubled, []);
+});
