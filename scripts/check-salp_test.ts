@@ -280,3 +280,27 @@ Deno.test("hook-strips-non-reference-context-like-the-validator", () => {
     );
   }
 });
+
+Deno.test("untracked-file-is-read-last-so-it-takes-the-duplicate-anchor-finding", async () => {
+  await withTempDir(async (dir) => {
+    await writeFile(dir, "untracked.md", "[ANC:fr:one]\n");
+    await writeFile(dir, "tracked.md", "[ANC:fr:one]\n");
+    // The untracked file is listed first: without the reordering the tracked
+    // original would be reported as the duplicate.
+    const base = {
+      rootDir: dir,
+      patterns: ["untracked.md", "tracked.md"],
+      enforceNoLegacy: false,
+    };
+    const plain = findingsOfKind(
+      await collectFindings(base),
+      "duplicate-anchor",
+    );
+    assertEquals(plain.map((f) => f.file), ["tracked.md"]);
+    const aware = findingsOfKind(
+      await collectFindings({ ...base, untracked: new Set(["untracked.md"]) }),
+      "duplicate-anchor",
+    );
+    assertEquals(aware.map((f) => f.file), ["untracked.md"]);
+  });
+});

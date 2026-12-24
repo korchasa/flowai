@@ -247,7 +247,7 @@ export function composeSandboxAgentsMd(
 }
 
 /** Copy fixtures + framework + sandbox CLAUDE.md note + AGENTS.md template. */
-async function prepareSandboxFiles(
+export async function prepareSandboxFiles(
   sandboxPath: string,
   scenario: BenchmarkScenario,
   adapter: AgentAdapter,
