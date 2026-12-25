@@ -25,6 +25,7 @@ Options:
   -s, --skill-override <name>  Override skill name in filtered scenarios (A/B testing)
   -p, --parallel <number>      Max concurrent scenarios (default: 1, sequential)
   --lock <string>              Custom lock file name (default: acceptance-tests.lock)
+  --run-dir <path>             Write this run to the given new directory and leave runs/latest alone
   --no-cache                   Bypass the committed result cache (no read, no write)
   --refresh-cache              Always run; overwrite cache on success
   --cache-check                Exit non-zero on any cache miss (CI gate)
@@ -45,6 +46,7 @@ export function parseAndValidateArgs(): Args {
       "ide",
       "parallel",
       "lock",
+      "run-dir",
       "skill-override",
     ],
     boolean: [
