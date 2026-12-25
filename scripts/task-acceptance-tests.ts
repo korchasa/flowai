@@ -13,11 +13,12 @@
  *   - acceptance_discovery.ts      — scenario discovery + filter/override
  *   - acceptance_cache_precheck.ts — pre-run cache lookup + post-run cache write
  *   - acceptance_runtime.ts        — runtime setup, run-dir, task scheduler
+ *   - verdicts.ts, triage.ts       — verdict journal, failures split by cause
  *   - acceptance_report.ts         — summary table, pass-rate block, finalizeRun
  *
  * Usage: deno task acceptance-tests [-f filter] [-m model] [-i ide] [-n runs]
  */
-import { join } from "@std/path";
+import { join, resolve } from "@std/path";
 import { loadConfig } from "./acceptance-tests/lib/llm.ts";
 import { closeJudgeSessions } from "./acceptance-tests/lib/judge_transport.ts";
 import {
@@ -46,6 +47,16 @@ import {
   printSummaryTable,
   printTokenCost,
 } from "./acceptance-tests/lib/acceptance_report.ts";
+import {
+  journalPath,
+  readVerdicts,
+  RESULTS_FILE,
+} from "./acceptance-tests/lib/verdicts.ts";
+import {
+  causeLines,
+  causesFromJournal,
+  resolveBase,
+} from "./acceptance-tests/lib/triage.ts";
 
 // implements [REF:fr:skill-compose | FR-SKILL-COMPOSE]
 // Generated SKILL.md files are gitignored build artefacts. The runner copies
@@ -65,6 +76,22 @@ async function regenerateCompositeSkills(): Promise<void> {
         new TextDecoder().decode(stderr),
     );
   }
+}
+
+/** The causes the journal already decides; the triage command decides the rest. */
+async function printFailureCauses(runDir: string): Promise<void> {
+  const base = await resolveBase(Deno.cwd(), "origin/main");
+  const lines = causeLines(
+    causesFromJournal(
+      await readVerdicts(join(runDir, RESULTS_FILE)),
+      await readVerdicts(journalPath()),
+      base?.sha,
+    ),
+    `deno task acceptance-triage --run ${runDir}`,
+  );
+  if (lines.length === 0) return;
+  console.log("\n--- FAILURES BY CAUSE ---");
+  for (const line of lines) console.log(line);
 }
 
 /** Parses CLI args, discovers scenarios, runs benchmarks, and prints summary report. */
@@ -109,12 +136,12 @@ async function main() {
 
   printRunHeader(setup, scenariosToRun.length);
 
-  const { runDir, tracer } = await createRunDir();
+  const wantedRunDir = args["run-dir"] as string | undefined;
+  const { runDir, tracer } = await createRunDir({
+    runDir: wantedRunDir && resolve(wantedRunDir),
+  });
 
-  const ideCliVersion = !setup.cacheFlags.noCache &&
-      (setup.runs === 1 || setup.cacheFlags.cacheWithRuns)
-    ? await setup.adapter.cliVersion()
-    : "";
+  const ideCliVersion = await setup.adapter.cliVersion();
   const cache = await precheckCache(
     scenariosToRun,
     setup.cacheFlags,
@@ -125,7 +152,13 @@ async function main() {
     { agentEffort: setup.agentEffort, judge: setup.judgeConfig },
   );
 
-  const { ctx, tasks } = buildExecutionContext(cache, setup, runDir, tracer);
+  const { ctx, tasks } = buildExecutionContext(
+    cache,
+    setup,
+    runDir,
+    tracer,
+    { journalPath: journalPath(), ideCliVersion },
+  );
 
   await runTasks(tasks, setup.parallel, ctx);
 
@@ -142,7 +175,8 @@ async function main() {
   // close them before the report or the process never exits.
   await closeJudgeSessions();
 
-  await updateLatestSymlink(runDir);
+  if (!wantedRunDir) await updateLatestSymlink(runDir);
+  await printFailureCauses(runDir);
   printNotLoaded();
   finalizeRun(
     ctx.results,

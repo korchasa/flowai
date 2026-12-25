@@ -878,8 +878,17 @@ Note: FR-DIST.MAPPING defines cross-IDE resource mapping; open questions need us
 - **Desc:** The result of an acceptance run MUST separate four kinds of failure: new on this branch, failing on the base commit as well, unstable (passes on some repeats of the same tree), and infrastructure or judge fault (FR-ACCEPT.INFRA-ABORT). A command MUST re-run the failed scenarios on the base commit and several times on the branch to decide between the first three.
 - **Rationale:** A review of this project's own sweeps: a full run of 203 scenarios took about 95 minutes and none of its 13 failures was a regression of the change under test (judge errors, a hook of the framework leaving a lock file in the sandbox, one scenario red on the main branch, one environment fault, model variance); three broad runs of one to two hours each ended with 11 of 60, 4 of 53 and 4 of 43 failures, none caused by the change. Telling these apart took a session of its own each time.
 - **Tasks:** [acceptance-triage-and-untracked](tasks/2026/12/acceptance-triage-and-untracked.md)
-- **Acceptance:** `deno test` of the triage module (to be authored after the design choice recorded in the task file).
-- **Status:** [ ]
+- **Causes.** The four causes and the evidence each needs:
+  - *New on this branch*: at least two measured runs of the same tree failed, none passed, and the scenario passed on the base commit or does not exist there. One failure is not enough: it may be the unstable kind.
+  - *Fails on the base commit as well*: every measured run on the branch failed and a run on the base commit failed.
+  - *Unstable*: runs with identical inputs (the content hash of FR-ACCEPT-CACHE) gave both verdicts. This outranks a failing base.
+  - *Infrastructure or judge fault*: no run was measured. The command prints the line that re-runs such scenarios and does not run it.
+  - Two more outcomes are reported as they are: *not decided yet*, and *passes now* when the inputs changed since the sweep.
+- **Journal.** Every finished run appends its verdict, failures included, to the run's `results.jsonl` and to the local, gitignored `acceptance-tests/cache/verdicts.jsonl`. What the journal already decides is not run again (`--fresh` ignores it).
+- **No automatic re-run.** The sweep prints the causes the journal decides and the command for the rest; it re-runs nothing itself (FR-ACCEPT.INFRA-ABORT, "No retry"). The owner chose a separate command with a journal over a sweep that re-runs its own failures (2026-12-26).
+- **Limits.** The base commit is run once, so a scenario that is unstable there can read as new or as failing on the base. An edit to the runner changes the content hash of every scenario, so older entries stop counting. The journal lives in one checkout. A base commit from before the journal is refused, because its runner leaves no verdicts to read.
+- **Acceptance:** `deno test -A scripts/acceptance-tests/lib/triage_test.ts scripts/acceptance-tests/lib/verdicts_test.ts scripts/acceptance-tests/lib/acceptance_runtime_test.ts` (every cause from its evidence; repeats on the branch and one run in a base worktree of a real git repository, with the worktree removed afterwards; recorded verdicts reused; a runner without verdicts is an error; every run leaves its line in both files).
+- **Status:** [x]
 
 ### FR-EXP: Experiments Subsystem (RELOCATED) [ANC:fr:exp]
 

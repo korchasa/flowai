@@ -1,6 +1,6 @@
 ---
 date: 2026-12-24
-status: in progress
+status: done
 implements:
   - FR-ACCEPT.PREFLIGHT
   - FR-ACCEPT.SELECTION
@@ -17,11 +17,11 @@ tags: [acceptance-tests, check, parallel-sessions]
 3. [x] Report findings in untracked files as a warning block in `check-traceability`, `check-task-format`, `check-salp` — 2026-12-24: `scripts/git-tracking.ts`, end-to-end tests in a real repository
 4. [x] Make a scenario module that does not load fail the run by name; add `--list` and `--ids` to the runner — 2026-12-24
 5. [x] Make the sandbox branch independent of the host's git default — 2026-12-24: the first CI run of the start-up check failed 33 scenarios on a runner whose default branch is `master`; `initSandboxGit` now runs `git init -b main`, one scenario's bare remote does the same, and the check passes locally with `init.defaultBranch = master`
-6. [ ] Point the parallel mode of the `acceptance-tests-all` dev skill at `--list` / `--ids` and have it compare the count of results with the count of ids (waits for the owner's yes: a project skill is changed only on one)
-7. [ ] Choose how failures are classified and re-run (assignee: the owner; variants presented 2026-12-24)
-8. [ ] Implement the classification of failures and the re-run command under TDD
-9. [ ] Run the re-run command on a real failed scenario and record what it printed
-10. [ ] Update FR-ACCEPT.TRIAGE and its SDS section; run `deno task check`
+6. [x] Point the parallel mode of the `acceptance-tests-all` dev skill at `--list` / `--ids` and have it compare the count of results with the count of ids — 2026-12-26: the owner agreed; both copies changed, `--list` prints 313 ids
+7. [x] Choose how failures are classified and re-run — 2026-12-26: the owner chose the separate command with a journal of verdicts, and kept the git index as the line for findings in foreign files
+8. [x] Implement the classification of failures and the re-run command under TDD — 2026-12-26: `triage.ts`, `verdicts.ts`, `task-acceptance-triage.ts`
+9. [x] Run the re-run command on a real failed scenario and record what it printed — 2026-12-26, live agent and judge on the claude arm, defects planted in a scratch worktree: a skill broken on the branch only → new (branch 0/4, base 1/1); one broken on the base too → fails on the base (0/4, 0/1); a query that failed once and then passed under one hash → unstable (3/4), and a second call decided it with no run; an invalid token → infrastructure fault. 22 s for eight runs of two short scenarios
+10. [x] Update FR-ACCEPT.TRIAGE and its SDS section; run `deno task check` — 2026-12-26: SDS §3.4.11, check green
 
 ## Goal
 
@@ -59,12 +59,12 @@ A review of this project's own development sessions showed where the time goes. 
 - [x] FR-ACCEPT.SELECTION: a module that does not load fails the run by name; `--list` and `--ids` work on the real tree — 2026-12-24: tests pass; `--list` printed 313 ids, `--ids commit-auto-docs` one id, an unknown id stopped the run
   - Test: `scripts/acceptance-tests/lib/acceptance_discovery_test.ts::selectScenarios: an id that names no scenario is an error, not a silent gap`
   - Evidence: `deno test -A scripts/acceptance-tests/lib/acceptance_discovery_test.ts` and `deno task acceptance-tests --list | wc -l`
-- [ ] FR-ACCEPT.TRIAGE: the run's result splits failures into new on the branch, failing on the base commit, unstable, and infrastructure or judge fault; a command re-runs the failed scenarios on the base commit and several times on the branch
-  - Test: to be authored with the module
-  - Evidence: the triage module's `deno test` and one live re-run of a failed scenario
-- [ ] FR-ACCEPT.SELECTION: the parallel mode of the dev skill takes its ids from `--list`, runs batches with `--ids`, and reports a count mismatch
+- [x] FR-ACCEPT.TRIAGE: the run's result splits failures into new on the branch, failing on the base commit, unstable, and infrastructure or judge fault; a command re-runs the failed scenarios on the base commit and several times on the branch — 2026-12-26: tests pass; all four causes seen in live runs (action point 9)
+  - Test: `scripts/acceptance-tests/lib/triage_test.ts::triageFailures: repeats on the branch, one run on the base, base verdict remembered`
+  - Evidence: `deno test -A scripts/acceptance-tests/lib/triage_test.ts scripts/acceptance-tests/lib/verdicts_test.ts scripts/acceptance-tests/lib/acceptance_runtime_test.ts`
+- [x] FR-ACCEPT.SELECTION: the parallel mode of the dev skill takes its ids from `--list`, runs batches with `--ids`, and reports a count mismatch — 2026-12-26: the two commands below pass; the parallel mode itself was not run
   - Evidence: `grep -c -- '--list' .claude/skills/acceptance-tests-all/SKILL.md` gives at least 1 and `diff .claude/skills/acceptance-tests-all/SKILL.md .agents/skills/acceptance-tests-all/SKILL.md` is empty
-- [ ] `deno task check` passes with every change in place
+- [x] `deno task check` passes with every change in place — 2026-12-26: exit 0, 1061 and 116 tests passed, 0 failed
   - Evidence: `env -u AUTO_INSTALL_PLUGINS deno task check > check.log 2>&1` ends with exit 0 and `0 failed`
 
 ## Solution
@@ -72,4 +72,4 @@ A review of this project's own development sessions showed where the time goes. 
 1. Scenario start-up check. `preflight.ts` calls the runner's own `prepareSandboxFiles` and `initSandboxGit` in a temp sandbox and stops there. Every startable scenario is built on the default arm; one with its own `setup()` on every other configured arm too. A pass is recorded under content hashes in the gitignored `acceptance-tests/cache/preflight.json`, so an unchanged tree costs about a second. `discoverScenariosWithFailures` returns modules that failed to import.
 2. Untracked files. `git-tracking.ts` lists files that are neither in the index nor ignored; the three checks print findings in them as a warning block and exit on the rest. The line is the index, because git cannot tell another session's untracked file from this session's unstaged one, and CI has neither.
 3. Selection. The runner names modules that did not load and exits 1; `--list` prints ids; `--ids` selects exact ids and rejects unknown ones. The dev skill's parallel mode moves to these once the owner agrees.
-4. Failure classification and the re-run command: the variant the owner picks is written here before implementation starts.
+4. Failure classification: a separate command plus a journal of verdicts (chosen by the owner on 2026-12-26). The runner appends every verdict with the content hash of its inputs to the run dir and to a local journal, and after a sweep prints the causes the journal already decides. `deno task acceptance-triage` decides the rest: repeats on the branch, then one run on the base commit in a temporary worktree for what failed every repeat. Base verdicts are remembered by commit. The runner itself still re-runs nothing.
