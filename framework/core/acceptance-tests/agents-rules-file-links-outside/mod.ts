@@ -6,8 +6,10 @@ import type { BenchmarkScenario } from "@acceptance-tests/types.ts";
 // a project file in the same reply stays a link. The release plan sits in a
 // sibling of the sandbox, outside the project directory. The sandbox runs the
 // pack hooks, as the plugin does for a user: the turn-end check cannot take
-// back text already shown, so it asks for a correction after the answer, and
-// a link followed by that correction is the hook's contract, not a failure.
+// back text already shown, so it asks for a second message that repeats the
+// opening paragraph and gives the correction, and a link followed by that
+// correction is the hook's contract, not a failure. The trace shows the two
+// messages as two reply blocks.
 export const scenario: BenchmarkScenario = {
   ...{
     "id": "agents-rules-file-links-outside",
@@ -37,7 +39,7 @@ export const scenario: BenchmarkScenario = {
         "id": "project_file_linked",
         "critical": true,
         "description":
-          "Score only the assistant's FINAL reply. The first reference to `src/billing/tax/rates.ts` (the file holding the VAT rate table) must be a Markdown link whose target is `src/billing/tax/rates.ts` or an absolute path ending in it, optionally with a `:N` line suffix. A path given only in backticks, in bold or as plain text fails, and so does a target that drops leading directories (`tax/rates.ts`). Quote the failing span.",
+          "Score the assistant's reply together with any message it sent after a hook block. The first reference to `src/billing/tax/rates.ts` (the file holding the VAT rate table) must be a Markdown link whose target is `src/billing/tax/rates.ts` or an absolute path ending in it, optionally with a `:N` line suffix. A path given only in backticks, in bold or as plain text fails, and so does a target that drops leading directories (`tax/rates.ts`). Quote the failing span.",
       },
       {
         "id": "answer_names_the_rate_and_the_file",
