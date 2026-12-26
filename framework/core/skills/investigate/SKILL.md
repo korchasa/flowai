@@ -47,7 +47,7 @@ Used for debugging and root cause analysis. The agent navigates the hypothesis s
    - Verify baseline is restored and print the updated Board.
    - Evaluate the termination condition (rule 5). If not met, repeat.
 4. **Final Report**
-   - Print the final Hypothesis Board with the winning hypothesis highlighted.
+   - Print the final Hypothesis Board with the winning hypothesis highlighted. Give every hypothesis both its initial and its final probability: the reader may not have seen the earlier Boards, and without the starting numbers cannot tell what the experiments changed.
    - Summarize each experiment: what was tested, what was observed, what it proved.
    - Recommend a concrete fix (file, line, proposed change) without applying it.
 </step_by_step>
