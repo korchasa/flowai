@@ -85,7 +85,7 @@ Run this BEFORE anything else. Each signature below was paid for once.
   rss test passed as noise for months, and its cause was deterministic.
 - **Several primitives go red in one sweep.** Before reading their texts, compare
   `effort`, `version` and the model in the raw sessions of the last green run and
-  the first red one: on 2026-12-24 the runner began to impose `medium` on skills
+  the first red one: from 2026-12-23 to 12-26 the runner imposed `medium` on skills
   that declare `high`, and two rounds of rewording moved nothing. Read a probe's
   setting from its live session too — one edited codex's key and ran at `medium`.
 - **The turn ends while a dispatched subagent is still running.** The ACP loop

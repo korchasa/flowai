@@ -43,7 +43,7 @@ export const CODEX_NO_ASYNC_QUESTIONS =
 
 /**
  * Thinking budget for the claude models that take one (Haiku 4.5; on models
- * with adaptive reasoning the level in `claudeEffortLevelEnv` decides).
+ * with adaptive reasoning the level in `agentSessionMeta` decides).
  *
  * `@agentclientprotocol/claude-agent-acp` reads `MAX_THINKING_TOKENS` and
  * translates it into the SDK's `thinking` option: `0` disables thinking, any
@@ -66,7 +66,7 @@ export const CLAUDE_THINKING_BUDGET: Readonly<Record<string, number>> = {
 
 /**
  * Claude's thinking budget for a pinned reasoning effort. The SWE-rebench
- * runner calls it too, so the effort level lives in `claudeEffortLevelEnv`.
+ * runner calls it too, so the effort level lives in `agentSessionMeta`.
  *
  * Throws on an unknown effort rather than falling back to a default: a silent
  * fallback would report an effort the run never used, and the cache key records
@@ -84,18 +84,34 @@ export function claudeAgentEnv(effort: string): Record<string, string> {
 }
 
 /**
- * Claude's effort level, in the variable Claude Code reads.
+ * Empties the variable that would outrank every declared effort.
  *
- * Sonnet 5 and later always use adaptive reasoning and ignore the thinking
- * budget, so without this variable the CLI runs at its own default whatever
- * `agent_effort` says. The variable outranks the `effort:` of skills and
- * subagents: every call of the session runs at the configured level.
+ * `CLAUDE_CODE_EFFORT_LEVEL` overrides the `effort:` of skills and subagents,
+ * so a skill declaring `high` would be measured at the config's level. The level
+ * travels in the session options instead (`agentSessionMeta`), and the variable
+ * is set empty, which reads as absent, to keep a value exported in the launching
+ * shell from leaking in.
  *
- * `none` has no level of its own; `unset` makes the CLI send no level and
- * keeps a value exported in the launching shell from leaking in.
+ * `none` has no level of its own; `unset` makes the CLI send no level at all.
  */
 export function claudeEffortLevelEnv(effort: string): Record<string, string> {
-  return { CLAUDE_CODE_EFFORT_LEVEL: effort === "none" ? "unset" : effort };
+  return { CLAUDE_CODE_EFFORT_LEVEL: effort === "none" ? "unset" : "" };
+}
+
+/**
+ * `_meta` of `session/new`: the SESSION's effort level on the claude arm. A
+ * skill or subagent that declares its own level keeps it, as it does for a user.
+ *
+ * Sonnet 5 and later always use adaptive reasoning and ignore the thinking
+ * budget, so without this option the CLI runs at its own default whatever
+ * `agent_effort` says.
+ */
+export function agentSessionMeta(
+  ide: string,
+  effort: string,
+): Record<string, unknown> | undefined {
+  if (ide !== "claude" || effort === "none") return undefined;
+  return { claudeCode: { options: { effort } } };
 }
 
 /**
@@ -103,9 +119,9 @@ export function claudeEffortLevelEnv(effort: string): Record<string, string> {
  *
  * Codex takes both through `CODEX_CONFIG`, together with the instruction to
  * ask in the reply (`CODEX_NO_ASYNC_QUESTIONS`); claude takes the model through
- * `ANTHROPIC_MODEL` (set by `AcpAgent`) and the effort through
- * `CLAUDE_CODE_EFFORT_LEVEL` plus the thinking budget here. Cursor and opencode
- * expose no effort knob, so their env is passed through untouched.
+ * `ANTHROPIC_MODEL` (set by `AcpAgent`), the thinking budget here and the effort
+ * level through `agentSessionMeta`. Cursor and opencode expose no effort knob,
+ * so their env is passed through untouched.
  */
 export function agentLaunchEnv(opts: {
   ide: string;

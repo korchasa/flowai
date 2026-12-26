@@ -1,6 +1,7 @@
 import { assertEquals, assertThrows } from "@std/assert";
 import {
   agentLaunchEnv,
+  agentSessionMeta,
   CLAUDE_THINKING_BUDGET,
   claudeAgentEnv,
   codexAgentEnv,
@@ -73,10 +74,10 @@ Deno.test("agentLaunchEnv: a claude session carries MAX_THINKING_TOKENS on top o
   assertEquals(env.CODEX_CONFIG, undefined);
 });
 
-// Claude Code reads its level from `CLAUDE_CODE_EFFORT_LEVEL` only. Sonnet 5 and
-// later ignore the thinking budget, so without the variable every run recorded
-// the CLI's own default (`high`) under a config that said `medium`.
-Deno.test("agentLaunchEnv: a claude session carries the configured effort level", () => {
+// Until 2026-12-26 the level went into `CLAUDE_CODE_EFFORT_LEVEL`, which outranks
+// the `effort:` of skills and subagents: `ship` declares `high` and was measured
+// at the config's `medium`, an operating point no user of the skill gets.
+Deno.test("agentLaunchEnv: a claude session leaves the effort variable empty", () => {
   const launch = (effort: string) =>
     agentLaunchEnv({
       ide: "claude",
@@ -85,11 +86,26 @@ Deno.test("agentLaunchEnv: a claude session carries the configured effort level"
       base: { HOME: "/tmp/h", CLAUDE_CODE_EFFORT_LEVEL: "max" },
     });
   for (const effort of ["low", "medium", "high", "xhigh"]) {
-    assertEquals(launch(effort).CLAUDE_CODE_EFFORT_LEVEL, effort);
+    // Present and empty: a value exported in the launching shell must not leak.
+    assertEquals(launch(effort).CLAUDE_CODE_EFFORT_LEVEL, "");
   }
   // `none` is not a level the CLI knows; `unset` makes it send no level.
   assertEquals(launch("none").CLAUDE_CODE_EFFORT_LEVEL, "unset");
   assertThrows(() => launch("turbo"), Error, "turbo");
+});
+
+Deno.test("agentSessionMeta: a claude session carries the configured effort level", () => {
+  for (const effort of ["low", "medium", "high", "xhigh"]) {
+    assertEquals(agentSessionMeta("claude", effort), {
+      claudeCode: { options: { effort } },
+    });
+  }
+  assertEquals(agentSessionMeta("claude", "none"), undefined);
+});
+
+Deno.test("agentSessionMeta: other IDEs get no session options", () => {
+  assertEquals(agentSessionMeta("codex", "medium"), undefined);
+  assertEquals(agentSessionMeta("cursor", "medium"), undefined);
 });
 
 Deno.test("agentLaunchEnv: other IDEs get the adapter env untouched", () => {

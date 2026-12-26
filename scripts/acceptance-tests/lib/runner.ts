@@ -2,7 +2,7 @@ import { join } from "@std/path";
 import type { BenchmarkResult, BenchmarkScenario } from "./types.ts";
 import type { ChatCompletionFn, ModelConfig } from "./llm.ts";
 import { judgeTransportFor, prewarmJudgeSession } from "./judge_transport.ts";
-import { agentLaunchEnv } from "./agent_env.ts";
+import { agentLaunchEnv, agentSessionMeta } from "./agent_env.ts";
 import {
   type ClaudeJudgeHome,
   type CodexJudgeHome,
@@ -775,6 +775,7 @@ async function runAgentWithTimeout(
       effort: options.agentEffort,
       base: adapterEnv,
     }),
+    sessionMeta: agentSessionMeta(options.adapter.ide, options.agentEffort),
     mocks: scenario.mocks,
     name: scenario.skill ? `${scenario.skill}/${scenario.id}` : scenario.id,
   });
