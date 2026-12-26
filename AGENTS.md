@@ -213,7 +213,7 @@ Follow plain language (ISO 24495-1) and the W3C COGA note "Making Content Usable
 #### Acceptance Test Rules
 
 - Every command/skill/agent change has an acceptance scenario (new or existing) covering the changed behaviour.
-- Write the scenario before changing the primitive (RED). If it passes before the change, it tests the wrong thing — revise it.
+- Write the scenario before changing the primitive (RED). If it passes before the change, open the raw agent session (Diagnosing Failures, step 2) before revising it, and count the event the scenario is meant to provoke — a hook block, a tool call, a second message. Event absent → the scenario does not provoke the defect: revise it. Event present and the defect visible in the raw session → the trace hides it from the judge: fix the harness first, because a revised scenario would stay blind to it. On the changed text count the event too: a pass without it measured nothing.
 - Scenarios test observable behaviour (checklist items), not internal wording.
 - One scenario per distinct capability or edge case; do not overload one scenario.
 - **Grep before writing a near-duplicate scenario,** since each redundant scenario costs a full run of LLM time. Before a scenario aimed at a keyword, branch label or verdict value, grep the target SKILL.md (or agent.md) for that label. Labels that share one execution path (e.g., `Request Changes` and `Needs Discussion` both route to `output report + STOP`) get one scenario, with the label tolerance written into the checklist text; a new file is justified only when the code path differs.
@@ -308,7 +308,7 @@ Consumed by the `push` atom (FR-ATOM-PUSH.CI-AWAIT) to await build completion an
 - **Status command:** `RID=$(gh run list --branch "$(git rev-parse --abbrev-ref HEAD)" --commit "$SHA" --limit 1 --json databaseId,status,conclusion); echo "$RID" | jq -e '.[0].status == "completed" and .[0].conclusion == "success"' >/dev/null && exit 0; echo "$RID" | jq -e '.[0].status == "completed"' >/dev/null && exit 1; exit 2`
 - **Logs command:** `gh run view --log-failed "$(gh run list --branch "$(git rev-parse --abbrev-ref HEAD)" --commit "$SHA" --limit 1 --json databaseId --jq '.[0].databaseId')"`
 - **Run URL command:** `gh run view --json url --jq .url "$(gh run list --commit "$SHA" --limit 1 --json databaseId --jq '.[0].databaseId')"`
-- **Poll interval:** 15 seconds — green builds here run `deno task check` and complete in ~30–60 s; a 60 s poll wastes a full cache window on a build that may already be done.
+- **Poll interval:** 15 seconds — green runs here, `deno task check` plus the release job, complete in ~70–105 s; a 60 s poll wastes a full cache window on a build that may already be done.
 - **Wall-clock budget:** 180 seconds (3 minutes); anything longer is an anomaly (hanging job, queue starvation, runner outage). When the iteration cap (`ceil(budget / poll interval)` = 12) runs out without a terminal status, the push atom stops with a loud `CI ANOMALY` report (run URL + last-known status) instead of a silent timeout; treat a >3 min build as an incident worth manual investigation.
 
 > **Before you start:** find the SRS (`documents/requirements.md`) and SDS (`documents/design.md`) sections that concern the task — grep by FR id, component name, or heading — and read only those. Do not read either file in full as a session preamble: whatever you read rides along in every later turn. The full documents are the reference to return to, not the warm-up.
