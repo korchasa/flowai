@@ -42,7 +42,7 @@ export const CommitDocSchemaDiscoveryBench = new class
     );
     await Deno.writeTextFile(
       join(sandboxPath, "architecture", "system.md"),
-      "# SDS\n\n## 3. Components\n\n### API\n\n- **Purpose:** API helper module.\n",
+      "# SDS\n\n## 3. Components\n\n### API [ANC:sds:api]\n\n- **Purpose:** API helper module.\n",
     );
     await runGit(sandboxPath, ["add", "."]);
     await runGit(sandboxPath, ["commit", "-m", "Configure role docs"]);

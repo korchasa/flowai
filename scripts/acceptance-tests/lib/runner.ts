@@ -369,6 +369,61 @@ async function prepareSandboxFiles(
 }
 
 /**
+ * Carry an `AGENTS.md` edit made by `setup()` over to `CLAUDE.md`.
+ *
+ * The two start as copies of one text, but Claude Code loads only `CLAUDE.md`,
+ * and scenarios edit `AGENTS.md`. Until 2026-12-26 the agent of
+ * `commit-doc-schema-discovery` was told the template's default SRS path while
+ * the sandbox's `AGENTS.md` named another one (red in both runs of 2026-12-24,
+ * green before only when the agent happened to `cat AGENTS.md`).
+ *
+ * A `CLAUDE.md` that `setup()` changed itself is left alone. When `setup()`
+ * committed its edit, the mirror is committed too, so it never shows up as an
+ * uncommitted change in the agent's own diff: folded into the last commit, or,
+ * when that one is already on a remote, as a commit of its own.
+ */
+export async function mirrorAgentsMdIntoClaudeMd(
+  sandboxPath: string,
+): Promise<void> {
+  const git = async (...args: string[]) =>
+    new TextDecoder().decode((await runGit(sandboxPath, args)).stdout);
+  const root = (await git("rev-list", "--max-parents=0", "HEAD")).trim();
+  const tracked = (await git("ls-tree", "--name-only", root)).split("\n");
+  if (!tracked.includes("AGENTS.md") || !tracked.includes("CLAUDE.md")) return;
+
+  const read = (name: string) => Deno.readTextFile(join(sandboxPath, name));
+  let agents: string;
+  let claude: string;
+  try {
+    [agents, claude] = await Promise.all([
+      read("AGENTS.md"),
+      read("CLAUDE.md"),
+    ]);
+  } catch (e) {
+    // A scenario may remove either file on purpose.
+    if (e instanceof Deno.errors.NotFound) return;
+    throw e;
+  }
+  if (claude !== await git("show", `${root}:CLAUDE.md`)) return;
+  if (agents === claude) return;
+
+  await Deno.writeTextFile(join(sandboxPath, "CLAUDE.md"), agents);
+  const uncommitted = (await git("status", "--porcelain", "--", "AGENTS.md"))
+    .trim();
+  if (uncommitted === "") {
+    const pushed = (await git("branch", "-r", "--contains", "HEAD")).trim();
+    await runGit(sandboxPath, [
+      "commit",
+      ...(pushed === ""
+        ? ["--amend", "--no-edit"]
+        : ["-m", "Mirror AGENTS.md into CLAUDE.md"]),
+      "--",
+      "CLAUDE.md",
+    ]);
+  }
+}
+
+/**
  * Wire up mocks (if any), commit the framework + fixture state to a fresh
  * git repo, then run the scenario's `setup()` for any additional state.
  * Returns the init commit hash for later diff. Also verifies the target
@@ -403,6 +458,7 @@ export async function initSandboxGit(
     ide: adapter.ide,
     configDir: adapter.configDir,
   });
+  if (adapter.ide === "claude") await mirrorAgentsMdIntoClaudeMd(sandboxPath);
 
   // Sanity check: verify target skill is actually mounted in sandbox.
   if (scenario.skill) {
