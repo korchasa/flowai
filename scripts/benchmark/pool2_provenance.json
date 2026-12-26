@@ -794,6 +794,11 @@
       "ide": "claude",
       "model": "claude-sonnet-5-5",
       "effort": "high"
+    },
+    "claude/claude-sonnet-5-5@medium": {
+      "ide": "claude",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium"
     }
   }
 }
