@@ -149,7 +149,8 @@ export function stripQuotedRegions(text: string): string {
 }
 
 /**
- * Reduce a token to a path, or null when the token is not a path claim.
+ * Reduce a link target to a path, or null when the target is not a local path. A target needs no slash: one without
+ * it names a file in the session root.
  * `spaced` is set for a link target written in <...>, the one form whose path may hold spaces.
  */
 export function normalise(token: string, spaced = false): string | null {
@@ -160,7 +161,8 @@ export function normalise(token: string, spaced = false): string | null {
   const hash = t.indexOf("#");
   if (hash >= 0) t = t.slice(0, hash);
   t = t.replace(LINE_SUFFIX_RE, "");
-  if (t === "" || t.includes(":") || !t.includes("/")) return null;
+  if (t === "" || t.includes(":")) return null;
+  // The extension is what tells a file from a word: `README.md` in the root is a file, `notes` or a commit hash is not.
   if (!t.endsWith("/") && !EXTENSION_RE.test(t)) return null;
   return t;
 }

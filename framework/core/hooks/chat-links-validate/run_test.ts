@@ -70,6 +70,14 @@ Deno.test("extract-counts-only-link-targets", () => {
     ["a directory in backticks is not a link", "see `src/area/`", []],
     ["bare prose is not a claim", "see docs/a.md", []],
     ["a slash in prose", "Slack/Jira/GitLab and reads/writes", []],
+    ["a file in the project root", "[r](README.md)", ["README.md"]],
+    ["a root file with a line suffix", "[r](README.md:3)", ["README.md"]],
+    ["a dotfile with an extension", "[e](.env.example)", [".env.example"]],
+    // Without a scheme the app reads it as a relative path too, so the link does not open.
+    ["a bare domain is a relative target", "[s](example.com)", ["example.com"]],
+    ["a word with no extension is not a file", "[n](notes)", []],
+    ["a commit hash is not a file", "[c](034166f)", []],
+    ["a session reference is not a path", "[s](#local_0a1b)", []],
     ["a directory ends with a slash", "[d](src/area/)", ["src/area/"]],
     ["a target with no extension is not a file", "[d](src/area)", []],
     ["a url is not a local path", "[x](https://example.com/a.md)", []],
@@ -345,6 +353,35 @@ Deno.test("extract-angle-bracket-link-target-is-a-claim", () => {
   assertEquals(pathsOf("[c](docs/my file.md) [t](<docs/{name}.md>)"), []);
 });
 
+// A target with no slash names a file in the session root: the app resolves it from there like any other relative link.
+Deno.test("a-link-to-a-root-file-is-checked-like-any-other", async () => {
+  await withTree(async (root) => {
+    await Deno.writeTextFile(join(root, "README.md"), "x\n");
+    await Deno.writeTextFile(join(root, "my notes.md"), "x\n");
+    const cases: [string, string, string[]][] = [
+      ["an existing root file", "[r](README.md:3)", []],
+      ["an existing root file with a space", "[n](my%20notes.md)", []],
+      ["a missing root file", "[n](NOTES.md)", ["broken-link:NOTES.md"]],
+      ["a file that lives in a subdirectory", "[a](a.md)", [
+        "broken-link:a.md",
+      ]],
+    ];
+    for (const [name, text, want] of cases) {
+      assertEquals(kinds(await analyzeAnswer(text, root)), want, name);
+    }
+    const deeper = await analyzeAnswer("[a](a.md)", root);
+    assertEquals(deeper[0].matches, ["docs/a.md"]);
+    // Written from the shell directory after a `cd`: the hint gives the path from the session root.
+    const fromShell = await analyzeAnswer(
+      "[b](b.ts)",
+      root,
+      join(root, "src", "area"),
+    );
+    assertEquals(kinds(fromShell), ["broken-link:b.ts"]);
+    assertEquals(fromShell[0].matches, ["src/area/b.ts"]);
+  });
+});
+
 Deno.test("broken-link-in-angle-brackets-is-reported", async () => {
   await withTree(async (root) => {
     const findings = await analyzeAnswer(
@@ -611,6 +648,26 @@ Deno.test("main-blocks-on-a-broken-link", async () => {
     const parsed = JSON.parse(stdout);
     assertEquals(parsed.decision, "block");
     assertStringIncludes(parsed.reason, "docs/missing.md");
+  });
+});
+
+Deno.test("main-blocks-on-a-broken-link-to-a-root-file", async () => {
+  await withTree(async (root) => {
+    await Deno.writeTextFile(join(root, "README.md"), "x\n");
+    assertEquals(
+      await runHook({
+        cwd: root,
+        last_assistant_message: "See [the readme](README.md).",
+      }, root),
+      "",
+      "a link to an existing root file was blocked",
+    );
+    const stdout = await runHook({
+      cwd: join(root, "docs"),
+      last_assistant_message: "See [a](a.md).",
+    }, root);
+    assert(stdout !== "", "a link that resolves only from the shell passed");
+    assertStringIncludes(JSON.parse(stdout).reason, "`docs/a.md`");
   });
 });
 
