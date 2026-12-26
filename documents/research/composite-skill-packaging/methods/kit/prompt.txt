@@ -1,0 +1,1 @@
+The low-stock report from docs/tasks/2026/10/low-stock-report.md is finished. My files are src/cli.ts, src/options.ts, src/format.ts, tests/cli_test.ts, tests/options_test.ts and tests/format_test.ts. I dropped `--min` outright instead of keeping it as an alias for `--threshold`, because only our own team types this command.

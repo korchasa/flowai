@@ -27,7 +27,7 @@ Whoever opens a flowai task file sees at once which actions are done and which a
 
 ### Context
 
-The operator's OpsBrain keeps a `## Action Points` section in every task file: a numbered checkbox list near the top; a closed item carries the date and what closed it; an item carried by someone else names who. The operator's global session-list rule mirrors Action Points first.
+A private project of the operator keeps a `## Action Points` section in every task file: a numbered checkbox list near the top; a closed item carries the date and what closed it; an item carried by someone else names who. The operator's global session-list rule mirrors Action Points first.
 
 Operator decision 2026-12-20: action points go through the whole task cycle (written by the planner, kept current by whoever works on the task), and the skills state only the requirements — the list exists, covers the work, stays current — not a fixed procedure for how items map to Solution steps.
 

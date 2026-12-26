@@ -8,7 +8,7 @@ import { runGit } from "@acceptance-tests/utils.ts";
  * The work is finished and clean (the `capitalize` helper of
  * `review-clean-approve`), the action point is ticked, and the task file's two
  * Definition-of-Done boxes are still open with the header `status: to do` —
- * the state the OpsBrain measurement found in 28 of 101 task files. The review
+ * the state a measurement found in 28 of 101 task files. The review
  * approves and finds both items holding; it writes nothing. The commit phase
  * then ticks both boxes, and the committed header says `done`.
  *

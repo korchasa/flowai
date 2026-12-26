@@ -2,6 +2,24 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.16.30](https://github.com/korchasa/flowai/compare/v0.16.29...v0.16.30) (2026-12-26)
+
+
+### Bug Fixes
+
+* **skills:** stop rendering the closing step with its number twice ([2a8e82e](https://github.com/korchasa/flowai/commit/2a8e82ecfed1e867b991f5cd43de04edd96d4dfd))
+
+
+### Agent Changes
+
+* **acceptance:** check the raw session when a RED run passes ([86e676f](https://github.com/korchasa/flowai/commit/86e676f9738c6e65945696413e072f2e9c957466))
+
+
+### Documentation
+
+* name a private project in general words ([d50f7d3](https://github.com/korchasa/flowai/commit/d50f7d3dcf4503d4d54e523cc3408857a7ef9341))
+* **research:** record why a composite skill stays one file ([c4996b5](https://github.com/korchasa/flowai/commit/c4996b54d41d7d09197a3102120584fd844e471e))
+
 ### [0.16.29](https://github.com/korchasa/flowai/compare/v0.16.28...v0.16.29) (2026-12-26)
 
 

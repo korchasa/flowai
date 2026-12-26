@@ -18,10 +18,10 @@ The user clicks file links in the Claude desktop app. A link the app does not op
 
 ### Context
 
-- 2026-12-03, OpsBrain: links into a draft folder outside the project did not open, while both copies of the check passed them — the OpsBrain `chat-links` guardrail (Go, `ops` CLI) and this hook, a port of it. Both run on every turn end there.
+- 2026-12-03, a private project of the user: links into a draft folder outside the project did not open, while both copies of the check passed them — that project's own `chat-links` guardrail (Go) and this hook, a port of it. Both run on every turn end there.
 - The app opens a clicked file only inside the session folders: the working directory and the folders added to the session. Its own tool refuses the rest: "`path` could not be resolved inside this session's working directory or granted folders."
 - User click check, 2026-12-03: open — a root-relative path, an absolute path into the project, an absolute path into a folder added to the session; do not open, file present — an absolute path outside the session folders, a `~` path, a `file://` url, a directory outside the session folders.
-- The user decided to finish the move started in October: fix this hook, then retire the OpsBrain copy.
+- The user decided to finish the move started in October: fix this hook, then retire that project's copy.
 
 ### Current State
 
@@ -65,7 +65,7 @@ Work in this worktree, `.claude/worktrees/chat-links-unopenable`, branch `fix-ch
 2. Run `deno task check`.
 3. Commit as `fix(core): ...` and push to `main` after integrating `origin/main`.
 4. Confirm the CI release job cut a new version and pushed it to the `korchasa/flowai-plugins` marketplace; report the version.
-5. Report back to the OpsBrain session: the version, so it can close its own open merge request and open the one that removes the OpsBrain copy (`chat-links` in `ops guardrail stop`). That removal waits for this release.
+5. Report back to the session of that project: the version, so it can close its own open merge request and open the one that removes its copy of `chat-links`. That removal waits for this release.
 6. Every scenario on the claude arm now runs with the pack hooks; the full sweep `deno task acceptance-tests -i claude` is the user's to run.
 
 ## Solution
