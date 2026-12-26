@@ -6,10 +6,13 @@
  * [REF:fr:chat-links.hook | FR-CHAT-LINKS.HOOK]
  *
  * The user reads the answer in a client that opens a Markdown link with one
- * click. A path is useful there only when it is a link whose target exists.
- * The hook reads `last_assistant_message`, extracts every token the answer
- * presents as a path — a Markdown link target or an inline code span — and
- * checks each against the disk, relative to the session `cwd`:
+ * click. The hook blocks the turn only for a link that will not open: it
+ * reads `last_assistant_message`, takes every Markdown link whose target is a
+ * local path, and checks the target against the disk, relative to the session
+ * root. That root is `CLAUDE_PROJECT_DIR`, the folder the app resolves a
+ * clicked link from, and not the payload `cwd`, which follows the shell after
+ * a `cd`. A link target is a URL, so its percent-escapes (`%20`, UTF-8 bytes)
+ * are decoded first. Two kinds of finding:
  *
  *   - unopenable   — a link the desktop app does not open: a target (absolute,
  *                    or relative and climbing out with `..`) outside the
@@ -18,22 +21,24 @@
  *                    url. Reported whether the file exists or not.
  *   - broken-link  — a link whose target does not exist. Matches found deeper
  *                    in the tree are listed as a hint.
- *   - missing-link — an existing project path written in backticks instead of
- *                    a link. A backtick path the app would not open as a link
- *                    is left alone: backticks are where it belongs.
- *   - baseless     — a backtick path that does not resolve from the root but
- *                    exists deeper in the tree; the full paths are listed.
  *
- * Out of scope on purpose: bare prose (a slash in a sentence is not a claim),
- * quoted regions (code fences, blockquotes, inline runs of 3+ backticks),
- * URLs, templates, arguments, image tags, tokens without an extension or a
- * trailing slash, and absolute paths outside the project unless they are
- * linked. A backtick path with no file anywhere stays legal: it is how an
- * address with no file behind it (a file still to be created, a server path)
- * is written.
+ * A path in backticks is never checked. Nothing in a reply tells a path of
+ * this project from a quoted one, from a file of another repository with the
+ * same name, or from a file still to be created, so a check of backticks
+ * guesses the author's intent; that guess made most of the hook's blocks, and
+ * a block for it gave the user no link they had been missing. Linking project
+ * files stays a written rule (FR-CHAT-LINKS.RULE).
  *
- * Findings go back to the agent as `decision: block`; the reason forbids
- * repeating the answer, because the first copy is already on screen.
+ * Also out of scope: bare prose, everything shown as code or as a quote (code
+ * fences, blockquotes, code spans — a link written inside one is an example,
+ * not a link), URLs, templates, arguments, image tags, and targets without an
+ * extension or a trailing slash.
+ *
+ * Findings go back to the agent as `decision: block`. The follow-up it sends
+ * becomes the last message of the turn, so the reason quotes the opening
+ * paragraph of the blocked answer and asks to begin with it, then to give one
+ * line per fixed link; the rest of the answer is already on screen and is not
+ * repeated.
  * Anti-loop: `stop_hook_active: true` exits silently. Fail-open: any internal
  * error exits 0 without blocking.
  *
@@ -43,12 +48,9 @@
 
 import { isAbsolute, join, relative } from "jsr:@std/path";
 
-export type Form = "link" | "code";
-
-/** A token the answer presents as a path. */
+/** A Markdown link whose target is a local path. */
 export type Candidate = {
-  form: Form;
-  /** The whole link for `link`, the span content for `code`. */
+  /** The whole link as written. */
   raw: string;
   /** Normalised path: no line suffix, no `#anchor`. */
   path: string;
@@ -56,11 +58,7 @@ export type Candidate = {
   scheme?: string;
 };
 
-export type FindingKind =
-  | "unopenable"
-  | "broken-link"
-  | "missing-link"
-  | "baseless";
+export type FindingKind = "unopenable" | "broken-link";
 
 export type Finding = Candidate & {
   kind: FindingKind;
@@ -85,7 +83,8 @@ const FENCE_CLOSE_RE = /^(`{3,}|~{3,})\s*$/;
 const INLINE_RUN_RE = /(`{3,})[^\n]*?(`{3,})/g;
 // A link target is either bare (no spaces) or, as CommonMark allows, wrapped in <...> (spaces allowed).
 const MD_LINK_RE = /\[([^\]\n]*)\]\((?:<([^<>\n]*)>|([^)\s]+))\)/g;
-const INLINE_CODE_RE = /`([^`\n]+)`/g;
+// A code span: a run of one or two backticks closed by the next run of the same length on the line (longer runs are blanked before).
+const CODE_SPAN_RE = /(?<!`)(`{1,2})(?!`)[^\n]*?(?<!`)\1(?!`)/g;
 const LINE_SUFFIX_RE = /:\d+(?:-\d+)?(?::\d+)?$/;
 const TEMPLATE_RE = /[<>{}$*]|\.\.\./;
 const EXTENSION_RE = /\.[A-Za-z0-9]{1,8}$/;
@@ -150,7 +149,8 @@ export function stripQuotedRegions(text: string): string {
 }
 
 /**
- * Reduce a token to a path, or null when the token is not a path claim.
+ * Reduce a link target to a path, or null when the target is not a local path. A target needs no slash: one without
+ * it names a file in the session root.
  * `spaced` is set for a link target written in <...>, the one form whose path may hold spaces.
  */
 export function normalise(token: string, spaced = false): string | null {
@@ -161,35 +161,41 @@ export function normalise(token: string, spaced = false): string | null {
   const hash = t.indexOf("#");
   if (hash >= 0) t = t.slice(0, hash);
   t = t.replace(LINE_SUFFIX_RE, "");
-  if (t === "" || t.includes(":") || !t.includes("/")) return null;
+  if (t === "" || t.includes(":")) return null;
+  // The extension is what tells a file from a word: `README.md` in the root is a file, `notes` or a commit hash is not.
   if (!t.endsWith("/") && !EXTENSION_RE.test(t)) return null;
   return t;
 }
 
-/** Every path the answer claims: link targets first, then code spans outside links. */
+/** Decode the percent-escapes of a link target; a malformed escape leaves the target as written. */
+function decodePercent(path: string): string {
+  if (!path.includes("%")) return path;
+  try {
+    return decodeURIComponent(path);
+  } catch {
+    return path;
+  }
+}
+
+/** Every Markdown link of the answer whose target is a local path; links shown as code or quoted are not links. */
 export function extractCandidates(text: string): Candidate[] {
   const stripped = stripQuotedRegions(text);
+  // Blanking keeps every offset, so a link whose text holds a code span is still found and quoted as written.
+  const withoutCode = stripped.replace(
+    CODE_SPAN_RE,
+    (m) => " ".repeat(m.length),
+  );
   const out: Candidate[] = [];
-  for (const m of stripped.matchAll(MD_LINK_RE)) {
+  for (const m of withoutCode.matchAll(MD_LINK_RE)) {
     const spaced = m[2] !== undefined;
     let target = (spaced ? m[2] : m[3]).trim();
     const isFileUrl = target.startsWith(FILE_URL_PREFIX);
     if (isFileUrl) target = target.slice(FILE_URL_PREFIX.length);
-    const path = normalise(target, spaced);
-    if (!path) continue;
-    out.push(
-      isFileUrl
-        ? { form: "link", raw: m[0], path, scheme: "file" }
-        : { form: "link", raw: m[0], path },
-    );
-  }
-  const withoutLinks = stripped.replace(
-    MD_LINK_RE,
-    (m) => " ".repeat(m.length),
-  );
-  for (const m of withoutLinks.matchAll(INLINE_CODE_RE)) {
-    const path = normalise(m[1]);
-    if (path) out.push({ form: "code", raw: m[1], path });
+    const written = normalise(target, spaced);
+    if (!written) continue;
+    const path = decodePercent(written);
+    const raw = stripped.slice(m.index, m.index + m[0].length);
+    out.push(isFileUrl ? { raw, path, scheme: "file" } : { raw, path });
   }
   return out;
 }
@@ -304,26 +310,36 @@ function within(path: string, root: string): boolean {
   return rel === "" || (!rel.startsWith("..") && !isAbsolute(rel));
 }
 
-/** True when the desktop app will not open the link `c`, resolved from `root`, in a session rooted at `sessionRoot`. */
-function unopenable(c: Candidate, root: string, sessionRoot: string): boolean {
+/** True when the desktop app will not open the link `c` in a session rooted at `root`. */
+function unopenable(c: Candidate, root: string): boolean {
   if (c.scheme !== undefined || c.path.startsWith("~")) return true;
   const abs = isAbsolute(c.path) ? c.path : join(root, c.path);
-  return !within(abs, sessionRoot) && !grantedByApp(abs);
+  return !within(abs, root) && !grantedByApp(abs);
 }
 
 /**
- * Check every claimed path in `text` against the tree rooted at `root` (the
- * shell directory); `sessionRoot` decides which links the app opens.
+ * Check every link of `text` against the tree rooted at `root`, the session
+ * root: the app resolves a relative link from there, so the hook does too.
+ * `shellDir` is where the shell stands; it only adds a hint for a path that
+ * was written from it.
  */
 export async function analyzeAnswer(
   text: string,
   root: string,
-  sessionRoot: string = root,
+  shellDir: string = root,
 ): Promise<Finding[]> {
   let entries: string[] | null = null;
   const lookup = async (path: string): Promise<string[]> => {
     entries ??= treeEntries(await listTreeFiles(root));
-    return entries.filter((e) => e === path || e.endsWith(`/${path}`)).sort();
+    const found = entries.filter((e) => e === path || e.endsWith(`/${path}`))
+      .sort();
+    // A path written from the shell directory after a `cd` names its file exactly, and the index misses it when git ignores that directory.
+    const fromShell = join(shellDir, path);
+    if (shellDir !== root && within(fromShell, root) && exists(fromShell)) {
+      const rel = relative(root, fromShell) + (path.endsWith("/") ? "/" : "");
+      return [rel, ...found.filter((e) => e !== rel)];
+    }
+    return found;
   };
 
   const findings: Finding[] = [];
@@ -340,27 +356,19 @@ export async function analyzeAnswer(
   };
 
   for (const c of extractCandidates(text)) {
-    if (unopenable(c, root, sessionRoot)) {
-      // A path the app would not open belongs in backticks: flag it as a link, never ask to link it.
-      if (c.form === "link") report(c, "unopenable", c.path, []);
+    if (unopenable(c, root)) {
+      report(c, "unopenable", c.path, []);
       continue;
     }
     const resolved = resolveCandidate(c.path, root);
     if ("outside" in resolved) {
-      // A file outside the project is checked only when the answer links it.
-      if (c.form === "link" && !exists(resolved.outside)) {
-        report(c, "broken-link", c.path, []);
-      }
+      // Outside the session root and still openable: a folder the app grants every session.
+      if (!exists(resolved.outside)) report(c, "broken-link", c.path, []);
       continue;
     }
     const path = resolved.rel;
-    if (exists(join(root, path))) {
-      if (c.form === "code") report(c, "missing-link", path, []);
-      continue;
-    }
-    const matches = await lookup(path);
-    if (c.form === "link") report(c, "broken-link", path, matches);
-    else if (matches.length > 0) report(c, "baseless", path, matches);
+    if (exists(join(root, path))) continue;
+    report(c, "broken-link", path, await lookup(path));
   }
   return findings;
 }
@@ -397,20 +405,17 @@ function describe(f: Finding): string {
       }
       return lines.join("\n");
     }
-    case "missing-link":
-      return [
-        `Existing file not linked: \`${f.raw}\``,
-        `   Write it as a markdown link: [${f.path}](${f.path}).`,
-      ].join("\n");
-    case "baseless":
-      return [
-        `Path with no base: \`${f.raw}\``,
-        `   It does not resolve from the project root. Found ${f.matches.length} place(s) in the tree: ${
-          listMatches(f.matches)
-        }.`,
-        "   Give the full path from the project root and link it.",
-      ].join("\n");
   }
+}
+
+/** The first block of non-blank lines of the answer: what a reader of only its beginning sees. */
+export function openingParagraph(text: string): string {
+  const lines = text.split("\n");
+  const start = lines.findIndex((l) => l.trim() !== "");
+  if (start < 0) return "";
+  const rest = lines.slice(start);
+  const end = rest.findIndex((l) => l.trim() === "");
+  return (end < 0 ? rest : rest.slice(0, end)).join("\n");
 }
 
 const LINK_RULES = [
@@ -421,18 +426,27 @@ const LINK_RULES = [
   "- An address with no file behind it (a file you plan to create, a path on a server, a template): backticks, never a link.",
 ];
 
-/** Block the stop with a short correction request, unless already in a forced follow-up. */
+/**
+ * Block the stop, unless already in a forced follow-up. The follow-up becomes
+ * the last message of the turn, and a manager session or a notification shows
+ * only its beginning, so the reason asks for the opening paragraph of the
+ * blocked answer first and for the corrections after it.
+ */
 export function decide(input: StopHookInput, findings: Finding[]): Decision {
   if (input.stop_hook_active === true || findings.length === 0) {
     return { block: false };
   }
   const n = findings.length;
   const reason = [
-    `BLOCKED by the chat-links-validate hook: your answer has ${n} file-path problem${
+    `BLOCKED by the chat-links-validate hook: your answer has ${n} link${
       n === 1 ? "" : "s"
-    }. ` +
-    "Do NOT repeat the answer - the user already sees it. " +
-    "Reply with a short correction only: one line per problem, giving the fixed reference and nothing else.",
+    } that will not open.`,
+    "Your next message becomes the last message of the turn, and some readers see only its beginning. " +
+    "Begin it with the opening paragraph of the blocked answer, copied word for word from between the two marker lines below; leave the marker lines out and change only a link that is fixed below.",
+    "--- opening paragraph ---",
+    openingParagraph(input.last_assistant_message ?? ""),
+    "--- end of opening paragraph ---",
+    "After that paragraph give one line per problem with the fixed reference. Do NOT repeat the rest of the answer - the user already sees it.",
     "",
     ...findings.map((f, i) => `${i + 1}. ${describe(f)}`),
     "",
@@ -448,12 +462,14 @@ if (import.meta.main) {
     ) as StopHookInput;
     const message = input.last_assistant_message ?? "";
     if (input.stop_hook_active !== true && message.length > 0) {
-      const root = input.cwd && input.cwd.length > 0 ? input.cwd : Deno.cwd();
+      const shellDir = input.cwd && input.cwd.length > 0
+        ? input.cwd
+        : Deno.cwd();
       // A host that sets no CLAUDE_PROJECT_DIR keeps the shell directory as the session root.
-      const sessionRoot = Deno.env.get("CLAUDE_PROJECT_DIR") || root;
+      const root = Deno.env.get("CLAUDE_PROJECT_DIR") || shellDir;
       const decision = decide(
         input,
-        await analyzeAnswer(message, root, sessionRoot),
+        await analyzeAnswer(message, root, shellDir),
       );
       if (decision.block) {
         console.log(

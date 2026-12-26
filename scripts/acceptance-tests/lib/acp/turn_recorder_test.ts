@@ -40,6 +40,36 @@ Deno.test("reply and reasoning stay apart and keep their arrival order", () => {
   assertEquals(r.turnOutput("s", "end_turn").subtype, "success");
 });
 
+// A turn-end hook that blocks the reply makes the agent send a second message
+// with no tool call in between; the bridge marks each message with its own id.
+Deno.test("a second message of the turn is its own reply entry", () => {
+  const r = new TurnRecorder();
+  r.startTurn();
+  const chunk = (text: string, messageId?: string) =>
+    r.observe(update({
+      sessionUpdate: "agent_message_chunk",
+      content: { type: "text", text },
+      ...(messageId ? { messageId } : {}),
+    }));
+  chunk("State: done", "m1");
+  chunk("\nSee the plan.", "m1");
+  chunk("The plan is at `notes/plan.md`.", "m2");
+  assertEquals(r.getTimeline(), [
+    { type: "reply", text: "State: done\nSee the plan." },
+    { type: "reply", text: "The plan is at `notes/plan.md`." },
+  ]);
+  assertEquals(
+    r.getBufferedText(),
+    "State: done\nSee the plan.The plan is at `notes/plan.md`.",
+  );
+
+  // A bridge that sends no message id keeps adjacent chunks in one entry.
+  r.startTurn();
+  chunk("Done");
+  chunk(".");
+  assertEquals(r.getTimeline(), [{ type: "reply", text: "Done." }]);
+});
+
 Deno.test("a tool call merges its opening and closing notifications, the closing result winning", () => {
   const r = new TurnRecorder();
   r.startTurn();

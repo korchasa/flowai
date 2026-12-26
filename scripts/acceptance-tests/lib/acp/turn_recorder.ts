@@ -17,7 +17,10 @@ import type { ParsedAgentOutput } from "../adapters/types.ts";
  * The reply, reasoning and tool-call stores are unordered with respect to each
  * other, so a trace built from them alone prints every sentence of a turn and
  * then every call — and a judge cannot tell a command run before the verdict
- * from one run after it. Adjacent chunks of the same kind merge into one entry.
+ * from one run after it. Adjacent chunks of the same kind merge into one entry,
+ * except reply chunks of two different messages: an agent that a turn-end hook
+ * sent back writes a second message with no tool call in between, and a judge
+ * asked about the last message must see where it starts.
  */
 export type TurnEvent =
   | { type: "reply"; text: string }
@@ -99,6 +102,8 @@ export class TurnRecorder {
   #reply: string[] = [];
   #reasoning: string[] = [];
   #timeline: TurnEvent[] = [];
+  /** `messageId` of the last reply chunk, when the bridge sends one. */
+  #replyMessageId: string | undefined;
   /** Tool calls observed this run, keyed by toolCallId (ordered by Map). */
   readonly #toolCalls = new Map<string, CapturedToolCall>();
 
@@ -107,6 +112,7 @@ export class TurnRecorder {
     this.#reply = [];
     this.#reasoning = [];
     this.#timeline = [];
+    this.#replyMessageId = undefined;
   }
 
   /**
@@ -126,13 +132,20 @@ export class TurnRecorder {
       // the judge scores the reply's prose, and reasoning reaches the trace
       // under its own marker.
       const text = content["text"];
-      if (kind === "agent_thought_chunk") this.#reasoning.push(text);
-      else this.#reply.push(text);
-      appendText(
-        this.#timeline,
-        kind === "agent_thought_chunk" ? "reasoning" : "reply",
-        text,
-      );
+      if (kind === "agent_thought_chunk") {
+        this.#reasoning.push(text);
+        appendText(this.#timeline, "reasoning", text, false);
+        return;
+      }
+      this.#reply.push(text);
+      const messageId = typeof u?.["messageId"] === "string"
+        ? u["messageId"]
+        : undefined;
+      const newMessage = messageId !== undefined &&
+        this.#replyMessageId !== undefined &&
+        messageId !== this.#replyMessageId;
+      if (messageId !== undefined) this.#replyMessageId = messageId;
+      appendText(this.#timeline, "reply", text, newMessage);
       return;
     }
     if (kind !== "tool_call" && kind !== "tool_call_update") return;
@@ -224,8 +237,9 @@ function appendText(
   timeline: TurnEvent[],
   type: "reply" | "reasoning",
   text: string,
+  newEntry: boolean,
 ): void {
   const last = timeline[timeline.length - 1];
-  if (last && last.type === type) last.text += text;
+  if (!newEntry && last && last.type === type) last.text += text;
   else timeline.push({ type, text });
 }

@@ -1,5 +1,5 @@
 {
-  "version": "0.16.27",
+  "version": "0.16.29",
   "license": "MIT",
   "minimumDependencyAge": {
     "exclude": [
@@ -29,6 +29,7 @@
     "test": "deno run -A scripts/task-test.ts",
     "dev": "deno run -A scripts/task-dev.ts",
     "acceptance-tests": "deno run -A scripts/task-acceptance-tests.ts",
+    "acceptance-triage": "deno run -A scripts/task-acceptance-triage.ts",
     "acp-bridges": "deno run -A scripts/task-acp-bridges.ts",
     "benchmark": "deno run -A scripts/benchmark.ts",
     "build-plugins-only": "deno run -A scripts/build-plugins.ts",

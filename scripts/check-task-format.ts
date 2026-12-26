@@ -23,6 +23,11 @@
  */
 import { join, relative } from "@std/path";
 import { parseFrontmatter } from "./resource-types.ts";
+import {
+  listUntrackedFiles,
+  partitionByTracking,
+  untrackedBlock,
+} from "./git-tracking.ts";
 
 export type ValidationLevel = "error" | "warning";
 
@@ -262,21 +267,38 @@ export async function scanTasks(
 async function main(): Promise<void> {
   console.log("Checking documents/tasks/ format...");
   const errs = await scanTasks(join(Deno.cwd(), "documents", "tasks"));
-  let errorCount = 0;
-  let warnCount = 0;
-  for (const e of errs) {
-    const tag = e.level === "error" ? "ERROR" : "WARN";
-    console.error(`[task-format] ${tag} ${e.file}: ${e.message}`);
-    if (e.level === "error") errorCount++;
-    else warnCount++;
+  // implements [REF:fr:maint.untracked | FR-MAINT.UNTRACKED]: an error in a
+  // file git does not track is reported apart and does not fail the check.
+  const errors = partitionByTracking(
+    errs.filter((e) => e.level === "error"),
+    (e) => e.file,
+    await listUntrackedFiles(),
+  );
+  const warnings = errs.filter((e) => e.level === "warning");
+  for (const e of warnings) {
+    console.error(`[task-format] WARN ${e.file}: ${e.message}`);
   }
-  if (errorCount > 0) {
-    console.error(`\n${errorCount} error(s), ${warnCount} warning(s).`);
+  for (const e of errors.gating) {
+    console.error(`[task-format] ERROR ${e.file}: ${e.message}`);
+  }
+  const block = untrackedBlock(
+    "task-format",
+    errors.untracked.map((e) => `${e.file}: ${e.message}`),
+  );
+  for (const line of block) console.error(line);
+  if (errors.gating.length > 0) {
+    console.error(
+      `\n${errors.gating.length} error(s), ${warnings.length} warning(s).`,
+    );
     Deno.exit(1);
   }
-  console.log(
-    `OK — ${errs.length === 0 ? "no issues" : `${warnCount} warning(s)`}.`,
-  );
+  const notes = [
+    warnings.length > 0 ? `${warnings.length} warning(s)` : "",
+    errors.untracked.length > 0
+      ? `${errors.untracked.length} finding(s) in untracked files`
+      : "",
+  ].filter((n) => n !== "");
+  console.log(`OK — ${notes.length === 0 ? "no issues" : notes.join(", ")}.`);
 }
 
 if (import.meta.main) {

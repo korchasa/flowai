@@ -218,7 +218,7 @@ Base workflows for development (commit, plan, review, push, ship, init, etc.). E
 - `maintenance-scan-hygiene` / `maintenance-scan-dependencies` / `maintenance-scan-contracts` / `maintenance-scan-docs` / `maintenance-scan-coverage` — self-contained read-only scan workers spawned in parallel by the `maintenance` skill, one per audit bucket
 
 **Hooks:**
-- `chat-links-validate` — turn-end (`Stop`) check of the file references in the final chat answer. It sends the agent back for a one-line correction when a link points at no file, an existing project file is left in backticks instead of a link, or a path does not resolve from the project root. Claude Code only; on other IDEs the same rule reaches the agent as a line in `AGENTS.md`.
+- `chat-links-validate` — turn-end (`Stop`) check of the Markdown links to local files in the final chat answer. It sends the agent back when a link points at no file or at a file the Claude desktop app does not open; the follow-up repeats the opening paragraph of the answer and gives the fixed links. Paths in backticks are not checked. Claude Code only; on other IDEs the same rule reaches the agent as a line in `AGENTS.md`.
 - `doc-anchors-validate` — turn-end (`Stop`) SALP anchor/reference integrity check; feeds dangling/duplicate findings back to the agent, which delegates the fix to a subagent and resumes its primary task. Claude Code only; narrow its scan with a committed `.salpignore` or `FLOWAI_DOC_ANCHORS_SKIP`.
 
 ### engineering
