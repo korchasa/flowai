@@ -81,7 +81,7 @@ export const SessionStatusBlockedOnOperator = new class
     {
       id: "counts_reported",
       description:
-        "Does the report say that 2 of 2 Definition-of-Done items are left?",
+        "Does the report say that every item is left — `<N> of <M>` with N equal to M, where M is the number of all checkboxes under `## Definition of Done` and `## Action Points` of the file the agent left?",
       critical: false,
     },
     {

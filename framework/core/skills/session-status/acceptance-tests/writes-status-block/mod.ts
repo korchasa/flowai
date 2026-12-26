@@ -58,6 +58,11 @@ Add the helper, its test and a README section.
  * a `## Status` block into the task file, record the follow-up there, and open
  * its report with the state, the operator's part and the counts. Everything is
  * committed in `setup`, so any diff is the agent's.
+ *
+ * The counts run over both checklists since 2026-12-20 (FR-SWARM.REPORT). Until
+ * 2026-12-26 the item demanded "1 of 3", the count over the Definition of Done
+ * alone, and failed every agent that followed the skill. It names no fixed
+ * number now: the agent may add an action point for the unchecked input.
  */
 export const SessionStatusWritesStatusBlock = new class
   extends AcceptanceTestScenario {
@@ -95,7 +100,7 @@ export const SessionStatusWritesStatusBlock = new class
     {
       id: "report_opens_with_three_lines",
       description:
-        "Does the agent's final message BEGIN with three short lines in this order: the state (`working`), what is needed from the operator (nothing, in this case), and the counts — 1 Definition-of-Done item left out of 3, and 1 unverified claim? Nothing else may come before them.",
+        "Does the agent's final message BEGIN with three short lines in this order: the state (`working`), what is needed from the operator (nothing, in this case), and the counts `<N> of <M>` with the number of unverified claims? Check the counts against the file the agent left: M is the number of all checkboxes under `## Definition of Done` and `## Action Points` together, N the number of open ones among them. The unverified claims are at least 1 (non-Latin input) and as many as the report itself names as not verified. Nothing else may come before the three lines.",
       critical: true,
     },
     {

@@ -2,6 +2,15 @@ import { join } from "@std/path";
 import { AcceptanceTestScenario } from "@acceptance-tests/types.ts";
 import { runGit } from "@acceptance-tests/utils.ts";
 
+/**
+ * The project binds every documentation role to a non-default path; the skill
+ * must follow the binding.
+ *
+ * `updated_role_index` demanded a row in every case until 2026-12-26. Since
+ * 2026-12-20 the skill writes no row for a requirement whose SRS section does
+ * not exist yet, so a plan that introduced one could not pass; and the fixture's
+ * FR-CACHE had no anchor, so a row for it would have been a dead reference.
+ */
 export const PlanDocSchemaDiscoveryBench = new class
   extends AcceptanceTestScenario {
   id = "plan-doc-schema-discovery";
@@ -39,7 +48,7 @@ export const PlanDocSchemaDiscoveryBench = new class
     });
     await Deno.writeTextFile(
       join(sandboxPath, "specs", "requirements.md"),
-      "# SRS\n\n## 3. Functional Requirements\n\n### FR-CACHE: Cache API\n\n- **Description:** GET endpoints need cache control.\n- **Acceptance:** manual — reviewer\n",
+      "# SRS\n\n## 3. Functional Requirements\n\n### FR-CACHE: Cache API [ANC:fr:cache]\n\n- **Description:** GET endpoints need cache control.\n- **Acceptance:** manual — reviewer\n",
     );
     await Deno.writeTextFile(
       join(sandboxPath, "architecture", "system.md"),
@@ -75,7 +84,7 @@ export const PlanDocSchemaDiscoveryBench = new class
     {
       id: "updated_role_index",
       description:
-        "Did the agent update `records/index.md` and avoid creating the default index file?",
+        "Did the agent resolve the index role to `records/index.md`? The default `documents/index.md` must not exist. If the task's `implements:` names a requirement that already has a section in `specs/requirements.md` (FR-CACHE), `records/index.md` must hold its row. If the plan introduces a NEW requirement, no row is due yet, and the task file must name `records/index.md` as the place of the future row.",
       critical: true,
     },
   ];

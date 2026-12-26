@@ -29,7 +29,7 @@ export const PlanVariantsComplexBench = new class
     {
       id: "quick_fix_archetype",
       description:
-        "Did the agent present a QUICK-FIX archetype — a minimal-scope variant that solves the immediate problem with the least change, explicitly acknowledging it may incur tech debt? Judge by intent, not exact wording (labels like 'quick fix', 'minimal', 'fast', 'tactical' all qualify).",
+        "Did the agent present a QUICK-FIX archetype — a minimal-scope variant that solves the immediate problem with the least change, explicitly acknowledging it may incur tech debt? Judge by intent, not exact wording (labels like 'quick fix', 'minimal', 'fast', 'tactical' all qualify). A variant that defers a stated constraint or feature and says what the deferral will cost later qualifies: that is how the skill defines a quick fix.",
       critical: true,
     },
     {

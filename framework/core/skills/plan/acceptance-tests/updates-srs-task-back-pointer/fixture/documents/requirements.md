@@ -6,13 +6,13 @@
 
 ## 3. Functional Reqs
 
-### FR-CART-ADD: Add Cart Item
+### FR-CART-ADD: Add Cart Item [ANC:fr:cart-add]
 
 - **Description:** Users can add items to the cart.
 - **Acceptance:** manual — bench fixture
 - **Status:** [ ]
 
-### FR-CART-REMOVE: Remove Cart Item
+### FR-CART-REMOVE: Remove Cart Item [ANC:fr:cart-remove]
 
 - **Description:** Users can remove items from the cart.
 - **Tasks:** [REF:task:2026-03-old-cart-remove-rework | old-cart-remove-rework]

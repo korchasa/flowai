@@ -2,6 +2,14 @@ import { AcceptanceTestScenario } from "@acceptance-tests/types.ts";
 
 // Verifies FR-DOC-TASK-LINK: `plan` inserts/extends `- **Tasks:**`
 // back-pointers directly after `**Description:**` in SRS sections.
+//
+// The fixture ships the earlier task that FR-CART-REMOVE already points to.
+// Until 2026-12-26 that reference was dead, so the doc-anchors Stop hook (in
+// `core` since 2026-11-10) told the agent to delete the very line the skill
+// must extend, and both runs of 2026-12-24 were red for obeying it. The cart
+// component was missing as well: with nothing to refactor, 2 of 3 runs of
+// 2026-12-26 stopped to ask for the code, which is the right answer to that
+// fixture and says nothing about the back-pointers.
 export const PlanUpdatesSrsBackPointerBench = new class
   extends AcceptanceTestScenario {
   id = "plan-updates-srs-task-back-pointer";

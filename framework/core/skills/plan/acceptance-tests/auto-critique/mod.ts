@@ -1,5 +1,13 @@
 import { AcceptanceTestScenario } from "@acceptance-tests/types.ts";
 
+/**
+ * The plan is criticised and the critique is triaged without asking the user.
+ *
+ * Until 2026-12-26 the scenario had no fixture while its query names `index.js`:
+ * the agent rightly asked where the file is, and the persona's "variant A"
+ * answered that question instead of choosing a variant. The fixture holds the
+ * app the query talks about, without the endpoint to be planned.
+ */
 export const PlanAutoCritiqueBench = new class extends AcceptanceTestScenario {
   id = "plan-auto-critique";
   name = "Plan with Auto-Applied Critique (no refine gate)";
