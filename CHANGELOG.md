@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.16.29](https://github.com/korchasa/flowai/compare/v0.16.28...v0.16.29) (2026-12-26)
+
+
+### Bug Fixes
+
+* **acceptance:** show a second message of a turn as its own reply ([1a2a75a](https://github.com/korchasa/flowai/commit/1a2a75a7a39f3e19b7dafe57ee07d706109239f4))
+* **core:** block a turn only for links that will not open ([bd93c16](https://github.com/korchasa/flowai/commit/bd93c16852374d714f4abaeafbfa95fda350b37a))
+* **core:** check chat links to files in the project root ([80e686f](https://github.com/korchasa/flowai/commit/80e686f68e55e65409587874c7abcac18feedb6a))
+* **core:** resolve chat links from the session root, decode escapes ([9509838](https://github.com/korchasa/flowai/commit/9509838ea15e4e0e0ed5b0f7e6ccaac5ecdd075e))
+
 ### [0.16.28](https://github.com/korchasa/flowai/compare/v0.16.27...v0.16.28) (2026-12-26)
 
 
