@@ -1,3 +1,3 @@
 event: Stop
-description: "Turn-end check of file references in the final chat answer; blocks the stop when a link points at no file, an existing project file is left unlinked, or a path does not resolve from the project root"
+description: "Turn-end check of the Markdown links to local files in the final chat answer; blocks the stop when a link points at no file or at a file the desktop app does not open"
 timeout: 30

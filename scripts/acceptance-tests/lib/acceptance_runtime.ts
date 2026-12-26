@@ -3,7 +3,7 @@
  * Encapsulates per-scenario execution, parallelism, and the per-run cache
  * write hook from `acceptance_cache_precheck.ts`.
  */
-import { join } from "@std/path";
+import { basename, dirname, join } from "@std/path";
 import type { Args } from "@std/flags";
 import { ansi } from "../../utils.ts";
 import type { BenchmarkResult, BenchmarkScenario } from "./types.ts";
@@ -22,6 +22,12 @@ import {
   maybeWriteScenarioCache,
 } from "./acceptance_cache_precheck.ts";
 import type { CachePrecheck } from "./acceptance_cache_precheck.ts";
+import {
+  appendVerdicts,
+  RESULTS_FILE,
+  toVerdictRecord,
+  verdictKey,
+} from "./verdicts.ts";
 
 export interface RuntimeSetup {
   adapter: AgentAdapter;
@@ -74,15 +80,23 @@ export function buildRuntimeSetup(
  * external sandbox root hashed from the run-dir path, and the second
  * process's setupSandbox removed the first one's live sandbox. Observed
  * 2026-10-18 with a claude and a codex run of `write-prd-basic`.
+ *
+ * `runDir` (`--run-dir`) names the directory instead: it must not exist yet.
  */
 export async function createRunDir(
-  { root = Deno.cwd(), now = () => new Date() }: {
+  { root = Deno.cwd(), now = () => new Date(), runDir: wanted }: {
     root?: string;
     now?: () => Date;
+    runDir?: string;
   } = {},
 ): Promise<
   { runDir: string; tracer: TraceLogger }
 > {
+  if (wanted) {
+    await Deno.mkdir(dirname(wanted), { recursive: true });
+    await Deno.mkdir(wanted);
+    return { runDir: wanted, tracer: new TraceLogger(wanted, "report.html") };
+  }
   const timestamp = now().toISOString().replace(/[:.]/g, "-").slice(0, 19);
   const runsDir = join(root, "acceptance-tests", "runs");
   await Deno.mkdir(runsDir, { recursive: true });
@@ -129,6 +143,12 @@ export function printRunHeader(
   }
 }
 
+/** Where verdicts are journalled, and the version that enters their key. */
+export interface JournalTarget {
+  journalPath: string;
+  ideCliVersion: string;
+}
+
 export interface ExecutionContext {
   results: BenchmarkResult[];
   runDir: string;
@@ -143,6 +163,8 @@ export interface ExecutionContext {
   cacheWriteEnabled: boolean;
   remainingRuns: Map<string, number>;
   runResults: Map<string, BenchmarkResult[]>;
+  skillOverride: string | undefined;
+  journal: JournalTarget;
   totals: { totalCostAll: number };
 }
 
@@ -152,6 +174,7 @@ export function buildExecutionContext(
   setup: RuntimeSetup,
   runDir: string,
   tracer: TraceLogger,
+  journal: JournalTarget,
 ): {
   ctx: ExecutionContext;
   tasks: { scenario: BenchmarkScenario; runIndex: number }[];
@@ -184,6 +207,8 @@ export function buildExecutionContext(
     cacheWriteEnabled: cache.cacheWriteEnabled,
     remainingRuns,
     runResults,
+    skillOverride: setup.skillOverride,
+    journal,
     totals: { totalCostAll: 0 },
   };
   return { ctx, tasks };
@@ -222,6 +247,25 @@ function printChecklistResults(
   }
 }
 
+/**
+ * Record what the run decided, in the run dir and in the checkout's journal
+ * ([REF:fr:accept.triage | FR-ACCEPT.TRIAGE]).
+ */
+async function recordVerdict(
+  result: BenchmarkResult,
+  inputsKey: string,
+  ctx: ExecutionContext,
+): Promise<void> {
+  const record = toVerdictRecord(result, {
+    ide: ctx.adapter.ide,
+    inputsKey,
+    run: basename(ctx.runDir),
+    skillOverride: ctx.skillOverride,
+  });
+  await appendVerdicts(join(ctx.runDir, RESULTS_FILE), [record]);
+  await appendVerdicts(ctx.journal.journalPath, [record]);
+}
+
 /** Executes a single scenario run, prints checklist results, and accumulates costs. */
 async function executeTask(
   task: { scenario: BenchmarkScenario; runIndex: number },
@@ -232,6 +276,8 @@ async function executeTask(
     console.log(`\n--- Run ${runIndex}/${ctx.runs} for ${scenario.id} ---`);
   }
   const scenarioWorkDir = join(ctx.runDir, scenario.id, `run-${runIndex}`);
+  // Hashed before the run: it names the tree the sandbox is built from.
+  const inputsKey = await verdictKey(scenario, ctx, ctx.journal.ideCliVersion);
   try {
     const result = await runScenario(scenario, {
       agentModel: ctx.agentModel,
@@ -242,6 +288,7 @@ async function executeTask(
       tracer: ctx.tracer,
       runIndex,
     });
+    await recordVerdict(result, inputsKey, ctx);
     ctx.results.push(result);
     ctx.totals.totalCostAll += result.totalCost;
     ctx.runResults.get(scenario.id)?.push(result);
@@ -280,6 +327,7 @@ async function executeTask(
       `Runner exception: ${msg}`,
       "",
     );
+    await recordVerdict(result, inputsKey, ctx);
     ctx.results.push(result);
     ctx.runResults.get(scenario.id)?.push(result);
   } finally {

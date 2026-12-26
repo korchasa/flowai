@@ -165,6 +165,14 @@ export function buildCheckPlan(options: CheckPlanOptions = {}): CheckPlan {
         cmd: "deno",
         args: ["run", "-A", "scripts/check-task-format.ts"],
       },
+      // [REF:fr:accept.preflight | FR-ACCEPT.PREFLIGHT] — every acceptance
+      // scenario's module imports and its sandbox reaches the agent start
+      // (fixture, framework, git, setup()), with no agent and no model.
+      // Scenarios that passed and did not change since are not rebuilt.
+      {
+        cmd: "deno",
+        args: ["run", "-A", "scripts/check-scenario-setup.ts"],
+      },
     ],
   };
 }

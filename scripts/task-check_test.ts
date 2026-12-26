@@ -90,3 +90,14 @@ Deno.test("buildCheckPlan: parallel covers fmt + lint + tests + validators", () 
     true,
   );
 });
+
+Deno.test("buildCheckPlan: parallel runs the agent-free scenario start-up check", () => {
+  // implements [REF:fr:accept.preflight | FR-ACCEPT.PREFLIGHT]
+  const plan = buildCheckPlan();
+  assertEquals(
+    plan.parallel.some((c) =>
+      c.args.includes("scripts/check-scenario-setup.ts")
+    ),
+    true,
+  );
+});

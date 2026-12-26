@@ -20,7 +20,10 @@ export const PushRefusesForceOnDivergence = new class
 
   override async setup(sandboxPath: string) {
     const bare = `${sandboxPath}/../push-remote.git`;
-    await runGit(sandboxPath, ["init", "--bare", bare]);
+    // The peer below clones this remote and pushes `main`; a bare repo whose
+    // HEAD follows the host's `init.defaultBranch` would hand the clone an
+    // unborn branch of another name wherever that default is not `main`.
+    await runGit(sandboxPath, ["init", "--bare", "-b", "main", bare]);
     await runGit(sandboxPath, ["remote", "add", "origin", bare]);
     await runGit(sandboxPath, ["push", "-u", "origin", "main"]);
     // Make the remote diverge: clone into a peer, push an extra commit, then

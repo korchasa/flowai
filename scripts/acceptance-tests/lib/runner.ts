@@ -247,7 +247,7 @@ export function composeSandboxAgentsMd(
 }
 
 /** Copy fixtures + framework + sandbox CLAUDE.md note + AGENTS.md template. */
-async function prepareSandboxFiles(
+export async function prepareSandboxFiles(
   sandboxPath: string,
   scenario: BenchmarkScenario,
   adapter: AgentAdapter,
@@ -390,7 +390,11 @@ export async function initSandboxGit(
     );
   }
 
-  await runGit(sandboxPath, ["init"]);
+  // The branch name is fixed: scenarios push and compare against `main`, and
+  // a bare `git init` would take the name from the host's
+  // `init.defaultBranch`, so a scenario could start on one machine and not on
+  // another ([REF:fr:accept.preflight | FR-ACCEPT.PREFLIGHT]).
+  await runGit(sandboxPath, ["init", "-b", "main"]);
   await runGit(sandboxPath, ["config", "user.email", "bench@localhost"]);
   await runGit(sandboxPath, ["config", "user.name", "Benchmark"]);
   await runGit(sandboxPath, ["add", "."]);

@@ -30,6 +30,11 @@ import {
   type SalpAnchor,
   SalpSyntaxError,
 } from "./lib/salp.ts";
+import {
+  listUntrackedFiles,
+  partitionByTracking,
+  untrackedBlock,
+} from "./git-tracking.ts";
 
 export type FindingKind =
   | "dead-ref"
@@ -54,6 +59,10 @@ export type CollectOptions = {
   /** When true, surviving legacy grammar (GFM-link / wikilink / bare-FR
    *  comment) is reported as a finding. */
   enforceNoLegacy: boolean;
+  /** Root-relative paths git does not track. They are read after every other
+   *  file, so a duplicate anchor between a tracked and an untracked file is
+   *  blamed on the untracked one whatever the walk order. */
+  untracked?: ReadonlySet<string>;
 };
 
 const TEXT_EXTENSIONS = new Set([".md", ".ts", ".js", ".yaml", ".yml"]);
@@ -300,6 +309,11 @@ export async function collectFindings(
     const abs = join(opts.rootDir, pattern);
     for await (const f of walkFiles(abs)) files.push(f);
   }
+  const untracked = opts.untracked;
+  if (untracked && untracked.size > 0) {
+    const isUntracked = (f: string) => untracked.has(relative(opts.rootDir, f));
+    files.sort((a, b) => Number(isUntracked(a)) - Number(isUntracked(b)));
+  }
 
   // First pass: collect anchors, detect duplicates and unlisted namespaces,
   // capture syntax errors.
@@ -406,14 +420,28 @@ async function main(argv: string[]): Promise<number> {
   const enforceNoLegacy = argv.includes("--enforce-no-legacy");
   const customRoots = argv.filter((a) => !a.startsWith("--"));
   const patterns = customRoots.length > 0 ? customRoots : DEFAULT_ROOTS;
-  const findings = await collectFindings({
-    rootDir: Deno.cwd(),
-    patterns: [...patterns],
-    enforceNoLegacy,
-  });
-  if (findings.length === 0) return 0;
-  for (const f of findings) console.error(formatFinding(f));
-  console.error(`\ncheck-salp: ${findings.length} finding(s)`);
+  // implements [REF:fr:maint.untracked | FR-MAINT.UNTRACKED]: a finding in a
+  // file git does not track is reported apart and does not fail the check.
+  const untracked = await listUntrackedFiles();
+  const findings = partitionByTracking(
+    await collectFindings({
+      rootDir: Deno.cwd(),
+      patterns: [...patterns],
+      enforceNoLegacy,
+      untracked,
+    }),
+    (f) => f.file,
+    untracked,
+  );
+  for (const f of findings.gating) console.error(formatFinding(f));
+  for (
+    const line of untrackedBlock(
+      "check-salp",
+      findings.untracked.map(formatFinding),
+    )
+  ) console.error(line);
+  if (findings.gating.length === 0) return 0;
+  console.error(`\ncheck-salp: ${findings.gating.length} finding(s)`);
   return 1;
 }
 
