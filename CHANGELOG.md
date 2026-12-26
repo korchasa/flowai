@@ -2,6 +2,30 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.16.28](https://github.com/korchasa/flowai/compare/v0.16.27...v0.16.28) (2026-12-26)
+
+
+### Features
+
+* **acceptance:** split failures by cause and re-run them on the base ([9f742ff](https://github.com/korchasa/flowai/commit/9f742ffd21df75973ace5604f8995df615787a21))
+* **check:** catch scenarios that cannot start, warn on untracked files ([238a928](https://github.com/korchasa/flowai/commit/238a928870227e81a3fdaf5f9742baba990873ed))
+
+
+### Bug Fixes
+
+* **acceptance:** name the sandbox branch main on every host ([9f6e6d8](https://github.com/korchasa/flowai/commit/9f6e6d8398bd4bab947692a9646793578f5f127d))
+
+
+### Agent Changes
+
+* **bench:** bring the campaign instructions in line with the runner ([7d311cc](https://github.com/korchasa/flowai/commit/7d311cc89e70f1a68bb6df60a6b79242081865f4))
+
+
+### Documentation
+
+* point commit references at the rewritten history ([f2a63e1](https://github.com/korchasa/flowai/commit/f2a63e16bc1183fe1706ad2f2ad9ceee94fcf3eb))
+* **research:** measured advice on setting up and prompting top models ([ac1845c](https://github.com/korchasa/flowai/commit/ac1845cbbca22bafa8eeb97fbc4a81cdf15de3d9))
+
 ### [0.16.27](https://github.com/korchasa/flowai/compare/v0.16.26...v0.16.27) (2026-12-23)
 
 
