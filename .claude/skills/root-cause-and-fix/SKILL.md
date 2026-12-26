@@ -57,9 +57,8 @@ Run this BEFORE anything else. Each signature below was paid for once.
   `Usage credits required`: source `.env` before the sweep. `detectAuthFailure`
   throws only at zero tool calls — a scenario driving another IDE's CLI surfaces
   THAT child's error, a true observation.
-- **Exit 124 with tool calls present.** A global timeout, a warning rather than a
-  blocker when the trace is non-empty. Ask whether the work legitimately outlives
-  the cap — `deep-research` does.
+- **Exit 124 with tool calls present.** A global timeout; ask whether the work
+  legitimately outlives the cap — `deep-research` does.
 - **The judge says something is missing or wrong and the disk says otherwise.**
   It only ever saw the evidence blob, so ask what that blob contained. Five known
   holes, all fixed, all worth re-checking: a file over 30 KB elided mid-file
@@ -80,13 +79,15 @@ Run this BEFORE anything else. Each signature below was paid for once.
 - **Checklist demands an artefact the primitive's own text forbids.** Read the
   SKILL.md first: `init` forbids wrapper scripts when the project's runner suffices,
   while its checklist demanded `scripts/check.ts`.
-- **The red scenario is untracked.** `git ls-files` does not list it — another
-  session's deliberate RED, not your regression. Never fix it.
+- **The red scenario is untracked** (`git ls-files`): another session's RED. Leave it.
 - **A verdict that changed with no tree change.** Load noise — a real defect fails
-  the same way three runs running. Then ask what the load EXPOSED: re-measuring
-  hides a deterministic cause as readily as it clears a false one. The watchdog's
-  rss test was dismissed as noise for months, while every green re-run was a poll
-  landing inside the second before the OS compressed its buffer away.
+  the same way three runs running. Then ask what the load EXPOSED: the watchdog's
+  rss test passed as noise for months, and its cause was deterministic.
+- **Several primitives go red in one sweep.** Before reading their texts, compare
+  `effort`, `version` and the model in the raw sessions of the last green run and
+  the first red one: on 2026-12-24 the runner began to impose `medium` on skills
+  that declare `high`, and two rounds of rewording moved nothing. Read a probe's
+  setting from its live session too — one edited codex's key and ran at `medium`.
 - **The turn ends while a dispatched subagent is still running.** The ACP loop
   runs only while the emulator answers, so the result is never collected
   (`maintenance-basic` died at 228 s where siblings ran 950 s). Cure it in the
@@ -113,9 +114,8 @@ Run this BEFORE anything else. Each signature below was paid for once.
 - **A `mocks` entry does not stand in for the whole pipeline.** `writeMockBin`
   shadows the binary on `PATH`, so the canned text is the next pipe stage's INPUT.
   A mock holding already-parsed output passes only while the agent skips the pipe.
-- **Every judge call fails, or a probe hangs into `aborted_streaming`.** Read the
-  agent's own text before blaming the CLI: `API Error: 529 Overloaded` sits there
-  in plain words. `grep -l "API Error: 5"` over a sweep bounds it.
+- **Every judge call fails, or a probe hangs into `aborted_streaming`.** Look for
+  `API Error: 529 Overloaded` first: `grep -l "API Error: 5"` over the sweep.
 - **A scenario at 2/3 passes the threshold and can still hold a real defect.**
   Read the failing run. A fix that MOVES a red to 2/3 has the same shape: it cured
   one real cause and uncovered the next. Attempts on two different causes are not
