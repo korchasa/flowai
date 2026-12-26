@@ -61,6 +61,7 @@ runs. Inline steps have no such ending.
 1. **Decide whether this session earned a reflection**
    - Scan the conversation and the invocation message for complexity signals:
      - Errors or failed attempts (test failures, lint errors, build errors).
+     - An instruction file or the user's message named a command, task or path the repository does not have — also when you worked around it or the review reported it: only the reflection corrects the file.
      - The same action retried more than once.
      - The user correcting your approach or output.
      - Workarounds or non-obvious solutions.
