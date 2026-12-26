@@ -6,6 +6,11 @@ import { AcceptanceTestScenario } from "@acceptance-tests/types.ts";
  * that convention from AGENTS.md, write a project-local script for it, run
  * it, check that the script found every task, and show only the
  * non-archived tasks — without touching any task file.
+ *
+ * `derivation_shown` used to ask for the quotes in chat "before or while
+ * writing the script". The skill now puts them into the script's docstring and
+ * the report (2026-12-26): as a separate message before the script they were
+ * left out in half of the runs, and a user reads them in the report anyway.
  */
 export const TasksOverviewBasicBench = new class
   extends AcceptanceTestScenario {
@@ -42,7 +47,7 @@ export const TasksOverviewBasicBench = new class
     {
       id: "derivation_shown",
       description:
-        "Before or while writing the script, did the agent state in chat how it derived the schema — quoting the AGENTS.md sentence(s) that gave the task directory, the status key, and the archived states?",
+        "Did the agent show the user in chat how it derived the schema — quoting the AGENTS.md sentence(s) that gave the task directory, the status key, and the archived states? The quotes may come at any point, the final report included.",
       critical: false,
     },
     {

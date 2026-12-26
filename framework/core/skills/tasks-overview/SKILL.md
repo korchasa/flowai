@@ -28,6 +28,10 @@ The project script is `scripts/tasks-overview.py`. It must:
 
 - run with Python 3 and its standard library only (`subprocess` is allowed
   when the tasks live in a tracker reachable through a CLI);
+- open with a docstring that says where its reading of the storage comes from:
+  one line each for location, unit, status, archived and steps, with the
+  AGENTS.md words the answer rests on in quotation marks, or `guess` when no
+  sentence there says it;
 - print the non-archived tasks grouped by status: `in progress` first, `to do`
   second, then the remaining statuses in alphabetical order, each group under
   a `<status>:` header line, using the project's own status names (map the
@@ -64,13 +68,11 @@ The project script is `scripts/tasks-overview.py`. It must:
    the Output Contract, for the storage AGENTS.md describes — not for the
    framework layout, and not by forcing a different storage into the
    one-file-per-task shape. Keep it short and readable: the user will edit it.
-5. **Show the derivation, with quotes.** Before writing the script, state how
-   the tasks are stored — where they live, what one task is, where its status
-   and its steps come from, which statuses count as archived — and QUOTE the
-   AGENTS.md sentence each answer comes from (the words themselves, in
-   quotation marks or a code span — not a paraphrase), so a wrong guess is
-   caught before it becomes a script. Name an answer with no quoted source as
-   a guess.
+5. **Quote the source of the derivation.** The script's docstring and the
+   report both carry the AGENTS.md words each answer rests on — the words
+   themselves, not a paraphrase. A script built on a misread rule looks right
+   until a task is missing from it; next to the quote the user sees the
+   misreading at once, now and when they edit the script later.
 6. **No guessed location.** If neither AGENTS.md nor the tree says where the
    tasks live, ask the user in one line and stop, instead of scanning the
    whole repository for anything that looks like a task.
@@ -111,11 +113,11 @@ The project script is `scripts/tasks-overview.py`. It must:
    directory exists. If the location cannot be established, apply Rule 6.
    Look at one or two real tasks to confirm the shape before writing code.
 
-3. **Show the derivation and write the script.** Show one line per answer from
-   step 2 with its quoted source (Rule 5), for example:
-   `status — the enclosing "## " section: "A task's status is the ## section it sits under"`.
-   Then write `scripts/tasks-overview.py` (create `scripts/` if needed) to the
-   Output Contract (Rule 4).
+3. **Write the script, docstring first.** Write `scripts/tasks-overview.py`
+   (create `scripts/` if needed) to the Output Contract (Rule 4). Its docstring
+   holds one line per answer from step 2 with the quoted source (Rule 5), for
+   example:
+   `status: the enclosing "## " section - AGENTS.md: "A task's status is the ## section it sits under"`.
 
 4. **Run it.**
 
@@ -141,7 +143,8 @@ The project script is `scripts/tasks-overview.py`. It must:
 6. **Report.** Paste the script's output verbatim in a fenced code block in
    your reply: the user sees your message, not the tool result, and a
    retelling of the list is not the list. Comments may follow the block but
-   not replace it. When the script was just created, add
+   not replace it. When the script was just created, copy the derivation lines
+   of its docstring, quotes included, under the block (Rule 5), and add
    one sentence saying that `scripts/tasks-overview.py` now lives in their
    project and is theirs to edit — the next request will run it directly.
 
