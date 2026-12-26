@@ -330,7 +330,7 @@ repo's Python source (log line 10902) while the run was still in flight.
 
 **REP 1 PROVISIONAL GRADE (2026-07-23):** the concurrency-2 resume batch
 completed and graded, but the machine overloaded AGAIN from the operator's own
-ambient work (recursive greps across OpsBrain repos, Spotlight `mds_stores`,
+ambient work (recursive greps across private repos, Spotlight `mds_stores`,
 VSCodium, a second `claude` session — load 46/1min, 93/5min on 10 CPU, guard
 threshold 40; my two sleeping sessions were 0% CPU, NOT the cause). So 6 of the
 22 health-aborted again and are still pending. Recorded 61/67; graded

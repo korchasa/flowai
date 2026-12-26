@@ -30,20 +30,20 @@ related_tasks:
 
 ## Goal
 
-A task file tells the truth in both of its checklists. Today the work list is ticked and the result list is not: in 101 OpsBrain task files with both lists, 45 had no ticked Definition of Done item at all and 28 of those had ticked action points. A reader and the derived `status` both trust the Definition of Done, so a stale one hides finished results and keeps finished tasks `to do`.
+A task file tells the truth in both of its checklists. Today the work list is ticked and the result list is not: in 101 task files of a private project with both lists, 45 had no ticked Definition of Done item at all and 28 of those had ticked action points. A reader and the derived `status` both trust the Definition of Done, so a stale one hides finished results and keeps finished tasks `to do`.
 
 ## Overview
 
 ### Context
 
-- Brief with the operator's fixed decisions, the target wording and the ordered edits: `flowai-change-brief.md` in the notes folder of the OpsBrain research session (outside this repository), written 2026-12-23 after two adversarial critiques.
+- Brief with the operator's fixed decisions, the target wording and the ordered edits: `flowai-change-brief.md` in the notes folder of a research session (outside this repository), written 2026-12-23 after two adversarial critiques.
 - Operator decisions of 2026-12-23, not reopened here:
   1. Two separate lists: `## Action Points` (work) and `## Definition of Done` (result).
   2. No links between them.
   3. Both are kept current at named moments: after a finished action point, in `session-status`, at the review, at the finish.
   4. Checkboxes of work are ticked in Action Points only, not in Solution steps.
   5. The review establishes the state of each criterion and writes nothing; the commit phase that follows writes the Definition of Done ticks from its report. The review does not tick action points.
-- The OpsBrain project rule is already aligned (its `format-tasks` rule, section "Two lists: Action Points and Definition of Done"); the wording here must not contradict it.
+- The rule of the private project measured above is already aligned (its `format-tasks` rule, section "Two lists: Action Points and Definition of Done"); the wording here must not contradict it.
 
 ### Current State
 
@@ -98,7 +98,7 @@ The operator chose the approach before this task was written; the alternatives a
 
 ## Solution
 
-1. **Requirements and design.** SRS: FR-DOC-TASK-LIFECYCLE gains the upkeep of the Definition of Done (who ticks, when, with what note; the commit phase writes ticks from a report; status is set in the same edit; the re-open rule), a rationale with the OpsBrain measurement, and the four new scenarios; its "only on commits" constraint is replaced. FR-DOC-TASK-ACTION-POINTS gains the no-links rule, "work checkboxes in Action Points only" and the two disagreement cases. FR-ATOM-CHECK-GOALS and FR-SWARM.REPORT get the sentences their skills change by; what `finish-session`, `start-child` and `close-swarm` do with a Definition of Done checkbox is stated once, under FR-DOC-TASK-LIFECYCLE, so those three sections stay untouched. SDS: the action-points and ownership-flow paragraphs and a new paragraph "Definition of Done kept current". Index row summary.
+1. **Requirements and design.** SRS: FR-DOC-TASK-LIFECYCLE gains the upkeep of the Definition of Done (who ticks, when, with what note; the commit phase writes ticks from a report; status is set in the same edit; the re-open rule), a rationale with the measurement, and the four new scenarios; its "only on commits" constraint is replaced. FR-DOC-TASK-ACTION-POINTS gains the no-links rule, "work checkboxes in Action Points only" and the two disagreement cases. FR-ATOM-CHECK-GOALS and FR-SWARM.REPORT get the sentences their skills change by; what `finish-session`, `start-child` and `close-swarm` do with a Definition of Done checkbox is stated once, under FR-DOC-TASK-LIFECYCLE, so those three sections stay untouched. SDS: the action-points and ownership-flow paragraphs and a new paragraph "Definition of Done kept current". Index row summary.
 2. **RED.** Scenarios run once each on the current text: `implement-keeps-dod-current` (fixture task with three checkable criteria and one the operator carries), `review-reports-dod-states` (two criteria hold with open boxes, one ticked criterion is another person's announcement), `review-and-commit-writes-dod-ticks` and `finish-session-writes-dod-ticks` (finished work, every box open, header `to do`). As run on 2026-12-23: the first and the third failed at once. The review scenario and the finish scenario passed on the old text — the agent already warned about the boxes in a review and ticked them itself at the finish — so each got the item the old text lacks (a Definition of Done section with one state per item; the date and the observation in each ticked line) and then failed on the old text. A fifth scenario, `check-goals-names-open-boxes`, was added for the per-goal note `holds, box not ticked`, after that note proved unreachable in `finish-session`, which writes one report after the commit; its old-text run was made in a separate worktree of `HEAD`.
 3. **`write-gods-tasks`.** Retitle the subsection to "Action Points and Definition of Done" and merge the rule into it. Reword the status sentence as derive-not-choose there, in `AGENTS.template.md` (with the action itself in two sentences), in `plan` rule 9 and in `epic` rule 8 and step 6.
 4. **`implement`.** Step 4: after ticking an action point, tick the criteria the passed CHECK already showed; no extra run. Step 5: tick and untick by the final check; run a separate `Evidence:` command once here; an expensive or operator-only item stays open and is named. Scope exceptions and the two Implement → Review gates cover Definition of Done ticks and the status field.

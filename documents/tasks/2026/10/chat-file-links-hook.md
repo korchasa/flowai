@@ -18,13 +18,11 @@ costs the user a turn and erodes trust in the answer.
 
 ### Context
 
-OpsBrain already solves this with the `chat-links` check inside its turn-end
-guardrail (`ops guardrail stop`, Go, in the `ops` CLI repository, files
-`go/internal/guardrail/checks/chatlinks.go` and
-`go/internal/guardrail/chatpaths/chatpaths.go`). The check reads the final
+A private project of the user already solves this with the `chat-links` check
+inside its turn-end guardrail (written in Go). The check reads the final
 answer, extracts the paths written as Markdown link targets or inline code
 spans, checks each on disk, and blocks the stop with a short correction request
-when one is wrong. OpsBrain calibrated the rules on 120 sessions; its
+when one is wrong. That project calibrated the rules on 120 sessions; its
 `format-references` rule records a measurement of 9 sessions (2026-09-10) with
 31 broken links, 25 existing paths left unlinked and 24 paths written relative
 to the wrong root.
@@ -49,8 +47,8 @@ The user asked for the same check in flowai (2026-10-17) and chose:
   `{"decision":"block","reason":...}` on stdout, `stop_hook_active` anti-loop,
   fail-open on any internal error.
 - Claude Code's `Stop` input carries `last_assistant_message`, `cwd` and
-  `stop_hook_active` (the OpsBrain guardrail reads exactly these fields, see
-  `go/internal/guardrail/io.go` in the cli repo).
+  `stop_hook_active` (the original guardrail reads exactly these
+  fields).
 - A blocking turn-end hook works on Claude Code only (FR-HOOK-RESOURCES.FORMAT:
   Codex `exec` never fires `Stop`, OpenCode `session.idle` cannot block, the
   Cursor CLI runs no hooks).
@@ -59,8 +57,8 @@ The user asked for the same check in flowai (2026-10-17) and chose:
 
 - `run.ts` is single-file: distribution copies only that file.
 - Fail-open: a hook error never disrupts the session.
-- The OpsBrain-only rule for clones under `sources/` is not ported.
-- No other OpsBrain behaviour is dropped silently: bare prose is out of scope,
+- The original project's own rule for clones under `sources/` is not ported.
+- No other behaviour of the original is dropped silently: bare prose is out of scope,
   quoted regions (code fences, blockquotes, inline runs of 3+ backticks) count
   for nothing, absolute paths outside the project are checked only when linked.
 - The block reason forbids re-sending the answer: the first answer is already

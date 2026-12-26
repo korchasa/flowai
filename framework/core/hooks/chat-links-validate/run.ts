@@ -42,8 +42,8 @@
  * Anti-loop: `stop_hook_active: true` exits silently. Fail-open: any internal
  * error exits 0 without blocking.
  *
- * Ported from the OpsBrain `chat-links` guardrail check (Go), minus its rule
- * for repository clones under `sources/`.
+ * Ported from the `chat-links` guardrail check (Go) of a private project, minus
+ * its rule for repository clones under `sources/`.
  */
 
 import { isAbsolute, join, relative } from "jsr:@std/path";
