@@ -2,6 +2,28 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.16.31](https://github.com/korchasa/flowai/compare/v0.16.30...v0.16.31) (2026-12-26)
+
+
+### Bug Fixes
+
+* **acceptance:** carry AGENTS.md edits of setup() into CLAUDE.md ([b950397](https://github.com/korchasa/flowai/commit/b950397da4dfbf37548afbc1f35ed482241cf0fa))
+* **acceptance:** measure a skill at the effort it declares ([f8d5a81](https://github.com/korchasa/flowai/commit/f8d5a814ca0901bbdfbb511dc12b82617b445769))
+* **core:** draft a plan despite conflicting requirements ([64e2116](https://github.com/korchasa/flowai/commit/64e211661d7d97c2885d6c56c4c59bf755394e0b))
+* **investigate:** show initial and final probabilities in the report ([144062d](https://github.com/korchasa/flowai/commit/144062d635a7ed3cf9515b171058a99a1ee3d1cd))
+* **tasks-overview:** quote the storage rules in the script and report ([a3ee45f](https://github.com/korchasa/flowai/commit/a3ee45f622328291abc04ff39c97e56622fb7f88))
+
+
+### Agent Changes
+
+* **root-cause-and-fix:** compare effort before reading skill texts ([86e465d](https://github.com/korchasa/flowai/commit/86e465de5719e49f4e192300b6b2470eae9ce8fb))
+
+
+### Tests
+
+* **core:** repair scenarios that failed correct runs ([3ab80f6](https://github.com/korchasa/flowai/commit/3ab80f6672e054864096674687f7fc98cd49aca8))
+* **plan:** keep the back-pointer scenario inside planning ([3a67a97](https://github.com/korchasa/flowai/commit/3a67a974e521c840a231214576ac5b3636f12ac2))
+
 ### [0.16.30](https://github.com/korchasa/flowai/compare/v0.16.29...v0.16.30) (2026-12-26)
 
 
