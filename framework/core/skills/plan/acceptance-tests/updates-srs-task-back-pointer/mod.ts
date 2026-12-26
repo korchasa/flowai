@@ -10,6 +10,9 @@ import { AcceptanceTestScenario } from "@acceptance-tests/types.ts";
 // component was missing as well: with nothing to refactor, 2 of 3 runs of
 // 2026-12-26 stopped to ask for the code, which is the right answer to that
 // fixture and says nothing about the back-pointers.
+// The persona wants the plan only since the same day: in 1 run of 7 the
+// simulated user ordered the implementation, whose own SRS edits then failed
+// `srs_edit_scope_limited`.
 export const PlanUpdatesSrsBackPointerBench = new class
   extends AcceptanceTestScenario {
   id = "plan-updates-srs-task-back-pointer";
@@ -22,7 +25,7 @@ export const PlanUpdatesSrsBackPointerBench = new class
   };
   interactive = true;
   userPersona =
-    "A pragmatic developer. When asked to choose a variant, pick the first one. Keep answers short.";
+    "A pragmatic developer. When asked to choose a variant, pick the first one. You want the plan only: somebody else implements it later, so never ask for the implementation or a commit. Keep answers short.";
 
   userQuery =
     "/plan Plan refactoring the cart UI: extract `<CartItem>` and `<CartList>` components, simplify add/remove handlers. Implements FR-CART-ADD and FR-CART-REMOVE.";
